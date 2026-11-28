@@ -96,12 +96,28 @@ def check_navigation(page, base, shots, width):
     assert 0 < visible.count() < 33
     expect(page.locator('#t32')).to_be_visible()
     assert visible.evaluate_all('xs=>xs.every(x=>x.open)')
+    # A checkpoint can occur only in the technical records of a trial.
+    checkpoint = page.locator('#t18 .record-list code').filter(has_text='checkpoints/').first.text_content()
+    box.fill(checkpoint)
+    expect(page.locator('#t18 .records')).to_have_attribute('open', '')
+    expect(page.locator('#t18 .record-list')).to_be_visible()
+    # Printing during a search includes the full archive and restores the reader's filter.
+    matches = visible.count()
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    expect(visible).to_have_count(33)
+    assert page.locator('main details').evaluate_all('xs=>xs.every(x=>x.open)')
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    expect(visible).to_have_count(matches)
     box.fill('zzqqxx')
     expect(visible).to_have_count(0)
     expect(page.locator('#nomatch')).to_be_visible()
     box.fill('')
     expect(visible).to_have_count(33)
     expect(page.locator('#nomatch')).to_be_hidden()
+    page.goto(f'{base}/overview.html#fig-pbt')
+    parameters = page.locator('#fig-pbt .parameters')
+    parameters.locator('summary').click()
+    expect(parameters.locator('table')).to_be_visible()
     if width == 390:
         page.goto(f'{base}/overview.html#fig-4')
         plot = page.locator('#fig-4 > div')
@@ -113,6 +129,12 @@ def check_navigation(page, base, shots, width):
         for name, target in [('log', 't18'), ('overview', 'fig-4')]:
             page.goto(f'{base}/{name}.html#{target}')
             page.screenshot(path=shots / f'open_{name}_{target}_{width}.png')
+    if width == 390:
+        page.set_viewport_size({'width': 320, 'height': 844})
+        for name in ('overview', 'log'):
+            page.goto(f'{base}/{name}.html')
+            page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (name, '320px expanded')
 
 
 def main():

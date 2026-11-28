@@ -157,13 +157,18 @@ def render():
                     detail.append(f'<p>{label} · {op["workers"]} archived worker logs · at least '
                                   f'{op["gpu_hours_lower_bound"]:.2f} GPU-h. <code>{op["source"]}</code></p>')
             extra = ' · '.join(link(m) for m in records)
+            endpoints = test_table(db, number, runs)
+            technical = ''.join(detail) + endpoints
+            if detail or '<table' in endpoints:
+                technical = (f'<details class="records"><summary>Run records and checkpoint evidence</summary>'
+                             f'<div class="record-list">{technical}</div></details>')
             smp = f' <span class="smp">{sample}</span>' if sample else ''
             parts.append(f'<details class="trial" id="t{number}"><summary><span class="no" data-anchor="t{number}">{number}</span>'
                          f'<span class="when">{date}</span><span class="what"><b>{name}</b></span>'
-                         f'<span class="res"><b>{value}</b>{smp} {versus}</span></summary>'
-                         f'<div class="body"><p><b>Configuration.</b> {what_html}</p><p><b>Result.</b> {result_html}</p>'
-                         f'<p class="interp"><b>Interpretation.</b> {interp_html}</p>{extra_tables.get(number, "")}'
-                         f'{"".join(detail)}{test_table(db, number, runs)}<p>{extra} · '
+                         f'<span class="res"><b>{value}</b>{smp} <span class="versus">{versus}</span></span></summary>'
+                         f'<div class="body"><div class="trial-reading"><p><b>Configuration.</b> <span>{what_html}</span></p><p><b>Result.</b> <span>{result_html}</span></p>'
+                         f'<p class="interp"><b>Interpretation.</b> <span>{interp_html}</span></p></div>{extra_tables.get(number, "")}'
+                         f'{technical}<p class="sources">{extra} · '
                          f'<a href="overview.html#t{number}">trial {number} in the report</a></p></div></details>')
     page = TEMPLATE.replace('<!--TRIALS-->', '\n'.join(parts))
     import hashlib
@@ -192,35 +197,101 @@ TEMPLATE = '''<!doctype html>
 <link rel="stylesheet" href="pub/style.css">
 <script defer src="pub/anchors.js"></script>
 <style>
-.trial .body code { overflow-wrap: anywhere; font-size: .88em; }
-.trial .body h3 { font-size: 1.05em; }
-nav.lognav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font: 14px/1.4 var(--sans);
-  padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 8px 0 4px; }
-nav.lognav a { color: var(--link); text-decoration: none; }
-nav.lognav a:hover { text-decoration: underline; }
-nav.lognav input { margin-left: auto; font: 14px var(--sans); padding: 4px 8px; border: 1px solid var(--rule);
-  border-radius: 4px; min-width: 15em; color: var(--ink); background: #fff; }
-@media (max-width: 760px) { nav.lognav input { margin-left: 0; width: 100%; } }
-table.cmp { font: 13.8px/1.4 var(--sans); border-collapse: collapse; margin: 10px 0 2px; min-width: 760px; }
-table.cmp caption { text-align: left; font-weight: 700; color: var(--ink); padding-bottom: 6px; }
-table.cmp .iv { display: block; font-size: 12.5px; color: var(--muted); }
-table.cmp tr.mean td { border-top: 1.5px solid var(--ink); }
-p.tnote { font: 13px/1.45 var(--sans); color: var(--muted); }
+:root { --sans: "Lato", "Helvetica Neue", Arial, sans-serif; }
+.masthead { margin-bottom: 18px; }
+.masthead .dek { max-width: 61ch; }
+.log-guide { color: var(--muted); font-size: 14px; }
+.log-guide > p { display: inline; }
+.log-guide details { display: inline-block; margin-left: 12px; vertical-align: top; }
+.log-guide details[open] { display: block; margin: 10px 0 0; max-width: 75ch; }
+.log-guide summary { font-size: 14px; }
+.log-guide details p { margin-top: 8px; }
+.lognav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 30px 0 0;
+  padding: 13px 0; border-block: 1px solid var(--rule); font: 15px/1.4 var(--sans); }
+.lognav a { text-decoration: none; }
+.lognav a:hover { text-decoration: underline; }
+.lognav input { margin-left: auto; width: 15em; max-width: 100%; font: inherit; color: var(--ink);
+  background: #fff; border: 1px solid #a2b3af; border-radius: 4px; padding: 8px 11px; }
+.log h2 { margin: clamp(42px, 5vw, 72px) 0 6px; }
+.sub { margin-bottom: 22px; color: var(--muted); font: 14px/1.5 var(--sans); }
+.trial { border-top: 1px solid var(--rule); }
+.trial > summary { display: grid; grid-template-columns: 35px minmax(0,1.08fr) minmax(0,1.25fr) 12px;
+  grid-template-areas: "id name result arrow" "id date result arrow"; align-items: baseline;
+  gap: 1px clamp(12px, 2vw, 28px); padding: 15px 4px; list-style: none; color: var(--ink); }
+.trial > summary::-webkit-details-marker { display: none; }
+.trial > summary::after { content: ""; grid-area: arrow; align-self: center; justify-self: center;
+  width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.trial[open] > summary::after { transform: rotate(225deg); }
+.trial > summary:hover { text-decoration: none; background: var(--tint); }
+.trial > summary .no { grid-area: id; color: var(--muted); font: 14px/1.5 var(--sans); white-space: nowrap; }
+.trial > summary .what { grid-area: name; font: 600 17px/1.35 var(--sans); overflow-wrap: anywhere; }
+.trial > summary .when { grid-area: date; color: var(--muted); font: 14px/1.5 var(--sans); }
+.trial > summary .res { grid-area: result; font: 15px/1.45 var(--sans); }
+.res > b { font: 600 20px/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.res .smp { margin-left: 4px; font: 14px/1.4 var(--sans); color: var(--muted); }
+.res .versus { display: block; color: var(--muted); margin-top: 3px; }
+.res .versus:empty { display: none; }
+.trial[open] > summary { background: var(--tint); }
+.trial .body { padding: 20px clamp(12px, 4.5vw, 66px) 28px; }
+.trial-reading { max-width: 780px; }
+.trial-reading p { display: grid; grid-template-columns: 108px minmax(0,1fr); gap: 12px;
+  margin-bottom: 12px; font: 17px/1.55 var(--serif); }
+.trial-reading p > b:first-child { color: var(--muted); font: 600 14px/1.6 var(--sans); }
+.trial-reading .interp { color: var(--ink); }
+.body h3 { margin: 22px 0 8px; font: 600 18px/1.3 var(--sans); }
+.records { margin-top: 18px; }
+.record-list { margin-top: 16px; }
+.body code { overflow-wrap: anywhere; font-size: .88em; }
+.record-list p { margin: 12px 0; font: 14.5px/1.55 var(--sans); overflow-wrap: anywhere; }
+.body table { font-size: 14px; }
+.body .table-wrap { margin: 18px 0 12px; }
+.body .cmp { min-width: 720px; }
+.body .tnote, .sources { color: var(--muted); font: 14px/1.55 var(--sans); }
+.sources { margin-top: 16px; }
+#nomatch { margin-top: 25px; }
+@media screen and (max-width: 760px) {
+  .lognav { gap: 8px 16px; }
+  .lognav input { flex: 1 0 100%; }
+  .trial > summary { grid-template-columns: 30px minmax(0,1fr) 12px; grid-template-areas:
+    "id name arrow" "id date arrow" ". result ."; gap: 2px 9px; }
+  .trial > summary .res { margin-top: 6px; }
+  .trial .body { padding-inline: 3px; }
+  .trial-reading p { display: block; }
+  .trial-reading p > b:first-child { display: block; margin-bottom: 3px; }
+  .record-list table { min-width: 610px; }
+}
+@media print {
+  #nomatch { display: none; }
+  .log-guide details { display: block; margin: 4pt 0; }
+  .log h2 { margin: 16pt 0 4pt; }
+  .sub { margin-bottom: 6pt; }
+  .trial > summary { grid-template-columns: 20pt 1fr 1.5fr; grid-template-areas: "id name result" "id date result";
+    padding: 5pt 0; gap: 1pt 6pt; }
+  .trial > summary::after { display: none; }
+  .trial > summary .what, .res > b { font-size: 11pt; }
+  .trial > summary .res, .trial > summary .when, .sub, .trial-reading p, .record-list p, .sources { font-size: 9pt; }
+  .trial .body { padding: 5pt 0 10pt; }
+  .trial-reading p { display: block; margin: 4pt 0; }
+  .trial-reading p > b:first-child, .res .smp { font-size: 8.5pt; }
+  .records, .record-list, .body .table-wrap { margin: 6pt 0; }
+  .record-list table { table-layout: fixed; }
+}
 </style>
 </head>
 <body>
 <div class="page">
-<div class="site wide"><a href="index.html">ILC dynamic training</a> &nbsp;/&nbsp; <a href="overview.html">Research report</a> &nbsp;/&nbsp; Experiment log</div>
-<header class="title wide" style="padding-block:48px 8px">
-  <h1 style="font-size:38px">Experiment log</h1>
+<nav class="site" aria-label="Publication"><a class="site-name" href="index.html">ILC dynamic training</a>
+  <div><a href="overview.html">Research report</a><span aria-current="page">Experiment log</span></div></nav>
+<header class="masthead">
+  <h1>Experiment log</h1>
   <p class="dek">Every trial from September to November 2026, with its runs, dates, GPU time, selected model and
   configuration files. The summary and interpretation are in the <a href="overview.html">report</a>.</p>
 </header>
-<main class="log wide">
-<p style="font:15px/1.55 var(--sans);color:var(--muted);max-width:780px">Click a trial to show its runs. Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.
+<main class="log">
+<div class="log-guide"><p>Click a trial to show its runs.</p><details><summary>Dates, metrics and GPU time</summary><p>Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.
 Mistags are percentages. Member tables report the minimum over epochs and the final Validation measurement.
 Only recorded Test endpoints are listed. Identical checkpoints can recur under another protocol or trial.
-Training GPU-hours sum recorded worker elapsed times, including probes and any pauses. Available inference times and branch log bounds are listed separately. Queue time and work outside recorded intervals are unmeasured. July–August setup is in the <a href="overview.html#phase-0">report</a>.</p>
+Training GPU-hours sum recorded worker elapsed times, including probes and any pauses. Available inference times and branch log bounds are listed separately. Queue time and work outside recorded intervals are unmeasured. July–August setup is in the <a href="overview.html#phase-0">report</a>.</p></details></div>
 <nav class="lognav" aria-label="Phases and search">
   <a href="#phase-1">1 Constant LRs</a><a href="#phase-2">2 Higher constant LRs</a><a href="#phase-3">3 Training (800k)</a>
   <a href="#phase-4">4 Training (8M)</a><a href="#phase-5">5 Ensembles</a>
@@ -241,6 +312,8 @@ Training GPU-hours sum recorded worker elapsed times, including probes and any p
       var hit = !q || t.textContent.toLowerCase().indexOf(q) >= 0;
       t.hidden = !hit; if (hit) shown++;
       t.open = !!q && hit;
+      var records = t.querySelector('.records');
+      if (records) records.open = !!q && records.textContent.toLowerCase().indexOf(q) >= 0;
     });
     heads.forEach(function (h) { h.hidden = !!q; });
     none.hidden = shown > 0;

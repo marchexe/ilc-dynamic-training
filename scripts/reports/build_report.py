@@ -321,17 +321,32 @@ def _figure_numbers():
 
 FIGNO = _figure_numbers()
 
+# The principal figure for each chapter's question; other plots provide supporting context.
+CHAPTER_FIGURE = {1: 'pbt', 2: 'baseline', 3: 'seed_effect', 4: 'changes', 5: 'ensemble'}
+
 
 def text(s):
     """Report prose: figure numbers filled in, trial numbers linked to their rows on this page."""
     return xref(re.sub(r'\{fig:(\w+)\}', lambda m: str(FIGNO[m.group(1)]), s))
 
 
+def caption_copy(caption):
+    """Keep the original caption intact while giving its opening sentence more weight."""
+    sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z#])', caption, maxsplit=1)
+    lead = f'<span class="caption-lead">{text(sentences[0])}</span>'
+    return lead if len(sentences) == 1 else lead + f' <span class="caption-detail">{text(sentences[1])}</span>'
+
+
 def figure(key, cls='fr'):
-    name, fid, title, cap, *below = X.FIGURES[key]  # below: optional HTML under the image (figure column)
+    name, fid, title, cap, *below = X.FIGURES[key]
     n = FIGNO[key]
-    return (f'<figure class="{cls}" id="{fid}"><div><a href="{asset(name)}" title="Open full-size figure"><img src="{asset(name)}" alt="Figure {n}: {_html.escape(title)}"></a>'
-            f'{text(below[0]) if below else ""}</div><figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>{text(cap)}</figcaption></figure>')
+    parameters = (f'<details class="parameters"><summary>PBT parameters and sources</summary>{text(below[0])}</details>'
+                  if below else '')
+    url = asset(name)
+    return (f'<figure class="{cls}" id="{fid}"><div class="plot"><a href="{url}" title="Open full-size figure">'
+            f'<img src="{url}" alt="Figure {n}: {_html.escape(title)}"></a></div>'
+            f'<figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>'
+            f'<div class="caption-copy">{caption_copy(cap)}</div>{parameters}</figcaption></figure>')
 
 
 _MARK = {  # inline glyphs with the encoding of the figures (MARK in publication_figures.py)
@@ -341,7 +356,7 @@ _MARK = {  # inline glyphs with the encoding of the figures (MARK in publication
 
 
 def _evidence(seeds):
-    return (f'<span class="evd">{"<i></i>" * seeds}{"one seed" if seeds == 1 else "three seeds"}</span>')
+    return f'<span class="evd">{"one seed" if seeds == 1 else "three seeds"}</span>'
 
 
 def _bars(figdata):
@@ -380,12 +395,13 @@ def timeline(figdata):
         if nxt:
             rows.append(f'<div class="row tr"><div class="w"></div><div class="sp"><span class="ar"></span></div>'
                         f'<div class="tx wide"><b>Why next</b><em>{why}</em> <span>→ {nxt}</span></div></div>')
-    return (f'<figure class="tl wide" id="fig-1"><div class="prog">{"".join(rows)}</div><figcaption><b data-anchor="fig-1">'
-            f'Figure {FIGNO["timeline"]}. {tl["title"]}</b>{text(tl["caption"])}</figcaption></figure>')
+    return (f'<figure class="tl wide" id="fig-1"><figcaption><b data-anchor="fig-1">'
+            f'Figure {FIGNO["timeline"]}. {tl["title"]}</b><span class="caption-copy">{caption_copy(tl["caption"])}</span>'
+            f'</figcaption><div class="prog">{"".join(rows)}</div></figure>')
 
 
-def side(main, note, cls=''):
-    return f'<div class="fr tr{cls}"><div class="scroll">{main}</div><div class="cap">{note}</div></div>'
+def table_block(main, note):
+    return f'<div class="table-block"><div class="scroll">{main}</div><p class="table-note">{note}</p></div>'
 
 
 def primary_table(ch, note):
@@ -394,18 +410,18 @@ def primary_table(ch, note):
         f'<tr id="t{n}"><td class="n" data-anchor="t{n}"><a href="log.html#t{n}" title="Runs and configuration files of '
         f'trial {n} in the experiment log">{n}</a></td><td class="d">{X.ROWS[n][0]}</td><td>{X.ROWS[n][1]}</td>'
         f'<td class="v">{tests[X.ROWS[n][2]]["value"]:.4f}{"*" if tests[X.ROWS[n][2]]["sample"] == "Test (9.0M)" else ""}</td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
-    table = ('<table class="trials"><thead><tr><th class="n">#</th><th class="d">Date</th><th>Experiment</th>'
+    table = ('<table class="trials"><caption>Primary experiments</caption><thead><tr><th class="n">#</th><th class="d">Date</th><th>Experiment</th>'
              f'<th class="v">Test</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table>')
-    return side(table, f'<b>Primary experiments</b>{text(note)}')
+    return table_block(table, text(note))
 
 
 def seed_table(html, note, ids):
-    """A per-seed table of table_18/table_28 with its note beside it; trial anchors on its rows."""
+    """Keep trial anchors on the rows of the per-seed comparison tables."""
     html = re.sub(r'href="#t(18|27|28)"', r'href="log.html#t\1"', html)
     html = re.sub(r'<p class="tnote">.*?</p>', '', html, flags=re.S).replace('<div class="table-wrap">', '').replace('</table></div>', '</table>')
     for seed, tid in ids.items():
         html = html.replace(f'<tr><td>{seed} ', f'<tr id="{tid}"><td>{seed} ', 1)
-    return side(html, text(note), ' seed')
+    return table_block(html, text(note))
 
 
 def supporting(ch):
@@ -429,7 +445,7 @@ def chapter(k, ch, nxt, figdata):
     for block in ch['body']:
         kind = block[0]
         if kind == 'fig':
-            out.append(figure(block[1]))
+            out.append(figure(block[1], 'fr focal' if block[1] == CHAPTER_FIGURE[p] else 'fr'))
         elif kind == 'p':
             out.append(f'<div class="prose{" first" if first else ""}"><p>{text(block[1])}</p></div>')
         elif kind == 'note':
@@ -455,12 +471,12 @@ def chapter(k, ch, nxt, figdata):
 
 def body():
     figdata = json.loads(FIGDATA.read_text())
-    meta = ''.join(f'<div><b>{k}</b>{v}</div>' for k, v in X.META)
-    findings = ''.join(f'<li><b>{c}</b> {s} <span class="ev">({e})</span></li>' for c, s, e in X.FINDINGS)
+    meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in X.META)
+    findings = ''.join(f'<li><b>{c}</b><p>{s} <span class="ev">({e})</span></p></li>' for c, s, e in X.FINDINGS)
     toc = ''.join(f'<a href="#phase-{ch["phase"]}">{k}. {ch["q"]}<span>{ch["when"]}</span></a>'
                   for k, ch in enumerate(X.CHAPTERS, 1))
-    out = [f'<header><h1>{X.TITLE}</h1><p class="dek">{X.DEK}</p></header><div class="byline">{meta}</div>',
-           f'<div class="top" id="summary"><div><p class="lead">{X.QUESTION}</p><ol class="findings">{findings}</ol>'
+    out = [f'<header class="masthead"><div><h1>{X.TITLE}</h1><p class="dek">{X.DEK}</p></div><dl class="byline">{meta}</dl></header>',
+           f'<main><div class="top" id="summary"><div><p class="lead">{X.QUESTION}</p><h2 class="label">Key findings</h2><ol class="findings">{findings}</ol>'
            '<p class="fnote">Mistag is the geometric mean of eight background misidentification rates at fixed signal efficiencies. '
            'A lower value is better. Percent changes use Test (2.8M) unless labelled otherwise. See <a href="#setup-definitions">setup and definitions</a>.</p></div><nav class="toc" aria-label="Contents"><div class="h">The study in five questions'
            f'</div>{toc}<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Setup and '
@@ -473,13 +489,14 @@ def body():
     out.append(f'<section class="end" id="conclusions"><h2 data-anchor="conclusions">Conclusions</h2><div class="prose">'
                f'<p>{X.CONCLUSION}</p></div><h3 class="lim">Limits</h3><ul class="limits">{limits}</ul></section>'
                f'<section class="end" id="setup-definitions"><h2 data-anchor="setup-definitions">Setup and definitions'
-               f'</h2><div class="defs">{setup}</div></section>')
+               f'</h2><div class="defs">{setup}</div></section></main>')
     return '\n'.join(out)
 
 
 def render():
     page = Path(__file__).with_name('report_template.html').read_text().replace('<!--BODY-->', body())
-    page = page.replace('pub/anchors.js', asset('anchors.js'))
+    for name in ('style.css', 'anchors.js'):
+        page = page.replace(f'pub/{name}"', asset(name) + '"')
     return page
 
 

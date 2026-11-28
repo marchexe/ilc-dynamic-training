@@ -59,8 +59,9 @@
     var el = document.getElementById(id);
     if (!el) return;
     if (el.tagName === 'DETAILS') el.open = true;
-    var parent = el.closest && el.closest('details');
-    if (parent) parent.open = true;
+    for (var parent = el.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
     el.scrollIntoView({ block: 'start' });
   }
 
@@ -71,13 +72,18 @@
   window.addEventListener('hashchange', openTarget);
   // print every trial of the experiment log open, then restore what the reader had open
   var closedForPrint = [];
+  var filteredForPrint = [];
   window.addEventListener('beforeprint', function () {
+    filteredForPrint = Array.from(document.querySelectorAll('main.log [hidden]:not(#nomatch)'));
+    filteredForPrint.forEach(function (el) { el.hidden = false; });
     closedForPrint = Array.prototype.filter.call(document.querySelectorAll('details'), function (d) { return !d.open; });
     closedForPrint.forEach(function (d) { d.open = true; });
   });
   window.addEventListener('afterprint', function () {
     closedForPrint.forEach(function (d) { d.open = false; });
+    filteredForPrint.forEach(function (el) { el.hidden = true; });
     closedForPrint = [];
+    filteredForPrint = [];
   });
   // figures and web fonts load after DOMContentLoaded and move the target; scroll again once the page is complete
   window.addEventListener('load', openTarget);
