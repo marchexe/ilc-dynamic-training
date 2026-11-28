@@ -87,6 +87,33 @@ def check_page(page, base, name, width, shots, web_fonts):
     assert page.evaluate('navigator.clipboard.readText()') == page.url
 
 
+def check_timeline(page, base, width):
+    page.goto(f'{base}/overview.html')
+    targets = ['summary', 'phase-0', *PHASES, 'conclusions']
+    rail = page.locator('#timeline')
+    select = rail.locator('select')
+    active = rail.locator('a[aria-current="location"]')
+    expect(active).to_have_attribute('href', '#summary')
+    if select.is_visible():
+        select.select_option('#phase-4')
+    else:
+        rail.locator('a[href="#phase-4"]').click()
+    expect(page).to_have_url(f'{base}/overview.html#phase-4')
+    for target in targets + targets[-2::-1]:
+        section = page.locator('#' + target)
+        section.evaluate('el => el.scrollIntoView()')
+        expect(active).to_have_attribute('href', '#' + target)
+        expect(select).to_have_value('#' + target)
+        expect(rail.locator('li.past')).to_have_count(targets.index(target))
+        assert rail.evaluate('el => el.getBoundingClientRect().top >= -1')
+        if target in PHASES:
+            table = section.locator('table:visible')
+            expect(table).to_have_count(1)
+            assert table.evaluate('el => el.scrollWidth <= el.parentElement.clientWidth + 1'), (width, target)
+    page.goto(f'{base}/overview.html#fig-3')
+    expect(active).to_have_attribute('href', '#phase-4')
+
+
 def check_navigation(page, base, shots, width):
     page.goto(f'{base}/log.html')
     box = page.get_by_role('searchbox')
@@ -172,6 +199,7 @@ def main():
                         page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
                         for name in ('overview', 'log'):
                             check_page(page, base, name, width, args.shots, args.web_fonts)
+                        check_timeline(page, base, width)
                         check_navigation(page, base, args.shots, width)
                         assert not errors, errors
                         print(f'{width}px passed in Chromium {browser.version}', flush=True)

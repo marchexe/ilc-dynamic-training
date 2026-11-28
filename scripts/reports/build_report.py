@@ -347,13 +347,17 @@ def figure(key, cls='fr', caption=None):
 
 
 def timeline():
-    tl = X.TIMELINE
-    rows = [f'<li><span>Jul – Aug</span><a href="#phase-0">Implementation and debugging</a></li>']
-    for ch, (title, _) in zip(X.CHAPTERS, X.HISTORY):
-        rows.append(f'<li><span>{ch["when"]}</span><a href="#phase-{ch["phase"]}">{title}</a> '
-                    f'<small>{ch["trials"]}</small></li>')
-    return (f'<figure class="tl" id="fig-1"><figcaption><b data-anchor="fig-1">Figure 1. {tl["title"]}</b>'
-            f'</figcaption><ol class="history-index">{"".join(rows)}</ol></figure>')
+    entries = [('Overview', '', '#summary'), ('Implementation and debugging', 'July–August', '#phase-0')]
+    for ch, stage in zip(X.CHAPTERS, X.STAGES):
+        entries.append((f'Stage {ch["phase"]} · {stage["title"]}', ch['when'], f'#phase-{ch["phase"]}'))
+    entries += [('Interpretation and open questions', '', '#conclusions'), ('Experiment Log', '', 'log.html')]
+    links = ''.join(f'<li><a href="{url}">{label}<small>{date}</small></a></li>' for label, date, url in entries)
+    options = ''.join(f'<option value="{url}">{label}</option>'
+                      for label, date, url in entries)
+    return (f'<aside id="timeline"><figure class="tl" id="fig-1"><figcaption>'
+            f'<b data-anchor="fig-1">Figure 1. {X.TIMELINE["title"]}</b></figcaption>'
+            f'<nav aria-label="Research chronology"><ol>{links}</ol>'
+            f'<label class="stage-select">Section <select>{options}</select></label></nav></figure></aside>')
 
 
 def table_block(main, note):
@@ -392,16 +396,59 @@ def supporting(ch):
             '</details>')
 
 
+def seed_results(phase, data):
+    """Compact main-text comparisons; full intervals and epoch provenance follow in the stage detail."""
+    if phase == 3:
+        trial = '18'
+        seeds = data['overview']['sel800k']['seeds']
+        columns = [('Standard ParT', 'standard'), ('Constant LR', 'constant'), ('PBT', 'pbt')]
+        grid = json.loads((ROOT / 'audit/pooled_constant_lr.json').read_text())
+        note = (f'Mean relative PBT change: {_ch(data["overview"]["sel800k"]["mean_change"])} than standard ParT; '
+                f'{_ch(grid["mean_change_percent"])} than the constant grid (retrospective pooled comparison).')
+        caption = '<a href="log.html#t18">#18</a> · Nov 10–13'
+    else:
+        trial = None
+        seeds = data['overview']['ensemble']['seeds']
+        columns = [('LR 0.003', 'better'), ('LR 0.001', 'other'), ('Ensemble', 'ensemble')]
+        note = 'The LR 0.003 component was better on Validation and Test for every seed.'
+        caption = '#27–28 · Nov 23–25'
+    head = ''.join(f'<th scope="col">{label}</th>' for label, _ in columns)
+    rows = []
+    for i, seed in enumerate(seeds):
+        anchor = ''
+        label = str(seed['seed'])
+        if phase == 5:
+            n = seed['trial']
+            if i < 2:
+                anchor = f' id="t{n}"'
+            label += f' <a href="log.html#t{n}">#{n}</a>'
+        values = ''.join(f'<td class="num">{seed[key]:.4f}</td>' for _, key in columns)
+        rows.append(f'<tr{anchor}><th scope="row">{label}</th>{values}</tr>')
+    table = (f'<table class="seed-results"><caption>{caption} · Test (2.8M) mistag (%)</caption>'
+             f'<thead><tr><th>Seed</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+    block = table_block(table, note)
+    return f'<div id="t{trial}">{block}</div>' if trial else block
+
+
 def chapter(k, ch, figdata):
     p = ch['phase']
-    title, paragraphs = X.HISTORY[k-1]
-    out = [f'<section class="ch" id="phase-{p}"><p class="kick">{ch["when"]} · Trials {ch["trials"]}</p>'
-           f'<h2 data-anchor="phase-{p}">{title}</h2>']
-    out.extend(f'<div class="prose"><p>{text(v)}</p></div>' for v in paragraphs)
+    stage = X.STAGES[k-1]
+    out = [f'<section class="ch" id="phase-{p}"><p class="kick">Stage {p} · {ch["when"]} · Trials {ch["trials"]}</p>'
+           f'<h2 data-anchor="phase-{p}">{ch["q"]}</h2>'
+           f'<dl class="conditions"><dt>Samples and seeds</dt><dd>{ch["meta"]}</dd>'
+           f'<dt>Comparison</dt><dd>{stage["setup"]}</dd></dl>']
+    for kind, *fields in ch['body']:
+        if kind == 'table':
+            out.append(primary_table(ch, fields[0]))
+        elif kind in ('seed18', 'seed28'):
+            out.append(seed_results(p, figdata))
     principal = CHAPTER_FIGURE.get(p)
     if principal:
         out.append(figure(principal, 'fr focal', X.SHORT_CAPTIONS[principal]))
-    out.append('<details class="analysis"><summary>Trial results and technical detail</summary>')
+    findings = ''.join(f'<li>{text(v)}</li>' for v in stage['findings'])
+    out.append(f'<div class="reading"><h3>Findings</h3><ul>{findings}</ul><h3>Interpretation</h3>'
+               f'<p>{text(stage["interpretation"])}</p></div>'
+               '<details class="analysis"><summary>Supporting experiments and technical detail</summary>')
     first = True
     for block in ch['body']:
         kind = block[0]
@@ -414,12 +461,9 @@ def chapter(k, ch, figdata):
             out.append(f'<div class="prose{" first" if first else ""}"><p>{text(block[1])}</p></div>')
         elif kind == 'note':
             continue  # July–August is the first dated section of the history.
-        elif kind == 'table':
-            out.append(primary_table(ch, block[1]))
-        elif kind == 'seed18':
-            out.append(f'<div id="t18">{seed_table(table_18(figdata), block[1], {})}</div>')
-        elif kind == 'seed28':
-            out.append(seed_table(table_28(figdata), block[1], {'12345': 't27', '22345': 't28'}))
+        elif kind in ('seed18', 'seed28'):
+            full = table_18(figdata) if kind == 'seed18' else table_28(figdata)
+            out.append(seed_table(full, block[1], {}))
         elif kind == 'analysis':
             out.append(f'<details class="analysis"><summary>{block[1]}</summary>{figure(block[2], "wide")}'
                        f'{block[3]}</details>')
@@ -432,7 +476,7 @@ def chapter(k, ch, figdata):
 def body():
     figdata = json.loads(FIGDATA.read_text())
     meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in X.META)
-    out = ['<header class="masthead"><p class="folio">Research progress report · July–November 2026 · marchexe</p>'
+    out = [f'<div class="report-layout">{timeline()}<div class="article-column">', '<header class="masthead"><p class="folio">Research progress report · July–November 2026 · marchexe</p>'
            '<h1>Fine-tuning ParT for jet-flavour tagging</h1></header>'
            '<main><section id="summary"><p class="lead">I investigated whether adapting the learning rate during '
            'fine-tuning could improve a pretrained Particle Transformer (ParT). Population Based Training (PBT) '
@@ -445,11 +489,11 @@ def body():
            '<li><b>Two-model ensemble, Training (8M).</b> Averaging improved on the better component by '
            '<b>5.01%</b> across three seeds (95% Test-sample interval, 4.17–5.84%), at one additional forward pass per jet.</li></ul>'
            '<p><a href="log.html"><b>Complete trial table</b> · dates, configurations and results for all 33 trials</a></p></section>',
-           f'<div class="timeline" id="timeline">{timeline()}</div>',
+
            '<section class="ch" id="phase-0"><span id="setup"></span><p class="kick">July – August</p>'
-           '<h2>Implementation and debugging</h2><div class="prose"><p>I began with PBT and learning-rate controllers '
-           'in an older training setup. I found two defects: BatchNorm statistics were updating when they should '
-           'have been frozen, and a controller was overwriting the rate set by PBT. I excluded these runs from '
+           '<h2>Implementation and debugging</h2><div class="reading"><p>I began with PBT and learning-rate controllers '
+           'in an older training setup.</p><ul><li>BatchNorm statistics were updating when they should '
+           'have been frozen.</li><li>A controller was overwriting the rate set by PBT.</li></ul><p>I excluded these runs from '
            'the comparisons. The September reference runs used deterministic full epochs. Only the controller '
            'diagnostic retained the short-epoch setup.</p></div></section>']
     for k, ch in enumerate(X.CHAPTERS, 1):
@@ -457,18 +501,18 @@ def body():
     limits = ''.join(f'<li>{text(x)}</li>' for x in X.LIMITS)
     setup = ''.join(f'<div><h3>{lab}</h3><p>{text(v)}</p></div>' for lab, v in X.SETUP)
     out.append('<section class="end" id="conclusions"><h2 data-anchor="conclusions">Interpretation and open questions</h2>'
-               '<div class="prose"><p>The early comparisons made adaptation look more valuable than it did against '
+               '<div class="prose"><p><b>Practical significance.</b> The early comparisons made adaptation look more valuable than it did against '
                'a retuned baseline. Against standard ParT the 800k advantage was consistent across seeds, but small. '
-               'We have no measurement of its effect on physics-analysis sensitivity. At 8M the tested policies '
+               'We have no measurement of its effect on physics-analysis sensitivity. </p><p><b>Scale and mechanism.</b> At 8M the tested policies '
                'all fell behind on the same seed. The learning-rate histories suggest a short decision horizon '
                'as one explanation, but the experiments did not isolate it from other changes.</p>'
-               '<p>The clearest replicated gain came from combining two models. Whether it is worthwhile depends '
-               'on the inference budget. Repeating training with new seeds tells us about repeatability on these jets. '
+               '<p><b>Inference cost.</b> The clearest replicated gain came from combining two models. Whether it is worthwhile depends '
+               'on the inference budget. </p><p><b>Test reuse.</b> Repeating training with new seeds tells us about repeatability on these jets. '
                'Later designs were informed by earlier Test results, and the intervals describe Test sampling for '
                'fixed checkpoints. They do not include training variation or the effect of choosing among designs.</p></div></section>'
                '<section class="end" id="setup-definitions"><h2 data-anchor="setup-definitions">Setup and definitions</h2>'
                f'<details><summary>Sample sizes, metric, budgets and evaluation history</summary><div class="defs">{setup}</div>'
-               f'<ul class="limits">{limits}</ul><dl class="byline">{meta}</dl></details></section></main>')
+               f'<ul class="limits">{limits}</ul><dl class="byline">{meta}</dl></details></section></main></div></div>')
     return '\n'.join(out)
 
 
