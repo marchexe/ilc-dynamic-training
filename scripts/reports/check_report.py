@@ -41,7 +41,7 @@ class Page(HTMLParser):
             self.ids.append(a['id'])
             if tag == 'figure':
                 self.figure_ids.append(a['id'])
-        for key in ('href', 'src'):
+        for key in ('href', 'src', 'srcset'):
             if a.get(key):
                 self.links.add(a[key])
 
@@ -64,6 +64,8 @@ def check_links(path, full_site):
         dest = path.parent / unquote(url.path) if url.path else path
         if not full_site and dest.suffix == '.html' and dest.name not in ('log.html', 'overview.html'):
             continue
+        if not full_site and dest.name == 'trials.csv' and '_downloads' in dest.parts:
+            dest = ROOT / 'published/results/report/trials.csv'
         assert dest.is_file(), (path, link)
         if url.fragment and dest.suffix == '.html':
             assert unquote(url.fragment) in parsed(dest).ids, (path, link)
@@ -80,7 +82,7 @@ def check_pages(site, full_site):
         assert {f'{other}.html#{s}' for s in TRIAL_IDS} <= doc.links, (name, 'trial link missing')
         if name == 'overview':
             order = ['fig-1'] + [report_text.FIGURES[key][1] for key in build_report.FIGNO if key != 'timeline']
-            assert order == doc.figure_ids, 'Duplicate, missing or reordered semantic figure IDs'
+            assert [order[n-1] for n in (1,2,3,4,6,7,5,8,9,10)] == doc.figure_ids, 'Duplicate, missing or reordered semantic figure IDs'
             for n, anchor in enumerate(order, 1):
                 assert f'data-anchor="{anchor}">Figure {n}.' in source, (anchor, n)
         assert '{fig:' not in source
@@ -96,6 +98,9 @@ def check_pages(site, full_site):
             for branch in db['branches'].values():
                 assert branch['selected_sha256'] in source and branch['parent_sha256'] in source
             assert not re.search(r'\bFigure \d+', source), 'Use semantic report links in the log'
+        if name == 'log' and full_site:
+            download, = (link for link in doc.links if link.endswith('/trials.csv'))
+            assert (site / download).read_bytes() == (ROOT / 'published/results/report/trials.csv').read_bytes()
         check_links(path, full_site)
     if full_site:
         for path in site.rglob('*.html'):
@@ -175,6 +180,7 @@ def main():
                 for plot in figures.FIGURES:
                     plot()
                 expected = {v[0] for v in report_text.FIGURES.values()}
+                expected |= {name.replace('.svg', '_mobile.svg') for name in expected}
                 assert expected == {f.name for f in figures.OUT.glob('*.svg')}
                 for name in expected:
                     assert (src / name).read_bytes() == (figures.OUT / name).read_bytes(), f'Stale figure: {name}'

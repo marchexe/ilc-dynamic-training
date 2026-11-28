@@ -183,7 +183,7 @@
    * - `30 <log.html#t30>`__
      - Nov 23–25
      - **Ensemble gains across model pairs.** 51 scores of 50 distinct 8M checkpoint pairs
-     - Similar quality Validation the pairs gaining over 1% had component mistags within 6.14% of each other. Four pairs sharing a model or PBT population history showed no gain
+     - Similar quality Validation the pairs gaining over 1% had component mistags at most 6.13% apart (rounded). Four pairs sharing a model or PBT population history showed no gain
    * - `31 <log.html#t31>`__
      - Nov 23
      - **No dropout in the final decay.** Decay of #24 repeated with dropout 0

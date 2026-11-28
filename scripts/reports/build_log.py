@@ -118,11 +118,13 @@ def render():
     parts = []
     for k, (title, data, validation, items) in enumerate(T.PHASES, 1):
         heading, _ = SECTION[k]
-        parts.append(f'<h2 id="phase-{k}" data-anchor="phase-{k}">{heading}</h2>\n<p class="sub">{data} · {validation} · '
+        compact = []
+        detailed = []
+        parts.append(f'<section data-stage="{k}"><h2 id="phase-{k}" data-anchor="phase-{k}">{heading}</h2>\n<p class="sub">{data} · {validation} · '
                      f'<a href="overview.html#phase-{k}">chapter {k} in the report</a></p>')
         for number, records, runs in items:
             date, what_html, result_html, interp_html = REPORT[str(number)]
-            name, _, value, sample, versus = CARD[str(number)]
+            name, change, value, sample, versus = CARD[str(number)]
             detail = []
             for run in runs:
                 config = T.CONFIG.get(run, f'configs/experiments/{run}.yaml')
@@ -163,13 +165,22 @@ def render():
                 technical = (f'<details class="records"><summary>Run records and checkpoint evidence</summary>'
                              f'<div class="record-list">{technical}</div></details>')
             smp = f' <span class="smp">{sample}</span>' if sample else ''
-            parts.append(f'<details class="trial" id="t{number}"><summary><span class="no" data-anchor="t{number}">{number}</span>'
+            comparison = versus.split('. Per seed')[0].split('. Models and checkpoints')[0]
+            interpretation = re.split(r'(?<=\.) (?=[A-Z])', interp_html, maxsplit=1)[0]
+            compact.append(f'<tr data-row="{number}"><td><a href="#t{number}">#{number}</a><small>{date}</small></td>'
+                           f'<td><b>{name}</b><small>{change}</small></td><td><b>{value}</b><small>{sample}</small><small>{comparison}</small></td>'
+                           f'<td>{interpretation}<span class="hit" hidden>Match in technical evidence</span></td></tr>')
+            detailed.append(f'<details class="trial" id="t{number}"><summary><span class="no" data-anchor="t{number}">{number}</span>'
                          f'<span class="when">{date}</span><span class="what"><b>{name}</b></span>'
-                         f'<span class="res"><b>{value}</b>{smp} <span class="versus">{versus}</span></span></summary>'
+                         f'<span class="res"><b>{value}</b>{smp} <span class="versus">{versus}</span><span class="hit" hidden>Match in technical evidence</span></span></summary>'
                          f'<div class="body"><div class="trial-reading"><p><b>Configuration.</b> <span>{what_html}</span></p><p><b>Result.</b> <span>{result_html}</span></p>'
                          f'<p class="interp"><b>Interpretation.</b> <span>{interp_html}</span></p></div>{extra_tables.get(number, "")}'
                          f'{technical}<p class="sources">{extra} · '
                          f'<a href="overview.html#t{number}">trial {number} in the report</a></p></div></details>')
+        parts.append('<div class="compact-wrap scroll"><table class="archive"><thead><tr>'
+                     '<th>Trial / date</th><th>Experiment / configuration</th><th>Result / comparator</th>'
+                     '<th>Interpretation</th></tr></thead><tbody>'
+                     + ''.join(compact) + '</tbody></table></div>' + ''.join(detailed) + '</section>')
     page = TEMPLATE.replace('<!--TRIALS-->', '\n'.join(parts))
     import hashlib
     for name in ('style.css', 'anchors.js'):  # content hash in the URL: no stale cached copies
@@ -276,6 +287,34 @@ TEMPLATE = '''<!doctype html>
   .records, .record-list, .body .table-wrap { margin: 6pt 0; }
   .record-list table { table-layout: fixed; }
 }
+.lognav {gap:8px 14px}
+.lognav button,.lognav select {font:inherit;color:var(--link);background:white;border:1px solid var(--rule);padding:8px;cursor:pointer}
+.modes {display:inline-flex}
+.modes button[aria-pressed=true] {background:var(--link);color:white}
+.lognav input {width:12em;margin-left:0}
+.archive {min-width:640px;table-layout:fixed}
+.archive th:first-child {width:12%}
+.archive th:nth-child(2) {width:29%}
+.archive th:nth-child(3) {width:29%}
+.archive td {padding-block:10px}
+.archive small,.hit {display:block;color:var(--muted);font:14px/1.4 var(--sans);margin-top:3px}
+.hit {color:var(--link);font-style:italic}
+@media screen {
+.log[data-view=compact] .trial,.log[data-view=detail] .compact-wrap {display:none}
+}
+@media screen and (max-width:650px) {
+  .archive {min-width:0}
+  .archive thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .archive tr {display:grid;grid-template-columns:55px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .archive td {display:block;padding:0;border:0}
+  .archive td:first-child {grid-row:span 3}
+  .archive td:nth-child(n+2) {grid-column:2}
+  .archive td:nth-child(3) small {display:inline;margin-left:6px}
+  .archive td:nth-child(4) {font-size:14px}
+  .log h2 {margin-top:30px}
+  .lognav {margin-top:14px}
+}
+@media print {.compact-wrap,.hit {display:none!important}}
 </style>
 </head>
 <body>
@@ -288,37 +327,71 @@ TEMPLATE = '''<!doctype html>
   configuration files. The summary and interpretation are in the <a href="overview.html">report</a>.</p>
 </header>
 <main class="log">
-<div class="log-guide"><p>Click a trial to show its runs.</p><details><summary>Dates, metrics and GPU time</summary><p>Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.
+<div class="log-guide"><p>Select a trial number to inspect its evidence.</p><details><summary>Dates, metrics and GPU time</summary><p>Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.
 Mistags are percentages. Member tables report the minimum over epochs and the final Validation measurement.
 Only recorded Test endpoints are listed. Identical checkpoints can recur under another protocol or trial.
 Training GPU-hours sum recorded worker elapsed times, including probes and any pauses. Available inference times and branch log bounds are listed separately. Queue time and work outside recorded intervals are unmeasured. July–August setup is in the <a href="overview.html#phase-0">report</a>.</p></details></div>
-<nav class="lognav" aria-label="Phases and search">
-  <a href="#phase-1">1 Constant LRs</a><a href="#phase-2">2 Higher constant LRs</a><a href="#phase-3">3 Training (800k)</a>
-  <a href="#phase-4">4 Training (8M)</a><a href="#phase-5">5 Ensembles</a>
-  <input type="search" id="logsearch" placeholder="Filter trials…" aria-label="Filter trials">
+<nav class="lognav" aria-label="Archive controls">
+  <div class="modes"><button type="button" data-mode="compact" aria-pressed="true">Compact table</button>
+  <button type="button" data-mode="detail" aria-pressed="false">Detailed view</button></div>
+  <select id="stage" aria-label="Research stage"><option value="">All research stages</option>
+  <option value="1">1 · Initial PBT experiments</option><option value="2">2 · Baseline retuning</option>
+  <option value="3">3 · Controlled comparison</option><option value="4">4 · Scaling</option>
+  <option value="5">5 · Ensembles</option></select>
+  <input type="search" id="logsearch" placeholder="Search all records" aria-label="Search all trial content">
+  <button id="reset" type="button">Reset</button><output id="count" aria-live="polite">33 trials</output>
+  <a href="_downloads/90010daa6bd9d51e5cad958018e50455/trials.csv" download>Download CSV</a>
 </nav>
 <!--TRIALS-->
 <p id="nomatch" hidden>No trial matches.</p>
 </main>
 <script>
-(function () {  // filter trials by text; open the matching ones so the matching runs are visible
-  var box = document.getElementById('logsearch'), none = document.getElementById('nomatch');
-  if (!box) return;
-  var trials = Array.prototype.slice.call(document.querySelectorAll('details.trial'));
-  var heads = Array.prototype.slice.call(document.querySelectorAll('main.log h2, main.log p.sub'));
-  box.addEventListener('input', function () {
-    var q = box.value.trim().toLowerCase(), shown = 0;
-    trials.forEach(function (t) {
-      var hit = !q || t.textContent.toLowerCase().indexOf(q) >= 0;
-      t.hidden = !hit; if (hit) shown++;
-      t.open = !!q && hit;
-      var records = t.querySelector('.records');
-      if (records) records.open = !!q && records.textContent.toLowerCase().indexOf(q) >= 0;
-    });
-    heads.forEach(function (h) { h.hidden = !!q; });
-    none.hidden = shown > 0;
-  });
-})();
+const log = document.querySelector('main.log');
+const box = document.querySelector('#logsearch');
+const stage = document.querySelector('#stage');
+const entries = Array.from(log.querySelectorAll('.trial'), trial => {
+  const row = log.querySelector('[data-row="' + trial.id.slice(1) + '"]');
+  return {trial, row, section: trial.closest('section'),
+          text: (trial.textContent + ' ' + row.textContent).toLowerCase(),
+          evidence: (trial.querySelector('.records')?.textContent || '').toLowerCase()};
+});
+function view(mode) {
+  log.dataset.view = mode;
+  log.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+}
+function filter() {
+  const query = box.value.trim().toLowerCase();
+  let count = 0;
+  for (const e of entries) {
+    const show = (!stage.value || stage.value === e.section.dataset.stage) && e.text.includes(query);
+    e.trial.hidden = e.row.hidden = !show;
+    for (const el of [e.trial, e.row]) el.querySelector('.hit').hidden = !(query && e.evidence.includes(query));
+    if (show) count++;
+  }
+  for (const section of log.querySelectorAll('[data-stage]')) section.hidden = !section.querySelector('tr[data-row]:not([hidden])');
+  document.querySelector('#count').value = count + (count === 1 ? ' trial' : ' trials');
+  document.querySelector('#nomatch').hidden = count > 0;
+}
+function reset() { box.value = stage.value = ''; filter(); }
+function target() {
+  const entry = entries.find(e => '#' + e.trial.id === location.hash);
+  if (entry) {
+    if (entry.trial.hidden) reset();
+    view('detail');
+    entry.trial.open = true;
+    entry.trial.scrollIntoView();
+  }
+}
+log.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => view(b.dataset.mode));
+log.addEventListener('click', e => {
+  const link = e.target.closest('.archive a');
+  if (link && link.hash === location.hash) target();
+});
+box.oninput = stage.onchange = filter;
+document.querySelector('#reset').onclick = reset;
+window.addEventListener('hashchange', target);
+view('compact');
+target();
 </script>
 <footer class="end wide">Generated by scripts/reports/build_log.py from the <a href="report.html#report-runs">checkpoint registry</a> and trial records. Detailed results:
 <a href="results.html">results</a>; frozen test specifications:

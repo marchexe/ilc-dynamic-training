@@ -36,10 +36,12 @@ sup, sub { line-height: 0; }
 .scroll, .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; color: var(--body); font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
 caption { text-align: left; font-weight: 600; color: var(--ink); padding-bottom: 14px; }
-thead th { text-align: left; vertical-align: bottom; color: var(--muted); background: var(--tint); font-size: .9em; font-weight: 600; }
+thead th { text-align: left; vertical-align: bottom; color: var(--muted); border-bottom: 1px solid var(--rule); font-size: .9em; font-weight: 600; }
 th, td { padding: 11px 12px; }
 td { vertical-align: top; border-bottom: 1px solid var(--rule); }
 table .num, table .v { text-align: right; }
+.cmp td:not(:first-child), .cmp th:not(:first-child) {text-align:right}
+.record-list code {color: var(--muted)}
 .cmp .iv { display: block; font-size: .87em; color: var(--muted); margin-top: 2px; }
 .cmp tr.mean { font-weight: 600; background: var(--tint); }
 details > summary { color: var(--link); cursor: pointer; font: 600 15px/1.5 var(--sans); }

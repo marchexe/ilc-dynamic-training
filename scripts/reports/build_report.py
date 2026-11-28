@@ -312,17 +312,12 @@ import html as _html  # noqa: E402
 
 
 
-def _figure_numbers():
-    """Figure numbers in reading order: the timeline, then every figure of the chapters (supporting ones included)."""
-    order = ['timeline'] + [b[1] if b[0] == 'fig' else b[2] for ch in X.CHAPTERS for b in ch['body']
-                            if b[0] in ('fig', 'analysis')]
-    return {k: n for n, k in enumerate(order, 1)}
-
-
-FIGNO = _figure_numbers()
+# Numbers and fragment identifiers are part of the published citation scheme.
+FIGNO = {key: i for i, key in enumerate((
+    'timeline', 'pbt', 'baseline', 'seed_effect', 'lr', 'trajectory', 'changes', 'regimes', 'ensemble', 'pairs'), 1)}
 
 # The principal figure for each chapter's question; other plots provide supporting context.
-CHAPTER_FIGURE = {1: 'pbt', 2: 'baseline', 3: 'seed_effect', 4: 'changes', 5: 'ensemble'}
+CHAPTER_FIGURE = {1: 'pbt', 2: 'baseline', 3: 'seed_effect', 4: 'trajectory', 5: 'ensemble'}
 
 
 def text(s):
@@ -343,61 +338,27 @@ def figure(key, cls='fr'):
     parameters = (f'<details class="parameters"><summary>PBT parameters and sources</summary>{text(below[0])}</details>'
                   if below else '')
     url = asset(name)
+    mobile = asset(name.replace('.svg', '_mobile.svg'))
+    source = f'<source media="screen and (max-width: 650px)" srcset="{mobile}">'
     return (f'<figure class="{cls}" id="{fid}"><div class="plot"><a href="{url}" title="Open full-size figure">'
-            f'<img src="{url}" alt="Figure {n}: {_html.escape(title)}"></a></div>'
+            f'<picture>{source}<img src="{url}" alt="Figure {n}: {_html.escape(title)}"></picture></a></div>'
             f'<figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>'
             f'<div class="caption-copy">{caption_copy(cap)}</div>{parameters}</figcaption></figure>')
 
 
-_MARK = {  # inline glyphs with the encoding of the figures (MARK in publication_figures.py)
-    'const': '<svg class="mk" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="#fff" '
-             'stroke="#8a8a8f" stroke-width="1.8"/></svg>',
-    'std': '<svg class="mk" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#2b5797"/></svg>'}
-
-
-def _evidence(seeds):
-    return f'<span class="evd">{"one seed" if seeds == 1 else "three seeds"}</span>'
-
-
-def _bars(figdata):
-    """Stage 4: how much worse than standard ParT #24 each PBT run with Training (8M) is (seed 12345, Test (2.8M))."""
-    t8 = figdata['overview']['train8m']
-    rows = [('PBT', '#23', t8['pbt']), ('+ cool-down probes', '#25', t8['probe']),
-            ('+ final decay and higher LRs', '#26', t8['probe_decay'])]
-    vals = [(a, b, (v / t8['std_3e3'] - 1) * 100) for a, b, v in rows]
-    top = max(v for *_, v in vals)
-    bars = ''.join(f'<div class="bl">{a} <span>{xref(b)}</span></div><div class="bt"><i style="width:{v / top * 100:.1f}%">'
-                   f'</i></div><div class="bv">{v:.1f}%</div>' for a, b, v in vals)
-    return (f'<div class="res"><span class="val">PBT worse</span> <span class="cmp">than {_MARK["std"]}standard ParT '
-            f'{xref("#24")} (best of six models)</span>{_evidence(1)}</div><div class="bars" role="img" aria-label="'
-            + '; '.join(f'{b}: {v:.1f}% worse' for _, b, v in vals) + f'">{bars}</div>')
-
-
-def timeline(figdata):
-    """Figure 1: the five stages of the study (one per chapter) on a vertical spine; layout approved 2026-11-29."""
+def timeline():
     tl = X.TIMELINE
-    rows = [f'<div class="row pre"><div class="w">{tl["pre"][0]}</div><div class="sp"><span class="o"></span></div>'
-            f'<div class="tx wide">{tl["pre"][1]}</div></div>']
-    for p, name, did, train, found, results, note, why, nxt in tl['stages']:
-        ch = X.CHAPTERS[p - 1]
-        if results == 'BARS':
-            res = _bars(figdata)
-        else:
-            res = ''.join(f'<div class="res"><span class="val">{v}</span> <span class="cmp">{_MARK[m]}{xref(c)}</span>'
-                          f'{_evidence(s)}</div>' for v, m, c, s in results)
-            if len(results) > 1:
-                res = f'<div class="pair">{res}</div>'
-        rows.append(
-            f'<div class="row"><div class="w">{ch["when"]}<br><span class="tri">{xref(ch["trials"])}</span></div>'
-            f'<div class="sp"><a class="no" href="#phase-{p}" title="Chapter {p}: {_html.escape(ch["q"])}">{p}</a></div>'
-            f'<div class="tx"><h3>{name}</h3><p>{xref(did)}</p><p class="cond">{train}</p></div>'
-            f'<div class="rs"><p class="disc">{found}</p>{res}{f"<p class=nt>{xref(note)}</p>" if note else ""}</div></div>')
-        if nxt:
-            rows.append(f'<div class="row tr"><div class="w"></div><div class="sp"><span class="ar"></span></div>'
-                        f'<div class="tx wide"><b>Why next</b><em>{why}</em> <span>→ {nxt}</span></div></div>')
-    return (f'<figure class="tl wide" id="fig-1"><figcaption><b data-anchor="fig-1">'
-            f'Figure {FIGNO["timeline"]}. {tl["title"]}</b><span class="caption-copy">{caption_copy(tl["caption"])}</span>'
-            f'</figcaption><div class="prog">{"".join(rows)}</div></figure>')
+    rows = []
+    for ch, stage in zip(X.CHAPTERS, tl['stages']):
+        p = ch['phase']
+        name, discovery = stage
+        rows.append(f'<li><div class="stage-date">{ch["when"]}<br>{xref(ch["trials"])}</div>'
+                    f'<div><h3><a href="#phase-{p}">{p}. {name}</a></h3><p>{ch["q"]}</p>'
+                    f'<p class="decision">{discovery}</p></div></li>')
+    return (f'<figure class="tl" id="fig-1"><figcaption><b data-anchor="fig-1">Figure 1. {tl["title"]}</b>'
+            '<span>Follow a stage to its chapter and experimental records.</span></figcaption>'
+            f'<p class="prelude">{tl["pre"][0]} · {tl["pre"][1]}</p>'
+            f'<ol class="stages">{"".join(rows)}</ol></figure>')
 
 
 def table_block(main, note):
@@ -472,16 +433,18 @@ def chapter(k, ch, nxt, figdata):
 def body():
     figdata = json.loads(FIGDATA.read_text())
     meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in X.META)
-    findings = ''.join(f'<li><b>{c}</b><p>{s} <span class="ev">({e})</span></p></li>' for c, s, e in X.FINDINGS)
-    toc = ''.join(f'<a href="#phase-{ch["phase"]}">{k}. {ch["q"]}<span>{ch["when"]}</span></a>'
-                  for k, ch in enumerate(X.CHAPTERS, 1))
-    out = [f'<header class="masthead"><div><h1>{X.TITLE}</h1><p class="dek">{X.DEK}</p></div><dl class="byline">{meta}</dl></header>',
-           f'<main><div class="top" id="summary"><div><p class="lead">{X.QUESTION}</p><h2 class="label">Key findings</h2><ol class="findings">{findings}</ol>'
-           '<p class="fnote">Mistag is the geometric mean of eight background misidentification rates at fixed signal efficiencies. '
-           'A lower value is better. Percent changes use Test (2.8M) unless labelled otherwise. See <a href="#setup-definitions">setup and definitions</a>.</p></div><nav class="toc" aria-label="Contents"><div class="h">The study in five questions'
-           f'</div>{toc}<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Setup and '
-           'definitions</a></nav></div>',
-           f'<div class="timeline" id="timeline">{timeline(figdata)}</div>']
+    findings = ''.join(f'<li><strong>{v}</strong><div><h3>{title}</h3><small>{context}</small></div><p>{detail}</p></li>'
+                       for v, title, context, detail in X.OUTCOMES)
+    out = [f'<header class="masthead"><p class="folio">Research report · July–November 2026</p>'
+           f'<h1>{X.TITLE}</h1><p class="dek">Fine-tuning a pretrained Particle Transformer for jet-flavour tagging · '
+           '<a href="#timeline">33 trials across five research stages</a></p></header>',
+           f'<main><section id="summary"><p class="lead">{X.QUESTION}</p>'
+           '<h2 class="measure">Relative change in Test (2.8M) mistag · lower is better</h2>'
+           f'<ul class="outcomes">{findings}</ul></section>'
+           '<nav class="reading-nav" aria-label="Article navigation"><a href="#timeline">Research timeline ↓</a>'
+           '<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Definitions</a>'
+           '<a href="log.html">Trial archive ↗</a></nav>',
+           f'<div class="timeline" id="timeline">{timeline()}</div>']
     for k, ch in enumerate(X.CHAPTERS, 1):
         out.append(chapter(k, ch, X.CHAPTERS[k] if k < len(X.CHAPTERS) else None, figdata))
     limits = ''.join(f'<li>{text(x)}</li>' for x in X.LIMITS)
@@ -489,7 +452,7 @@ def body():
     out.append(f'<section class="end" id="conclusions"><h2 data-anchor="conclusions">Conclusions</h2><div class="prose">'
                f'<p>{X.CONCLUSION}</p></div><h3 class="lim">Limits</h3><ul class="limits">{limits}</ul></section>'
                f'<section class="end" id="setup-definitions"><h2 data-anchor="setup-definitions">Setup and definitions'
-               f'</h2><div class="defs">{setup}</div></section></main>')
+               f'</h2><div class="defs">{setup}</div><dl class="byline">{meta}</dl></section></main>')
     return '\n'.join(out)
 
 

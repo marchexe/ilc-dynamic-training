@@ -15,60 +15,28 @@ META = [('Trials', '33 across five research stages'), ('Research status', '26 No
         ('Records', '<a href="log.html">experiment log</a> · <a href="results.html">detailed results</a> · '
                     '<a href="#setup-definitions">definitions</a>')]
 
-QUESTION = ('Does Population Based Training (PBT), which adapts the learning rate (LR) while fine-tuning the pretrained '
-            'Particle Transformer (ParT), give a lower mistag than the standard ParT training recipe when each '
-            'method trains five models for 50 epochs?')
+QUESTION = ('Can Population Based Training (PBT) reduce jet mistag compared with the standard ParT recipe '
+            'when each method trains five models for 50 epochs?')
 
-FINDINGS = [  # (claim, sentence, evidence)
-    ('Testing higher constant learning rates narrowed the initial PBT advantage.',
-     'PBT’s advantage was inconsistent across the grids and seeds tested.',
-     'one seed per grid; three in #18'),
-    ('With Training (800k), PBT is slightly better than standard ParT.',
-     'Better on each of three seeds, by 0.81% on average (95% Test-sample interval 0.34–1.34%).', 'three seeds'),
-    ('With Training (8M), PBT fell behind standard ParT.',
-     '10.8% worse in the five-model comparison, 12.4% against the expanded reference. The final variant was 2.7% worse.', 'one seed'),
-    ('Averaging two independently trained standard ParT models is 5% better than the better of the two.',
-     'With Training (8M), on each of three seeds (4.86–5.14%; interval of the mean 4.17–5.84%), at two forward passes '
-     'per jet.', 'three seeds'),
+OUTCOMES = [
+    ('−0.81%', 'PBT vs standard ParT', 'Training (800k) · three seeds',
+     'PBT improved on every seed. The 95% Test-sample interval for the mean reduction was 0.34–1.34%.'),
+    ('+2.7%', 'Best tested PBT vs expanded standard ParT', 'Training (8M) · one seed',
+     'Original PBT was 10.8% worse against five models and 12.4% worse against the expanded reference.'),
+    ('−5.01%', 'Two-model ensemble vs its better component', 'Training (8M) · three seeds',
+     'The mean reduction interval was 4.17–5.84%, at two forward passes per jet.'),
 ]
 
-# Figure 1, rendered as HTML by build_report.timeline() (layout "B", approved 2026-11-29): one row per chapter, the
-# reason for the next stage between rows. Stage: (chapter, name, what was done, training sample, discovery, results,
-# note, why next, next step). Result: (value, comparator marker, comparator, evidence); 'BARS' = the #23/#25/#26 chart
-# (values from figure_data.json). Every result is on Test (2.8M) unless it says otherwise.
+# Figure 1 links each dated chapter to the decision that motivated the next one.
 TIMELINE = dict(
     title='How the investigation evolved',
-    pre=('Jul – Aug', 'First implementations and debugging: two defects were found and fixed, and these results are not '
-                      'used.'),
-    caption=('Each result is the relative change of the Test (2.8M) mistag against the comparator named beside it, '
-             'unless marked otherwise; comparators, samples and seeds differ between stages, so results of different '
-             'stages are not compared with each other. Each stage number opens its chapter; dates, Test reuse and '
-             'replications are explained under <a href="#setup-definitions">Setup and definitions</a>.'),
+    pre=('Jul – Aug', 'Implementation and debugging. Two defects were fixed. Results from this period are excluded.'),
     stages=[
-        (1, 'Initial PBT experiments', 'PBT against five models trained at constant learning rates (LR).',
-         'Training (800k)', 'PBT looked better, but the best constant LR was always the highest one tried.',
-         [('PBT 1.4% better', 'const', 'than the original constant-LR grid', 1)],
-         'With Training (8M): 7.7% better, measured on Test (9.0M) (#10).',
-         'The gain could come from a higher LR alone.', 'Raise the constant LRs.'),
-        (2, 'Baseline retuning', 'Constant-LR grids moved to higher LRs; a faster PBT.', 'Training (800k)',
-         'After retuning, the advantage became inconclusive.',
-         [('PBT 0.5–1.0% better', 'const', 'than the tuned grids (#13, #14)', 1),
-          ('PBT 0.47% worse', 'const', 'than a re-centred grid (#16); seed and grid changed together', 1)],
-         '', 'One seed per comparison could not settle the order.',
-         'Validation (1M), standard ParT as comparator, three seeds.'),
-        (3, 'Controlled comparison', 'PBT against standard ParT, the usual training recipe; comparisons fixed before '
-         'training.', 'Training (800k)', 'A small advantage over standard ParT, seen on every seed.',
-         [('PBT 0.81% better', 'std', 'than standard ParT, on average', 3)],
-         'The constant grid selected its highest rate on two seeds. The gain on the third was 0.03%.',
-         'The gain over standard ParT was small.', 'Compare PBT with standard ParT using ten times more training data.'),
-        (4, 'Scaling and corrective experiments', 'Standard ParT and PBT on one seed, followed by two changes to PBT.',
-         'Training (8M)', 'With more data PBT fell behind; two changes narrowed the gap but did not close it.',
-         'BARS', 'Probes add 8.5–12% more training rows. Final decay and higher rates were tested together.',
-         'No change of the PBT schedule matched standard ParT.', 'Look for a gain outside the LR schedule.'),
-        (5, 'Model ensembling', 'Average the predictions of two independently trained standard ParT models.',
-         'Training (8M)', 'Two models together beat the better of the two on every seed.',
-         [('5.01% better', 'std', 'than the better of the two models, on average', 3)],
-         'Costs a second forward pass per jet.', None, None),
+        ('Initial PBT experiments', 'The best constant LR repeatedly sat at the grid boundary. Higher constant rates could explain the apparent PBT advantage.'),
+        ('Baseline retuning', 'Higher rates narrowed the gap. A change of seed and grid reversed the ranking, motivating a controlled comparison with three seeds.'),
+        ('Controlled comparison', 'PBT edged out standard ParT on all three seeds. Would the gain survive a tenfold increase in training data?'),
+        ('Scaling and corrective experiments', 'PBT fell behind at 8M. Two corrective experiments narrowed the deficit, prompting a search for gains outside the LR schedule.'),
+        ('Model ensembling', 'Averaging two independently trained standard models improved on their better component on each of three seeds.'),
     ])
 
 _PBT_TABLE = (
@@ -92,7 +60,7 @@ FIGURES = {  # key: (file, anchor id, title, caption beside the figure)
     'baseline': ('fig_baseline.svg', 'fig-baseline', 'Tuning the constant-LR baseline',
                  'Test (2.8M) mistag of the best constant-LR model of each grid, seed 12345, with the PBT results of '
                  'September (#3) and November (#15). As the grid moved to higher rates, the constant learning rate '
-                 'passed the September PBT result and came within 0.5–1.0% of the faster November PBT. Right: #16, in '
+                 'passed the September PBT result and came within 0.5–1.0% of the faster November PBT. The separate #16 panel shows the comparison in '
                  'which the seed (22345) and the grid (6×10⁻⁵–1.6×10⁻⁴) changed together; there PBT was 0.47% '
                  'worse. The dates on the axis are training dates. The September models first scored on Test on Oct 12, and #16 on Nov 10.'),
     'seed_effect': ('fig_seed_effect.svg', 'fig-seed-effect', 'PBT against two baselines on Training (800k)',
@@ -218,11 +186,11 @@ CHAPTERS = [
          a='Slightly: better than standard ParT on each of three seeds, by 0.81% on average.',
          primary=['18'], support=['19', '20', '21'],
          body=[
+             ('fig', 'seed_effect'),
              ('p', 'Each of the three methods trained five models for 50 epochs per seed. Recorded GPU-hours varied by run. '
                    'Standard ParT held each start rate for 35 epochs, then decayed it 100-fold over 15 epochs. '
                    'The other arms used a fixed-rate grid and the fast PBT policy. The larger Validation sample '
                    'ranked the five models, guided PBT and selected each arm’s checkpoint.'),
-             ('fig', 'seed_effect'),
              ('seed18', 'Below each change: 95% Test-sample interval. It does not include seed-to-seed variation, which '
                         'the three rows show. Seed 32345 was trained after the comparison was fixed: a replication '
                         'with a new training seed under a fixed protocol, evaluated on the same Test sample.'),
@@ -236,13 +204,12 @@ CHAPTERS = [
            'do not remove it.',
          primary=['22', '23', '24', '25', '26'], support=[],
          body=[
-             ('fig', 'lr'),
+             ('fig', 'trajectory'),
              ('p', 'Of the three methods in #18, standard ParT and PBT were compared at 8M on seed 12345. '
                    'With five models per method, PBT scored 10.8% worse than standard ParT. Its '
                    'starting learning rates and upper bound had already been raised after the standard run’s interim results. Its rates then fell early, while the highest standard start rate remained the grid winner. Adding one '
                    'higher-rate standard model improved Validation and widened the Test deficit to 12.4%. One '
                    'hypothesis was that two-epoch decisions favoured immediate gains from lowering the rate.'),
-             ('fig', 'trajectory'),
              ('fig', 'changes'),
              ('p', 'To test an alternative ranking, #25 scored disposable copies after a quarter epoch at one-tenth LR, '
                    'adding 12% more training rows. Rates stayed higher and the deficit against the six-model '
@@ -251,6 +218,7 @@ CHAPTERS = [
                    'The combined change narrowed the deficit to 2.7%, with 8.5% extra training rows. The experiment '
                    'does not separate the two changes. All three 8M PBT runs used seed 12345.'),
              ('table', TABLE_NOTE),
+             ('analysis', 'Learning-rate trajectories at both training scales', 'lr', ''),
              ('analysis', 'Supporting analysis: training and Validation loss', 'regimes', ''),
          ]),
     dict(phase=5, when='Nov 23 – Nov 25', trials='#27–#33', meta='Training (8M) · Validation (1M) · three seeds for #28 · #29 uses Training (800k)',

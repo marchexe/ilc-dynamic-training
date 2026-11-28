@@ -26,8 +26,8 @@ RUNS = ROOT / 'runs/pbt'
 DATA = ROOT / 'published/results/report/figure_data.json'
 PRIMARY = 'validation_total_reference_mistag_geomean_percent'
 
-INK, MUTED, GRID = '#1d1d1f', '#6e6e73', '#e6e6e9'
-STD, PBT, ENS, CONST = '#2b5797', '#c4532f', '#2a7d64', '#8a8a8f'
+INK, MUTED, GRID = '#202c2c', '#536460', '#dbe2df'
+STD, PBT, ENS, CONST = '#2b5797', '#a94726', '#197058', '#646d70'
 plt.rcParams['svg.hashsalt'] = 'ilc-report'  # deterministic element ids: same data, same file
 plt.rcParams.update({
     'font.family': ['Lato', 'DejaVu Sans'], 'font.size': 11, 'axes.labelsize': 11, 'axes.titlesize': 11.5,
@@ -47,7 +47,7 @@ def save(fig, name):
 
 
 def grid(ax, axis='x'):
-    ax.grid(axis=axis, color=GRID, lw=0.8)
+    ax.grid(axis=axis, color=GRID, lw=0.65)
     ax.set_axisbelow(True)
 
 
@@ -64,33 +64,26 @@ def trajectory(run, members=None):
     return out
 
 
-def fig_regimes():
+def fig_regimes(mobile=False):
     """Training and Validation loss of the best standard ParT model at 800k and 8M jets."""
     data = json.loads((ROOT / 'published/results/sel1m/train8m_followups.json').read_text())['loss_curves']
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.7), gridspec_kw=dict(wspace=0.3))
+    fig, axes = plt.subplots(2 if mobile else 1, 1 if mobile else 2, figsize=(4.3, 6.5) if mobile else (9, 3.4), layout='constrained')
     for ax, key, title in zip(axes, ('800k', '8M'), ('Training (800k)', 'Training (8M)')):
         pts = data[key]['epochs']
         e = [p['epoch'] - 17 for p in pts]
         tr, va = [p['train'] for p in pts], [p['selection'] for p in pts]
         ax.plot(e, tr, color=STD, lw=1.8, ls=(0, (4, 2)))
         ax.plot(e, va, color=STD, lw=2)
-        ax.text(e[-1] + 0.8, tr[-1], 'training data', va='center', fontsize=10, color=STD)
-        ax.text(e[-1] + 0.8, va[-1], 'Validation', va='center', fontsize=10, color=STD, fontweight='bold')
         ax.set_xlim(1, 50)
         ax.set_xlabel('epoch')
         ax.set_title(title, loc='left', fontweight='bold')
         ax.yaxis.set_minor_locator(AutoMinorLocator(2))
         grid(ax, 'y')
     axes[0].set_ylabel('cross-entropy loss')
-    axes[0].annotate('training loss falls below\nValidation loss', (35, 0.2728), (16, 0.2900),
-                     fontsize=10, color=MUTED, arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.8))
-    axes[1].annotate('small gap at the end', (45, 0.2452), (24, 0.2700), fontsize=10, color=MUTED,
-                     arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.8))
-    # separate labels when the end points nearly coincide
-    tx = axes[1].texts
-    tx[0].set_y(tx[0].get_position()[1] - 0.0018)
-    tx[1].set_y(tx[1].get_position()[1] + 0.0018)
-    save(fig, 'fig4_regimes.svg')
+    axes[0].legend(['Training', 'Validation'], loc='upper right')
+    save(fig, 'fig4_regimes_mobile.svg' if mobile else 'fig4_regimes.svg')
+    if not mobile:
+        fig_regimes(mobile=True)
 
 
 def extract_pairs():
@@ -268,22 +261,22 @@ def data():
     return _DATA
 
 
-def fig_ensemble():
+def fig_ensemble(mobile=False):
     """Every scored model pair on Validation (1M): ensemble improvement against disagreement (left) and against the
     quality gap between the two models (right). Exploratory: the pairs were scored after the models were trained."""
     pairs = data()['pairs']
     groups = [  # (group, label, style); drawn in this order
-        ('800k', 'Training (800k): two of the 15 models of #18 (#29)',
+        ('800k', '800k · two of the #18 models',
          dict(marker='o', ms=4.5, color='#b9b9bf', mfc='#b9b9bf', mew=0)),
-        ('with_pbt', 'Training (8M): a PBT model + a model trained apart from it (#30)',
+        ('with_pbt', '8M · PBT + separately trained partner',
          dict(marker='s', ms=6.5, color=PBT, mfc='white', mew=1.4)),
-        ('one_run', 'Training (8M): two checkpoints of one model, or two models of one PBT population (#30)',
+        ('one_run', '8M · same model or PBT population',
          dict(marker='^', ms=7.5, color=INK, mfc='white', mew=1.4)),
-        ('separate_standard', 'Training (8M): two independently trained standard ParT models (#28, #30)',
-         dict(marker='o', ms=7, color=ENS, mfc=ENS, mew=0)),
+        ('separate_standard', '8M · independent standard ParT models',
+         dict(marker='D', ms=6, color=ENS, mfc=ENS, mew=0)),
     ]
     chosen = [{'s1_3e-3', 's1_1e-3'}, {'s2_3e-3', 's2_1e-3'}, {'s3_3e-3', 's3_1e-3'}]  # the #27/#28 ensembles
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10.4, 4.3), sharey=True, gridspec_kw=dict(wspace=0.08))
+    fig, (a, b) = plt.subplots(2 if mobile else 1, 1 if mobile else 2, figsize=(4.4, 8.1) if mobile else (9.3, 4.3), sharey=True, layout='constrained')
     for g, lab, st in groups:
         sel = [x for x in pairs if x['group'] == g]
         cnt = f'{lab} · {len(sel)} pairs'
@@ -297,25 +290,30 @@ def fig_ensemble():
         ax.axhline(0, color=INK, lw=0.9, zorder=1)
         ax.yaxis.set_minor_locator(AutoMinorLocator(2))
         grid(ax, 'both')
-    best = max(ring, key=lambda x: x['gap'])
-    b.annotate('rings: the ensembles of #27, #28', (best['gap'], best['improvement']),
-               (best['gap'] + 2.2, best['improvement'] + 1.0), fontsize=10, color=INK,
-               arrowprops=dict(arrowstyle='-', color=INK, lw=0.8))
     a.set_xlim(0, 2.45)
-    a.set_xlabel('jets with a different predicted class (%)')
-    a.set_title('Similar disagreement, different gains', loc='left', fontweight='bold')
+    a.set_xlabel('Jets with a different predicted class (%)')
+    a.set_title('A   Prediction disagreement', loc='left', fontweight='bold')
     b.set_xlim(-0.5, 17)
     b.set_xticks([0, 5, 10, 15], ['0', '5%', '10%', '15%'])
     a.set_xticks([0, 0.5, 1, 1.5, 2], ['0', '0.5%', '1%', '1.5%', '2%'])
-    b.set_xlabel('weaker model of the pair: mistag higher by (%)')
-    b.set_title('Large partner gaps have small gains here', loc='left', fontweight='bold')
+    b.set_xlabel('Excess mistag of weaker partner (%)')
+    b.set_title('B   Component quality gap', loc='left', fontweight='bold')
     ticks = [-2, 0, 2, 4, 6]
-    a.set_yticks(ticks, [f'{t}% worse'.replace('-', '') if t < 0 else ('0' if t == 0 else f'{t}% better') for t in ticks])
-    a.set_ylabel('ensemble against the better model')
+    a.set_yticks(ticks)
+    a.set_ylabel('Reduction vs better component (%)')
     a.set_ylim(-2.7, 7)
-    a.legend(loc='upper left', bbox_to_anchor=(-0.02, -0.19), ncol=2, fontsize=10.5, handletextpad=0.3,
-             columnspacing=1.0, borderaxespad=0)
-    save(fig, 'fig6_ensemble.svg')
+    if mobile:
+        b.tick_params(labelleft=True)
+        b.set_ylabel(a.get_ylabel())
+    handles, labels = a.get_legend_handles_labels()
+    from matplotlib.lines import Line2D
+    handles.append(Line2D([], [], marker='o', ls='none', mfc='none', mec=INK, ms=10))
+    labels.append('Ring · pair taken to Test')
+    fig.legend(handles, labels, loc='outside lower left', ncol=1 if mobile else 2,
+               fontsize=10.5, handletextpad=0.4, columnspacing=1.2)
+    save(fig, 'fig6_ensemble_mobile.svg' if mobile else 'fig6_ensemble.svg')
+    if not mobile:
+        fig_ensemble(mobile=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -354,7 +352,7 @@ def fig_pbt():
     """How one PBT decision works (windowed PBT, scripts/training/pbt/reference/windowed_v2.py): five models train
     at their own LR; at a decision the models are ranked on Validation; a model that lost two decisions in a row
     copies the weights and optimizer state of the best model and continues at the best model's LR times a factor."""
-    fig, ax = plt.subplots(figsize=(9.6, 3.4))
+    fig, ax = plt.subplots(figsize=(8.2, 3.5))
     ranks = [2, 1, 4, 5, 3]
     x0, xd, x1 = 0.0, 3.2, 6.0
     for k, rank in enumerate(ranks):
@@ -367,42 +365,60 @@ def fig_pbt():
                 bbox=dict(boxstyle='circle,pad=0.28', fc=INK if rank == 1 else 'white', ec=INK, lw=1.2))
     ax.add_patch(FancyBboxPatch((xd - 0.22, -0.42), 0.64, 4.84, boxstyle='round,pad=0.02,rounding_size=0.25',
                                 fc='#f3f3f5', ec='none', zorder=0))
-    ax.text(xd + 0.1, -0.62, 'rank on\nValidation', ha='center', va='top', fontsize=11.5, color=INK,
+    ax.text(xd + 0.1, -0.62, '2   Rank on\nValidation', ha='center', va='top', fontsize=11.5, color=INK,
             fontweight='bold', linespacing=1.15)
-    ax.text((x0 + xd - 0.35) / 2, 4.55, 'train, each at its own LR', ha='center', va='bottom', fontsize=11.5,
+    ax.text((x0 + xd - 0.35) / 2, 4.55, '1   Train at own LR', ha='center', va='bottom', fontsize=11.5,
             color=MUTED)
-    ax.text((xd + 0.55 + x1) / 2, 4.55, 'next window', ha='center', va='bottom', fontsize=11.5, color=MUTED)
+    ax.text((xd + 0.55 + x1) / 2, 4.55, 'Next window', ha='center', va='bottom', fontsize=11.5, color=MUTED)
     ax.add_patch(FancyArrowPatch((xd + 0.42, 2.92), (xd + 0.95, 1.12), connectionstyle='arc3,rad=-0.3',
                                  arrowstyle='-|>', mutation_scale=16, lw=1.6, color=INK, zorder=5))
-    ax.text(x1 + 0.3, 1.0, 'model 4 lost twice in a row: it copies\nthe weights and optimizer state of model 2',
+    ax.text(x1 + 0.3, 1.0, '3   Eligible after two losses\n4   Copy model 2 weights + optimizer',
             fontsize=11.5, color=INK, va='bottom', linespacing=1.2)
-    ax.text(x1 + 0.3, 0.88, 'new LR = model 2 LR × 0.8 or × 1.2', fontsize=11.5, color=PBT,
+    ax.text(x1 + 0.3, 0.88, '5   Mutate LR: ×0.8 or ×1.2', fontsize=11.5, color=PBT,
             va='top', fontweight='bold')
-    ax.text(x1 + 0.3, 3.0, 'the others continue unchanged', fontsize=11.5, color=MUTED, va='center')
+    ax.text(x1 + 0.3, 3.0, 'Continue at current LR', fontsize=11.5, color=MUTED, va='center')
     ax.set_xlim(-1.25, x1 + 4.6)
     ax.set_ylim(-1.35, 4.95)
     ax.axis('off')
     save(fig, 'fig_pbt.svg')
+    fig, ax = plt.subplots(figsize=(4.1, 4.2))
+    steps = [('Train', 'Five models, each at its own LR'),
+             ('Rank', 'Compare windowed Validation mistag'),
+             ('Check eligibility', 'A model trails the best twice in a row'),
+             ('Copy', 'Take the best weights and optimizer state'),
+             ('Mutate LR', 'Best LR × 0.8 or × 1.2, then train again')]
+    for i, (label, detail) in enumerate(steps):
+        y = 4 - i
+        ax.plot(0, y, marker='s', color=PBT, ms=6)
+        ax.text(.05, y, label, va='center', fontweight='bold')
+        ax.text(.05, y-.28, detail, va='center', fontsize=11)
+    ax.vlines(0, 0, 4, color=PBT, lw=1)
+    ax.set(xlim=(-.03, 1), ylim=(-.55, 4.4))
+    ax.axis('off')
+    save(fig, 'fig_pbt_mobile.svg')
 
 
 @large
-def fig_baseline():
+def fig_baseline(mobile=False):
     """Best constant-LR model of each grid (seed 12345) against the PBT results of September and November; inset: the
     #16 comparison with seed 22345 and a re-centred grid (both changed together)."""
     o = data()['overview']
     g, b = o['grid_test'], o['baseline']
     test = [('#1', 'Sep 16', '≤ 1.4×10⁻⁵', g['1']), ('#12', 'Nov 3', '≤ 3×10⁻⁵', g['12']),
             ('#13', 'Nov 3–4', '≤ 8×10⁻⁵', g['13']), ('#14', 'Nov 4', '≤ 3.2×10⁻⁴', g['14'])]
-    fig, (ax, ins) = plt.subplots(1, 2, figsize=(10.0, 4.3), sharey=True,
-                                  gridspec_kw=dict(width_ratios=[4.4, 1.25], wspace=0.12))
+    if mobile:
+        fig, (ax, ins) = plt.subplots(2, 1, figsize=(4.5, 6.6), sharey=True, layout='constrained')
+    else:
+        fig, (ax, ins) = plt.subplots(1, 2, figsize=(10, 4.3), sharey=True,
+                                      gridspec_kw=dict(width_ratios=[4.4, 1.25], wspace=0.12))
     xs = range(len(test))
     ax.plot(xs, [q[3] for q in test], color=CONST, lw=1.6, zorder=2)
     for x, (tr, date, grid_, v) in zip(xs, test):
         ax.plot(x, v, ls='none', ms=10, mew=2, zorder=3, **MARK['const'])
-        ax.text(x + 0.09, v + 0.0007, f'{v:.4f}', fontsize=11.5, color=MUTED)
-    ax.set_xticks(list(xs), [f'{q[0]}  {q[1]}\nLRs {q[2]}' for q in test])
-    for v, lab, ls, x, ha in ((b[0][3], f'PBT in September (#3)  {b[0][3]:.4f}', (0, (5, 3)), 3.45, 'right'),
-                              (b[1][3], f'fast PBT in November (#15)  {b[1][3]:.4f}', '-', -0.3, 'left')):
+
+    ax.set_xticks(list(xs), [f'{q[0]} · {q[1]}\n{q[2]}' for q in test], fontsize=9 if mobile else 12)
+    for v, lab, ls, x, ha in ((b[0][3], f'September PBT  ·  #3   {b[0][3]:.4f}', (0, (5, 3)), 3.45, 'right'),
+                              (b[1][3], f'Fast PBT  ·  #15   {b[1][3]:.4f}', '-', -0.3, 'left')):
         ax.axhline(v, color=PBT, lw=1.8, ls=ls, zorder=1)
         ax.text(x, v + 0.0006, lab, ha=ha, va='bottom', fontsize=11.5, color=PBT)
     ax.set_xlim(-0.35, 3.5)
@@ -429,22 +445,21 @@ def fig_baseline():
     ins.tick_params(axis='y', length=0)
     for s in ('left', 'bottom'):
         ins.spines[s].set_visible(False)
-    save(fig, 'fig_baseline.svg')
+    save(fig, 'fig_baseline_mobile.svg' if mobile else 'fig_baseline.svg')
+    if not mobile:
+        fig_baseline(mobile=True)
 
 
 @large
-def fig_lr():
+def fig_lr(mobile=False):
     """LR per epoch of the best standard ParT model and the range of the five PBT models, seed 12345, with Training
     (800k) (#18) and Training (8M) (#23 against #24)."""
-    d, o = data(), data()['overview']
+    d = data()
     t8, t1 = d['trajectories_8m_seed12345'], d['trajectories_800k_seed12345']
-    s12 = o['sel800k']['seeds'][0]
-    panels = ((t1['standard_part_1e-4 (#18)'], t1['pbt (#18)'], 'Training (800k)',
-               f'PBT {_word(s12["pbt_vs_standard"]["change"], 2)} than standard ParT (#18)'),
-              (t8['standard_part_3e-3 (#24)'], t8['pbt (#23)'], 'Training (8M)',
-               f'PBT (#23) {_word(_rel(o["train8m"]["pbt"], o["train8m"]["std_3e3"]))} than standard ParT (#24)'))
-    fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.9), sharey=True, gridspec_kw=dict(wspace=0.08))
-    for ax, (s, p, title, res) in zip(axes, panels):
+    panels = ((t1['standard_part_1e-4 (#18)'], t1['pbt (#18)'], 'Training (800k)'),
+              (t8['standard_part_3e-3 (#24)'], t8['pbt (#23)'], 'Training (8M)'))
+    fig, axes = plt.subplots(2 if mobile else 1, 1 if mobile else 2, figsize=(4.4, 6.3) if mobile else (9, 3.4), layout='constrained', sharey=True)
+    for ax, (s, p, title) in zip(axes, panels):
         ax.axvspan(35.5, 50, color='#f3f3f5', zorder=0)
         ax.fill_between([q[0] for q in p], [q[1] for q in p], [q[2] for q in p], color=PBT, alpha=0.25, lw=0, step='mid')
         ax.plot([q[0] for q in s], [q[1] for q in s], color=STD, lw=2.4)
@@ -453,16 +468,20 @@ def fig_lr():
         ax.set_ylim(8e-7, 8e-3)
         ax.set_xlim(1, 50)
         ax.set_xlabel('epoch')
-        ax.set_title(f'{title}\n', loc='left', fontweight='bold')
-        ax.text(0, 1.03, res, transform=ax.transAxes, fontsize=12, color=MUTED, va='bottom')
+        ax.set_title(title, loc='left', fontweight='bold')
+
         ax.text(36.5, 1.2e-6, 'final\ndecay', fontsize=11, color=MUTED, va='bottom')
         grid(ax, 'y')
     axes[0].set_ylabel('learning rate')
-    axes[0].text(3, 1.35e-4, 'standard ParT: start LR 10⁻⁴ (best)', color=STD, fontsize=12, va='bottom')
-    axes[0].text(3, 7e-6, 'PBT: range of its five models', color=PBT, fontsize=12, va='top')
-    axes[1].text(3, 3.6e-3, 'standard ParT: start LR 3×10⁻³ (best)', color=STD, fontsize=12, va='bottom')
-    axes[1].text(14, 8e-6, 'PBT', color=PBT, fontsize=12, va='top')
-    save(fig, 'fig_lr.svg')
+    from matplotlib.patches import Patch
+    axes[0].legend([axes[0].lines[0], Patch(facecolor=PBT, alpha=.25)], ['Standard ParT', 'PBT range'],
+                   loc='upper right', fontsize=10)
+    if mobile:
+        axes[1].tick_params(labelleft=True)
+        axes[1].set_ylabel('learning rate')
+    save(fig, 'fig_lr_mobile.svg' if mobile else 'fig_lr.svg')
+    if not mobile:
+        fig_lr(mobile=True)
 
 
 @large
@@ -476,11 +495,12 @@ def fig_changes():
     for k, (lab, cost, v) in enumerate(rows):
         y = len(rows) - 1 - k
         c = _rel(v, ref)
-        ax.barh(y, c, height=0.52, color=PBT, alpha=1 - 0.2 * k)
+        ax.hlines(y, 0, c, color=PBT, lw=2)
+        ax.plot(c, y, 's', color=PBT, ms=6)
         ax.text(c + 0.25, y, _word(c), va='center', fontsize=12.5, color=INK, fontweight='bold')
         ax.text(-0.3, y, lab, ha='right', va='center', fontsize=12.5, color=INK)
         if cost:
-            ax.text(c + 3.35, y, cost, va='center', fontsize=11.5, color=MUTED)
+            ax.text(c + 3.85, y, cost, va='center', fontsize=11.5, color=MUTED)
     ax.axvline(0, color=STD, lw=2)
     ax.text(0.15, 2.55, 'standard ParT (#24) = 0', ha='left', va='bottom', fontsize=11.5, color=STD)
     ax.set_xlim(0, 15)
@@ -491,17 +511,30 @@ def fig_changes():
     ax.spines['left'].set_visible(False)
     grid(ax)
     save(fig, 'fig_changes.svg')
+    fig, ax = plt.subplots(figsize=(4.2, 3.7))
+    for k, (label, cost, value) in enumerate(rows):
+        y = 2 - k
+        change = _rel(value, ref)
+        ax.hlines(y, 0, change, color=PBT)
+        ax.plot(change, y, 's', color=PBT)
+        ax.text(0, y+.18, label, fontsize=10)
+        ax.text(change+.25, y, f'{change:.1f}%', va='center', fontsize=10)
+        if cost:
+            ax.text(0, y-.23, cost, va='center', fontsize=9, color=MUTED)
+    ax.set(xlim=(0,15), ylim=(-.5,2.6), yticks=[], xlabel='Excess Test mistag vs #24 (%)')
+    grid(ax)
+    save(fig, 'fig_changes_mobile.svg')
 
 
 @large
-def fig_ensemble_gain():
+def fig_ensemble_gain(mobile=False):
     """Per seed: the better of the two standard ParT models and the average of the two; best PBT run for comparison."""
     o = data()['overview']
     en, pbt = o['ensemble']['seeds'], o['train8m']['probe_decay']
-    fig, ax = plt.subplots(figsize=(8.6, 3.0))
+    fig, ax = plt.subplots(figsize=(4.2, 3.7) if mobile else (8.6, 3.0))
     for k, s in enumerate(en):
         y = 2 - k
-        ax.plot([s['ensemble'], s['better']], [y, y], color='#d4d4d8', lw=3, zorder=1)
+        ax.plot([s['ensemble'], s['better']], [y, y], color='#9eb8af', lw=2, zorder=1)
         ax.plot(s['better'], y, ls='none', ms=11, zorder=3, **MARK['std'])
         ax.plot(s['ensemble'], y, ls='none', ms=10, zorder=3, **MARK['ens'])
         ax.text(1.02, y, _word(s['change'], 2), transform=ax.get_yaxis_transform(), ha='left', va='center',
@@ -509,47 +542,56 @@ def fig_ensemble_gain():
         ax.text(-0.02, y, f'seed {s["seed"]}', transform=ax.get_yaxis_transform(), ha='right', va='center',
                 fontsize=12.5, color=INK)
     ax.plot(pbt, 2, ls='none', ms=10, zorder=3, **MARK['pbt'])
-    ax.text(pbt, 2.33, 'best PBT (#26)', ha='center', va='bottom', fontsize=11, color=PBT)
-    ax.text(en[0]['better'], 2.33, 'better of the two', ha='center', va='bottom', fontsize=11, color=STD)
-    ax.text(en[0]['ensemble'], 2.33, 'average of the two', ha='center', va='bottom', fontsize=11, color=ENS)
+    if mobile:
+        ax.legend([ax.lines[i] for i in (1,2,-1)], ['Better component', 'Two-model ensemble', 'Best PBT (#26)'],
+                  loc='lower left', bbox_to_anchor=(0,1), fontsize=11)
+    else:
+        ax.text(pbt, 2.33, 'best PBT (#26)', ha='center', va='bottom', fontsize=11, color=PBT)
+        ax.text(en[0]['better'], 2.33, 'Better component', ha='center', va='bottom', fontsize=11, color=STD)
+        ax.text(en[0]['ensemble'], 2.33, 'Two-model ensemble', ha='center', va='bottom', fontsize=11, color=ENS)
     ax.set_xlim(0.1500, 0.1675)
     ax.set_ylim(-0.5, 2.85)
     ax.set_yticks([])
     ax.spines['left'].set_visible(False)
     ax.set_xticks([0.152, 0.156, 0.160, 0.164])
-    ax.set_xlabel('Test mistag (%) · Training (8M)')
+    ax.set_xlabel('Test mistag (%)   ·   lower is better')
     grid(ax)
-    save(fig, 'fig_ensemble_gain.svg')
+    save(fig, 'fig_ensemble_gain_mobile.svg' if mobile else 'fig_ensemble_gain.svg')
+    if not mobile:
+        fig_ensemble_gain(mobile=True)
 
 
 @large
-def fig_seed_effect():
+def fig_seed_effect(mobile=False):
     seeds = data()['overview']['sel800k']['seeds']
-    fig, ax = plt.subplots(figsize=(8.4, 2.75))
+    fig, ax = plt.subplots(figsize=(4.2, 3.1) if mobile else (8.4, 2.75))
     for key, label, mark, offset in [('pbt_vs_standard', 'Standard ParT', 'std', 0.15),
                                       ('pbt_vs_constant', 'Constant-LR grid', 'const', -0.15)]:
         for i, row in enumerate(seeds):
             result = row[key]
             point = -result['change']
             lo, hi = (-v for v in reversed(result['interval']))
-            ax.errorbar(point, 2 - i + offset, xerr=[[point - lo], [hi - point]], capsize=3,
+            ax.errorbar(point, 2 - i + offset, xerr=[[point - lo], [hi - point]], capsize=4,
                         markersize=7, lw=1.6, label=label if i == 0 else None, **MARK[mark])
-    ax.axvline(0, color=INK, lw=1)
+    ax.axvline(0, color=INK, ls=(0,(4,2)), lw=1.5)
     ax.set_yticks([2, 1, 0], [f"Seed {row['seed']}" for row in seeds])
+    ax.axhspan(0.55, 1.45, color='#f5f7f6', zorder=-1)
     ax.set_ylim(-0.43, 2.44)
-    ax.set_xlabel('Relative reduction in Test mistag with PBT (%)')
-    ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1), ncol=2, frameon=False)
+    ax.set_xlabel('Test mistag reduction (%)' if mobile else 'Relative reduction in Test mistag with PBT (%)')
+    ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1), ncol=2, frameon=False, fontsize=10 if mobile else 13)
     grid(ax)
-    save(fig, 'fig_seed_effect.svg')
+    save(fig, 'fig_seed_effect_mobile.svg' if mobile else 'fig_seed_effect.svg')
+    if not mobile:
+        fig_seed_effect(mobile=True)
 
 
 @large
-def fig_trajectory():
+def fig_trajectory(mobile=False):
     curves = data()['trajectories_8m_seed12345']
-    fig, ax = plt.subplots(figsize=(8.6, 3.6))
+    fig, ax = plt.subplots(figsize=(4.1, 4.0) if mobile else (8.6, 3.6))
     for key, label, colour, style in [
         ('standard_part_3e-3 (#24)', 'Standard ParT, 3×10⁻³', STD, '-'),
-        ('pbt (#23)', 'Original PBT', PBT, '-'),
+        ('pbt (#23)', 'Original PBT', PBT, (0,(1,1))),
         ('pbt_probe (#25)', 'PBT + probes', '#9d6424', '--'),
         ('pbt_probe_decay (#26)', 'Probes + final decay + higher LRs', '#693e59', '-.'),
     ]:
@@ -560,9 +602,11 @@ def fig_trajectory():
     ax.set_xlim(1, 50)
     ax.set_xlabel('Training epoch')
     ax.set_ylabel('Validation (1M) mistag (%)')
-    ax.legend(frameon=False, loc='upper right', fontsize=11)
+    ax.legend(frameon=False, loc='lower left', bbox_to_anchor=(0,1.01), ncol=1 if mobile else 2, fontsize=11)
     grid(ax, 'y')
-    save(fig, 'fig_trajectory.svg')
+    save(fig, 'fig_trajectory_mobile.svg' if mobile else 'fig_trajectory.svg')
+    if not mobile:
+        fig_trajectory(mobile=True)
 
 
 FIGURES = (fig_pbt, fig_baseline, fig_seed_effect, fig_lr, fig_trajectory, fig_changes, fig_ensemble_gain, fig_regimes, fig_ensemble)

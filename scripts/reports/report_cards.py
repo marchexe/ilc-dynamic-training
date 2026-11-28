@@ -91,7 +91,7 @@ CARD = {
     '29': ('Ensembles, Training (800k)', '105 pairs of 15 checkpoints drawn from #18', 'No consistent gain', V,
            'the best pair 0.87% below the best single model among the 15'),
     '30': ('Ensemble gains across model pairs', '51 scores of 50 distinct 8M checkpoint pairs', 'Similar quality', V,
-           'the pairs gaining over 1% had component mistags within 6.14% of each other. Four pairs sharing a model or PBT '
+           'the pairs gaining over 1% had component mistags at most 6.13% apart (rounded). Four pairs sharing a model or PBT '
            'population history showed no gain'),
     '31': ('No dropout in the final decay', 'Decay of #24 repeated with dropout 0', '0.1730', V,
            'against 0.1595 with dropout'),

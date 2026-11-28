@@ -91,16 +91,23 @@ def check_navigation(page, base, shots, width):
     page.goto(f'{base}/log.html')
     box = page.get_by_role('searchbox')
     visible = page.locator('details.trial:visible')
-    expect(visible).to_have_count(33)
+    rows = page.locator('tr[data-row]:visible')
+    expect(rows).to_have_count(33)
+    expect(visible).to_have_count(0)
+    page.locator('#stage').select_option('3')
+    expect(rows).to_have_count(4)
+    expect(page.locator('#count')).to_have_text('4 trials')
+    page.get_by_role('button', name='Reset').click()
     box.fill('distillation')
-    assert 0 < visible.count() < 33
+    assert 0 < rows.count() < 33
+    expect(page.locator('[data-row="32"]')).to_be_visible()
+    page.get_by_role('button', name='Detailed view').click()
     expect(page.locator('#t32')).to_be_visible()
-    assert visible.evaluate_all('xs=>xs.every(x=>x.open)')
-    # A checkpoint can occur only in the technical records of a trial.
+    assert visible.evaluate_all('xs=>xs.every(x=>!x.open)')
     checkpoint = page.locator('#t18 .record-list code').filter(has_text='checkpoints/').first.text_content()
     box.fill(checkpoint)
-    expect(page.locator('#t18 .records')).to_have_attribute('open', '')
-    expect(page.locator('#t18 .record-list')).to_be_visible()
+    expect(page.locator('#t18 .hit')).to_be_visible()
+    expect(page.locator('#t18 .record-list')).to_be_hidden()
     # Printing during a search includes the full archive and restores the reader's filter.
     matches = visible.count()
     page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
@@ -121,7 +128,7 @@ def check_navigation(page, base, shots, width):
     if width == 390:
         page.goto(f'{base}/overview.html#fig-4')
         plot = page.locator('#fig-4 > div')
-        assert plot.evaluate('el => {el.scrollLeft = 200; return el.scrollLeft > 0;}')
+        assert plot.evaluate("el => el.scrollWidth <= el.clientWidth && el.querySelector('img').currentSrc.includes('_mobile.svg')")
         assert page.locator('#fig-4 figcaption').evaluate(
             'el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth')
         plot.evaluate('el => el.scrollLeft = 0')
