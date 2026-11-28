@@ -82,7 +82,7 @@ def check_pages(site, full_site):
         assert {f'{other}.html#{s}' for s in TRIAL_IDS} <= doc.links, (name, 'trial link missing')
         if name == 'overview':
             order = ['fig-1'] + [report_text.FIGURES[key][1] for key in build_report.FIGNO if key != 'timeline']
-            assert [order[n-1] for n in (1,2,3,4,6,7,5,8,9,10)] == doc.figure_ids, 'Duplicate, missing or reordered semantic figure IDs'
+            assert order == doc.figure_ids, 'Duplicate, missing or reordered semantic figure IDs'
             for n, anchor in enumerate(order, 1):
                 assert f'data-anchor="{anchor}">Figure {n}.' in source, (anchor, n)
         assert '{fig:' not in source

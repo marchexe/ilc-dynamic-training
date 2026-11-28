@@ -110,6 +110,30 @@ def test_table(db, number, runs):
                    'Evaluation dates (JST) and campaigns'], rows))
 
 
+# Include interpretation where the result and comparator alone leave a decision unclear.
+COMPACT_NOTES = {
+    1: 'Motivated extending the grid.',
+    3: 'The selected member exceeded the grid’s highest rate.',
+    4: 'Only two constant-rate models continued, versus all five PBT members.',
+    6: 'The samples disagreed on the ordering.',
+    7: 'Later CPU check confirmed the restart defect. Original fixture unavailable.',
+    10: 'PBT could reach higher rates than the grid.',
+    14: 'The Validation and Test rankings of the grid winners differed.',
+    16: 'The reversal cannot be attributed to the seed alone.',
+    17: 'Kept the fallback to avoid stuck members.',
+    18: 'The comparison with the constant grid was nearly tied on one seed.',
+    19: 'No better checkpoint on the two tested seeds.',
+    20: 'Rates and BatchNorm treatment changed too.',
+    25: 'Probes added training work.',
+    26: 'The individual effects remain unresolved.',
+    27: 'Pair selected on this seed.',
+    28: 'Replicated on two new seeds. Two forward passes per jet.',
+    29: 'Best pair chosen after scoring.',
+    31: 'One run.',
+    32: 'No Validation gain for this distillation setup.',
+}
+
+
 def render():
     import json
     db = T.registry()
@@ -164,12 +188,17 @@ def render():
             if detail or '<table' in endpoints:
                 technical = (f'<details class="records"><summary>Run records and checkpoint evidence</summary>'
                              f'<div class="record-list">{technical}</div></details>')
+            sample = {'Test': 'Test (2.8M)', 'Validation': 'Validation (1M)'}.get(sample, sample)
             smp = f' <span class="smp">{sample}</span>' if sample else ''
             comparison = versus.split('. Per seed')[0].split('. Models and checkpoints')[0]
-            interpretation = re.split(r'(?<=\.) (?=[A-Z])', interp_html, maxsplit=1)[0]
-            compact.append(f'<tr data-row="{number}"><td><a href="#t{number}">#{number}</a><small>{date}</small></td>'
-                           f'<td><b>{name}</b><small>{change}</small></td><td><b>{value}</b><small>{sample}</small><small>{comparison}</small></td>'
-                           f'<td>{interpretation}<span class="hit" hidden>Match in technical evidence</span></td></tr>')
+            headline = value + '%' if re.fullmatch(r'[0-9]+\.[0-9]+', value) else value
+            if number in (18, 28):
+                comparison = comparison.split(' (')[0]
+            note = COMPACT_NOTES.get(number, '')
+            compact.append(f'<tr data-row="{number}"><td><a href="#t{number}">#{number}</a></td><td>{date}</td>'
+                           f'<td><b>{name}</b></td><td>{change}</td><td><b>{headline}</b> {sample}'
+                           f'<small>{comparison}</small></td><td>{note}<span class="hit" hidden>'
+                           'Match in technical evidence</span></td></tr>')
             detailed.append(f'<details class="trial" id="t{number}"><summary><span class="no" data-anchor="t{number}">{number}</span>'
                          f'<span class="when">{date}</span><span class="what"><b>{name}</b></span>'
                          f'<span class="res"><b>{value}</b>{smp} <span class="versus">{versus}</span><span class="hit" hidden>Match in technical evidence</span></span></summary>'
@@ -178,7 +207,7 @@ def render():
                          f'{technical}<p class="sources">{extra} · '
                          f'<a href="overview.html#t{number}">trial {number} in the report</a></p></div></details>')
         parts.append('<div class="compact-wrap scroll"><table class="archive"><thead><tr>'
-                     '<th>Trial / date</th><th>Experiment / configuration</th><th>Result / comparator</th>'
+                     '<th>Trial</th><th>Date (JST)</th><th>Experiment</th><th>Configuration</th><th>Result / comparator</th>'
                      '<th>Interpretation</th></tr></thead><tbody>'
                      + ''.join(compact) + '</tbody></table></div>' + ''.join(detailed) + '</section>')
     page = TEMPLATE.replace('<!--TRIALS-->', '\n'.join(parts))
@@ -293,9 +322,10 @@ TEMPLATE = '''<!doctype html>
 .modes button[aria-pressed=true] {background:var(--link);color:white}
 .lognav input {width:12em;margin-left:0}
 .archive {min-width:640px;table-layout:fixed}
-.archive th:first-child {width:12%}
-.archive th:nth-child(2) {width:29%}
-.archive th:nth-child(3) {width:29%}
+.archive th:first-child {width:5%}
+.archive th:nth-child(2) {width:10%}
+.archive th:nth-child(3) {width:16%}
+.archive th:nth-child(4),.archive th:nth-child(5) {width:25%}
 .archive td {padding-block:10px}
 .archive small,.hit {display:block;color:var(--muted);font:14px/1.4 var(--sans);margin-top:3px}
 .hit {color:var(--link);font-style:italic}
@@ -307,7 +337,7 @@ TEMPLATE = '''<!doctype html>
   .archive thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .archive tr {display:grid;grid-template-columns:55px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--rule)}
   .archive td {display:block;padding:0;border:0}
-  .archive td:first-child {grid-row:span 3}
+  .archive td:first-child {grid-row:span 5}
   .archive td:nth-child(n+2) {grid-column:2}
   .archive td:nth-child(3) small {display:inline;margin-left:6px}
   .archive td:nth-child(4) {font-size:14px}
@@ -323,8 +353,7 @@ TEMPLATE = '''<!doctype html>
   <div><a href="overview.html">Research report</a><span aria-current="page">Experiment log</span></div></nav>
 <header class="masthead">
   <h1>Experiment log</h1>
-  <p class="dek">Every trial from September to November 2026, with its runs, dates, GPU time, selected model and
-  configuration files. The summary and interpretation are in the <a href="overview.html">report</a>.</p>
+  <p class="dek">33 trials, September–November 2026. Absolute mistags are percentages. “Better” and “worse” give relative changes against the named comparator.</p>
 </header>
 <main class="log">
 <div class="log-guide"><p>Select a trial number to inspect its evidence.</p><details><summary>Dates, metrics and GPU time</summary><p>Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.

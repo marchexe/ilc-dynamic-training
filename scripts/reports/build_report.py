@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from report_cards import CARD, NEXT_DECISION  # noqa: E402
+from report_cards import CARD  # noqa: E402
 from export_report_trials import registry
 import report_text as X  # noqa: E402
 
@@ -312,12 +312,12 @@ import html as _html  # noqa: E402
 
 
 
-# Numbers and fragment identifiers are part of the published citation scheme.
+# Figure numbers follow reading order. Historical fragment identifiers stay attached to the same evidence.
 FIGNO = {key: i for i, key in enumerate((
-    'timeline', 'pbt', 'baseline', 'seed_effect', 'lr', 'trajectory', 'changes', 'regimes', 'ensemble', 'pairs'), 1)}
+    'timeline', 'pbt', 'baseline', 'seed_effect', 'trajectory', 'changes', 'lr', 'regimes', 'ensemble', 'pairs'), 1)}
 
 # The principal figure for each chapter's question; other plots provide supporting context.
-CHAPTER_FIGURE = {1: 'pbt', 2: 'baseline', 3: 'seed_effect', 4: 'trajectory', 5: 'ensemble'}
+CHAPTER_FIGURE = {2: 'baseline', 3: 'seed_effect', 4: 'trajectory', 5: 'ensemble'}
 
 
 def text(s):
@@ -332,7 +332,7 @@ def caption_copy(caption):
     return lead if len(sentences) == 1 else lead + f' <span class="caption-detail">{text(sentences[1])}</span>'
 
 
-def figure(key, cls='fr'):
+def figure(key, cls='fr', caption=None):
     name, fid, title, cap, *below = X.FIGURES[key]
     n = FIGNO[key]
     parameters = (f'<details class="parameters"><summary>PBT parameters and sources</summary>{text(below[0])}</details>'
@@ -343,22 +343,17 @@ def figure(key, cls='fr'):
     return (f'<figure class="{cls}" id="{fid}"><div class="plot"><a href="{url}" title="Open full-size figure">'
             f'<picture>{source}<img src="{url}" alt="Figure {n}: {_html.escape(title)}"></picture></a></div>'
             f'<figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>'
-            f'<div class="caption-copy">{caption_copy(cap)}</div>{parameters}</figcaption></figure>')
+            f'<div class="caption-copy">{caption_copy(caption or cap)}</div>{parameters}</figcaption></figure>')
 
 
 def timeline():
     tl = X.TIMELINE
-    rows = []
-    for ch, stage in zip(X.CHAPTERS, tl['stages']):
-        p = ch['phase']
-        name, discovery = stage
-        rows.append(f'<li><div class="stage-date">{ch["when"]}<br>{xref(ch["trials"])}</div>'
-                    f'<div><h3><a href="#phase-{p}">{p}. {name}</a></h3><p>{ch["q"]}</p>'
-                    f'<p class="decision">{discovery}</p></div></li>')
+    rows = [f'<li><span>Jul – Aug</span><a href="#phase-0">Implementation and debugging</a></li>']
+    for ch, (title, _) in zip(X.CHAPTERS, X.HISTORY):
+        rows.append(f'<li><span>{ch["when"]}</span><a href="#phase-{ch["phase"]}">{title}</a> '
+                    f'<small>{ch["trials"]}</small></li>')
     return (f'<figure class="tl" id="fig-1"><figcaption><b data-anchor="fig-1">Figure 1. {tl["title"]}</b>'
-            '<span>Follow a stage to its chapter and experimental records.</span></figcaption>'
-            f'<p class="prelude">{tl["pre"][0]} · {tl["pre"][1]}</p>'
-            f'<ol class="stages">{"".join(rows)}</ol></figure>')
+            f'</figcaption><ol class="history-index">{"".join(rows)}</ol></figure>')
 
 
 def table_block(main, note):
@@ -370,9 +365,9 @@ def primary_table(ch, note):
     rows = ''.join(
         f'<tr id="t{n}"><td class="n" data-anchor="t{n}"><a href="log.html#t{n}" title="Runs and configuration files of '
         f'trial {n} in the experiment log">{n}</a></td><td class="d">{X.ROWS[n][0]}</td><td>{X.ROWS[n][1]}</td>'
-        f'<td class="v">{tests[X.ROWS[n][2]]["value"]:.4f}{"*" if tests[X.ROWS[n][2]]["sample"] == "Test (9.0M)" else ""}</td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
+        f'<td class="v">{tests[X.ROWS[n][2]]["value"]:.4f}%<small class="sample">{tests[X.ROWS[n][2]]["sample"]}</small></td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
     table = ('<table class="trials"><caption>Primary experiments</caption><thead><tr><th class="n">#</th><th class="d">Date</th><th>Experiment</th>'
-             f'<th class="v">Test</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table>')
+             f'<th class="v">Mistag</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table>')
     return table_block(table, text(note))
 
 
@@ -397,20 +392,28 @@ def supporting(ch):
             '</details>')
 
 
-def chapter(k, ch, nxt, figdata):
+def chapter(k, ch, figdata):
     p = ch['phase']
-    kick = ' <span class="dot">·</span> '.join([ch['when'], f'Trials {ch["trials"]}'] + ch['meta'].split(' · '))
-    out = [f'<section class="ch" id="phase-{p}"><p class="kick"><span class="no">{k}</span>{kick}</p>',
-           f'<h2 data-anchor="phase-{p}">{ch["q"]}</h2><p class="ans">{text(ch["a"])}</p>']
+    title, paragraphs = X.HISTORY[k-1]
+    out = [f'<section class="ch" id="phase-{p}"><p class="kick">{ch["when"]} · Trials {ch["trials"]}</p>'
+           f'<h2 data-anchor="phase-{p}">{title}</h2>']
+    out.extend(f'<div class="prose"><p>{text(v)}</p></div>' for v in paragraphs)
+    principal = CHAPTER_FIGURE.get(p)
+    if principal:
+        out.append(figure(principal, 'fr focal', X.SHORT_CAPTIONS[principal]))
+    out.append('<details class="analysis"><summary>Trial results and technical detail</summary>')
     first = True
     for block in ch['body']:
         kind = block[0]
         if kind == 'fig':
-            out.append(figure(block[1], 'fr focal' if block[1] == CHAPTER_FIGURE[p] else 'fr'))
+            if block[1] == principal:
+                out.append(f'<p>{text(X.FIGURES[principal][3])}</p>')
+            else:
+                out.append(figure(block[1]))
         elif kind == 'p':
             out.append(f'<div class="prose{" first" if first else ""}"><p>{text(block[1])}</p></div>')
         elif kind == 'note':
-            out.append(f'<p class="note" id="{block[1]}">{text(block[2])}</p>')
+            continue  # July–August is the first dated section of the history.
         elif kind == 'table':
             out.append(primary_table(ch, block[1]))
         elif kind == 'seed18':
@@ -422,37 +425,50 @@ def chapter(k, ch, nxt, figdata):
                        f'{block[3]}</details>')
         first = kind not in ('p', 'note')
     out.append(supporting(ch))
-    nx = NEXT_DECISION.get(p)
-    if nx:
-        out.append(f'<p class="next"><b>Next decision</b>{nx}'
-                   + (f'<a href="#phase-{nxt["phase"]}">→ {nxt["q"]}</a>' if nxt else '') + '</p>')
-    out.append('</section>')
+    out.append('</details></section>')
     return ''.join(out)
 
 
 def body():
     figdata = json.loads(FIGDATA.read_text())
     meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in X.META)
-    findings = ''.join(f'<li><strong>{v}</strong><div><h3>{title}</h3><small>{context}</small></div><p>{detail}</p></li>'
-                       for v, title, context, detail in X.OUTCOMES)
-    out = [f'<header class="masthead"><p class="folio">Research report · July–November 2026</p>'
-           f'<h1>{X.TITLE}</h1><p class="dek">Fine-tuning a pretrained Particle Transformer for jet-flavour tagging · '
-           '<a href="#timeline">33 trials across five research stages</a></p></header>',
-           f'<main><section id="summary"><p class="lead">{X.QUESTION}</p>'
-           '<h2 class="measure">Relative change in Test (2.8M) mistag · lower is better</h2>'
-           f'<ul class="outcomes">{findings}</ul></section>'
-           '<nav class="reading-nav" aria-label="Article navigation"><a href="#timeline">Research timeline ↓</a>'
-           '<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Definitions</a>'
-           '<a href="log.html">Trial archive ↗</a></nav>',
-           f'<div class="timeline" id="timeline">{timeline()}</div>']
+    out = ['<header class="masthead"><p class="folio">Research progress report · July–November 2026 · marchexe</p>'
+           '<h1>Fine-tuning ParT for jet-flavour tagging</h1></header>'
+           '<main><section id="summary"><p class="lead">I investigated whether adapting the learning rate during '
+           'fine-tuning could improve a pretrained Particle Transformer (ParT). Population Based Training (PBT) '
+           'lets models copy successful members and change their rates as training proceeds.</p>'
+           '<p class="measure">Relative changes in <a href="#setup-definitions">mistag</a> on Test (2.8M). Lower is better.</p>'
+           '<ul class="findings"><li><b>Training (800k).</b> PBT improved on standard ParT by <b>0.81%</b> on average '
+           'across three seeds (95% Test-sample interval for the reduction, 0.34–1.34%).</li>'
+           '<li><b>Training (8M).</b> The best tested PBT variant remained <b>2.7% worse</b> than the expanded '
+           'standard ParT reference on the one seed tested.</li>'
+           '<li><b>Two-model ensemble, Training (8M).</b> Averaging improved on the better component by '
+           '<b>5.01%</b> across three seeds (95% Test-sample interval, 4.17–5.84%), at one additional forward pass per jet.</li></ul>'
+           '<p><a href="log.html"><b>Complete trial table</b> · dates, configurations and results for all 33 trials</a></p></section>',
+           f'<div class="timeline" id="timeline">{timeline()}</div>',
+           '<section class="ch" id="phase-0"><span id="setup"></span><p class="kick">July – August</p>'
+           '<h2>Implementation and debugging</h2><div class="prose"><p>I began with PBT and learning-rate controllers '
+           'in an older training setup. I found two defects: BatchNorm statistics were updating when they should '
+           'have been frozen, and a controller was overwriting the rate set by PBT. I excluded these runs from '
+           'the comparisons. The September reference runs used deterministic full epochs. Only the controller '
+           'diagnostic retained the short-epoch setup.</p></div></section>']
     for k, ch in enumerate(X.CHAPTERS, 1):
-        out.append(chapter(k, ch, X.CHAPTERS[k] if k < len(X.CHAPTERS) else None, figdata))
+        out.append(chapter(k, ch, figdata))
     limits = ''.join(f'<li>{text(x)}</li>' for x in X.LIMITS)
     setup = ''.join(f'<div><h3>{lab}</h3><p>{text(v)}</p></div>' for lab, v in X.SETUP)
-    out.append(f'<section class="end" id="conclusions"><h2 data-anchor="conclusions">Conclusions</h2><div class="prose">'
-               f'<p>{X.CONCLUSION}</p></div><h3 class="lim">Limits</h3><ul class="limits">{limits}</ul></section>'
-               f'<section class="end" id="setup-definitions"><h2 data-anchor="setup-definitions">Setup and definitions'
-               f'</h2><div class="defs">{setup}</div><dl class="byline">{meta}</dl></section></main>')
+    out.append('<section class="end" id="conclusions"><h2 data-anchor="conclusions">Interpretation and open questions</h2>'
+               '<div class="prose"><p>The early comparisons made adaptation look more valuable than it did against '
+               'a retuned baseline. Against standard ParT the 800k advantage was consistent across seeds, but small. '
+               'We have no measurement of its effect on physics-analysis sensitivity. At 8M the tested policies '
+               'all fell behind on the same seed. The learning-rate histories suggest a short decision horizon '
+               'as one explanation, but the experiments did not isolate it from other changes.</p>'
+               '<p>The clearest replicated gain came from combining two models. Whether it is worthwhile depends '
+               'on the inference budget. Repeating training with new seeds tells us about repeatability on these jets. '
+               'Later designs were informed by earlier Test results, and the intervals describe Test sampling for '
+               'fixed checkpoints. They do not include training variation or the effect of choosing among designs.</p></div></section>'
+               '<section class="end" id="setup-definitions"><h2 data-anchor="setup-definitions">Setup and definitions</h2>'
+               f'<details><summary>Sample sizes, metric, budgets and evaluation history</summary><div class="defs">{setup}</div>'
+               f'<ul class="limits">{limits}</ul><dl class="byline">{meta}</dl></details></section></main>')
     return '\n'.join(out)
 
 

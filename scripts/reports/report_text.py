@@ -151,7 +151,7 @@ CHAPTERS = [
                       'these runs are excluded from comparisons. The September reference runs used deterministic '
                       'full epochs. The controller diagnostic (#5) retained the short-epoch setup.'),
              ('table', TABLE_NOTE + ' Dates in the table refer to training. Test for #1–#4 was measured on 12 October. '
-                       '* The selected checkpoints of #10 were scored on Test (9.0M) on 25 October and on Test '
+                       'The selected checkpoints of #10 were scored on Test (9.0M) on 25 October and on Test '
                        '(2.8M) on 3 November.'),
          ]),
     dict(phase=2, when='Nov 3 – Nov 9', trials='#12–#17', meta='Training (800k) · Validation (150k) · seed 12345, except #16',
@@ -292,3 +292,68 @@ SETUP = [  # (label, html): definitions, budget and uncertainty
      'Test (9.0M) on 25 October. The remaining final-member jobs and the descriptive Test (2.8M) evaluation '
      'finished on 3 November. The <a href="log.html">experiment log</a> records individual evaluation dates.'),
 ]
+
+# Default reading path. The detailed stage records above retain the original evidence.
+HISTORY = [
+    ('Initial PBT experiments', [
+        'In September I compared five constant learning rates with a population of five models starting at '
+        'the same rates. Every five epochs, PBT ranked the models on Validation. A persistently poor '
+        'performer could copy the best member and continue at a different learning rate. This let the '
+        'population explore rates outside its starting grid.',
+        'At 50 epochs, PBT gave a 1.36% lower mistag on Test (2.8M). Continuing to 100 epochs also favoured '
+        'PBT, but all five PBT members continued and only two constant-rate models did. Changing how often '
+        'PBT made decisions gave opposite rankings on Validation and Test. The October repeat on Training '
+        '(8M) favoured PBT by 7.67% on a separate Test (9.0M).',
+        'The same pattern appeared in both training samples. The winning constant rate was always the highest '
+        'one tried, and the selected PBT member had moved above it. I could not tell whether adaptation '
+        'helped or whether PBT simply reached a better range of rates.']),
+    ('Retuning the baseline', [
+        'I moved the five-rate grid upwards in three steps. The second grid already beat the September PBT '
+        'result on Training (800k). The third selected an interior rate for the first time. I used the grid '
+        'that won on Validation as the reference, although the second grid scored better on Test.',
+        'I also widened the PBT range and allowed larger changes every two epochs. On the first seed this '
+        'version beat the two retuned grids by 0.5–1.0% on Test (2.8M). On a second seed, against a '
+        're-centred grid, it was 0.47% worse despite winning on Validation (150k). Both the seed and grid had '
+        'changed. This left the ordering unresolved and gave me a reason to enlarge Validation and repeat a '
+        'fixed comparison.']),
+    ('A controlled comparison with standard ParT', [
+        'The previous experiments asked whether PBT beat a constant rate. The more relevant benchmark was the '
+        'standard ParT schedule, which holds the starting rate for 35 epochs and decays it over the last 15. '
+        'I compared that schedule, the constant-rate grid and fast PBT on Training (800k). Each method '
+        'trained five models for 50 epochs per seed. This matched model and epoch counts, although recorded '
+        'GPU-hours varied.',
+        'Validation (1M) guided PBT and selected one checkpoint per method. PBT beat standard ParT on each of '
+        'three seeds. Against the constant-rate grid the result was more sensitive to the seed: the '
+        'difference was only 0.03% on the seed that selected an interior constant rate. The other two '
+        'selected the highest rate tested. The evidence for a small gain was clearest against the standard '
+        'schedule, so I took that comparison to the larger training sample.']),
+    ('Training on ten times more data', [
+        'At Training (8M) I compared standard ParT and PBT on seed 12345. With five models per method, PBT '
+        'was 10.8% worse on Test (2.8M). The standard run selected its highest starting rate. Adding one '
+        'higher-rate standard model improved Validation and widened the Test deficit to 12.4%. PBT reduced '
+        'its learning rates early, while the standard model continued to improve during its final decay.',
+        'I tested whether the two-epoch ranking favoured rates that paid off quickly. In #25 I ranked '
+        'disposable copies after a short cool-down. Rates stayed higher and the deficit against the expanded '
+        'reference fell to 5.4%, with 12% more training rows. In #26 I kept the probes, raised the starting '
+        'rates and added final decay. This narrowed the gap further, with 8.5% extra training rows. The '
+        'combined change cannot tell us which adjustment helped. With none of these variants ahead, I looked '
+        'at combining the standard models already trained.']),
+    ('Combining predictions', [
+        'I scored seven candidate ensembles and a single-model control on Validation (1M). The best pair '
+        'averaged the class probabilities of standard ParT models trained at starting rates of 0.003 and '
+        '0.001. Within a seed they saw the same ordered jets and started from the same pretrained weights, '
+        'but their weights evolved separately. The comparison was against the stronger component, which also '
+        'won on Validation.',
+        'The first Test result used saved predictions from the development seed. I then trained the same two '
+        'models on two new seeds, fixing each comparison before that seed started. The rule for combining the '
+        'three seed results was added during training of the second seed, before the third started. All three '
+        'comparisons used the same Test jets. The exploratory pair analysis suggests why partner choice '
+        'matters: disagreement alone did not identify pairs that benefited from averaging.']),
+]
+
+SHORT_CAPTIONS = {
+    'baseline': 'Higher constant rates closed much of the initial gap on Test (2.8M). In the separate #16 comparison both the grid and the seed changed.',
+    'seed_effect': 'Each seed compares the selected PBT checkpoint with two baselines on Test (2.8M). Right of zero favours PBT. Whiskers give paired 95% Test-sample intervals.',
+    'trajectory': 'Validation (1M) mistag by epoch on seed 12345. Dots mark the checkpoints selected for Test, using the lowest member mistag for each PBT run.',
+    'ensemble': 'Each line joins the better single model to the ensemble on the same Test (2.8M) jets. Averaging reduced mistag on all three seeds.',
+}
