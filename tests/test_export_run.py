@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.publish.export_run import export
+from scripts.publish.export_run import export, physics_caption
 
 
 class ExportRunTest(unittest.TestCase):
@@ -15,6 +15,19 @@ class ExportRunTest(unittest.TestCase):
     def csv_rows(path):
         with path.open(newline="") as stream:
             return list(csv.DictReader(stream))
+
+    def test_physics_caption_uses_the_recorded_plot_role(self):
+        self.assertIn("original figure labels", physics_caption(None))
+        self.assertIn("selections differ", physics_caption({"agrees_with_best_physics": False}))
+        self.assertIn("selections agree", physics_caption({"agrees_with_best_physics": True}))
+        caption = physics_caption({"role": "global_best", "member": "primary", "generation": 0,
+                                   "agrees_with_best_physics": False, "best_physics_member": "auxiliary",
+                                   "best_physics_generation": 1})
+        self.assertIn("show global_best, member primary, generation 0", caption)
+        self.assertIn("separate auxiliary physics selection chose member auxiliary, generation 1", caption)
+        caption = physics_caption({"role_label": "best physics", "member": "fallback", "generation": 2})
+        self.assertIn("show best physics, member fallback, generation 2", caption)
+        self.assertNotIn("primary", caption)
 
     def test_exports_selected_models_without_mutating_source(self):
         with tempfile.TemporaryDirectory() as temporary:

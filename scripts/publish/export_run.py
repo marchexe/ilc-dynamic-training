@@ -315,11 +315,39 @@ def export_models(source_run: Path, manifest: dict[str, Any], destination: Path,
     return models, bundle
 
 
+def physics_caption(selection: dict[str, Any] | None) -> str:
+    """Describe the plotted checkpoint using whatever the original report recorded."""
+    selection = selection or {}
+    role = selection.get("role_label") or selection.get("role")
+    details = [role] if role else []
+    if selection.get("member") is not None:
+        details.append(f"member {selection['member']}")
+    if selection.get("generation") is not None:
+        details.append(f"generation {selection['generation']}")
+    if details:
+        caption = "The physics figures show " + ", ".join(details) + "."
+    else:
+        caption = "The original figure labels identify the plotted checkpoint."
+
+    agreement = selection.get("agrees_with_best_physics")
+    if agreement is True:
+        return caption + " The primary and auxiliary physics selections agree."
+    if agreement is False:
+        auxiliary = []
+        if selection.get("best_physics_member") is not None:
+            auxiliary.append(f"member {selection['best_physics_member']}")
+        if selection.get("best_physics_generation") is not None:
+            auxiliary.append(f"generation {selection['best_physics_generation']}")
+        if auxiliary:
+            return caption + " The separate auxiliary physics selection chose " + ", ".join(auxiliary) + "."
+        return caption + " The primary and auxiliary physics selections differ."
+    return caption
+
+
 def write_readme(path: Path, published: dict[str, Any], provenance: dict[str, Any]) -> None:
     if published.get("strategy") == "cadenced_pbt_v1":
         best = published["best"]
         dynamics = published["pbt_dynamics"]
-        selection = published.get("checkpoint_selection") or {}
         lines = [
             f"# {published['title']}", "",
             "A completed pretrained population-based training run with one-epoch generations, "
@@ -356,12 +384,7 @@ def write_readme(path: Path, published: dict[str, Any], provenance: dict[str, An
             "The final-best checkpoint is the top-ranked member at completed epoch 50; the two meanings "
             "are kept separate.", "",
         ]
-        if selection and not selection.get("agrees_with_best_physics", True):
-            lines.extend((
-                "The supplementary physics report's best-physics checkpoint is not the primary PBT "
-                "global-best checkpoint. The figures are retained as recorded and do not redefine the "
-                "primary selection.", "",
-            ))
+        lines.extend((physics_caption(published.get("checkpoint_selection")), ""))
         lines.extend((
             "## Contents", "",
             "`metrics.csv`, `lr_history.csv`, `decision_history.csv`, and `exploit_history.csv` are "
@@ -407,7 +430,8 @@ def rst_page(published: dict[str, Any], provenance: dict[str, Any], plot_files: 
             f"   * - Final-best member / score", f"     - ``{final['member']}`` / ``{final['metric_value']}``", "",
             "Method and dynamics", "-------------------", "",
             "* Generation length: one epoch.",
-            "* Copy and LR mutation opportunity: every epoch after the two-epoch warm-up.",
+            f"* Adaptation interval: {published['adaptation_interval_epochs']} epoch(s). "
+            "The decision history identifies eligible boundaries after warm-up.",
             "* Initialization: pretrained epoch 17; training seed ``12345``.",
             f"* Exploit / mutation / copy-only counts: ``{dynamics['exploit_count']}`` / "
             f"``{dynamics['mutation_count']}`` / ``{dynamics['copy_only_count']}``.",
@@ -430,8 +454,7 @@ def rst_page(published: dict[str, Any], provenance: dict[str, Any], plot_files: 
             f"   :alt: {title} — physics performance", "",
             f".. image:: ../../published/experiments/{published['slug']}/plots/background_efficiency_curves.png",
             f"   :alt: {title} — background efficiency curves", "",
-            "The physics figures are the verified recorded outputs. Their best-physics checkpoint is not "
-            "the primary full-reference PBT global-best checkpoint; the primary selection is unchanged.", "",
+            physics_caption(published.get("checkpoint_selection")), "",
             "Metrics and history", "-------------------", "",
             f"* :download:`Recorded metrics <../../published/experiments/{published['slug']}/metrics.csv>`",
             f"* :download:`Learning-rate history <../../published/experiments/{published['slug']}/lr_history.csv>`",
