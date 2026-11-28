@@ -3,7 +3,7 @@ Ongoing Research
 
 The large-dataset comparison against fixed learning rates is complete. Its design, execution record and results are in
 :ref:`large-dataset-comparison`.
-The comparison of PBT with standard ParT training on 8M jets, the fixes tried for it and the
+The comparison of PBT with standard ParT training with Training (8M), the fixes tried for it and the
 ensemble study are complete: :ref:`pbt-vs-standard-part-8m`, :ref:`probe-scored-pbt`,
 :ref:`prediction-ensemble`.
 
@@ -20,13 +20,11 @@ ensemble study are complete: :ref:`pbt-vs-standard-part-8m`, :ref:`probe-scored-
 Final decay without dropout (stopped, negative)
 -----------------------------------------------
 
-The model does not overfit at 8M (:ref:`no-overfitting-at-8m`), so its dropout (0.1 in the
-particle-attention blocks) might only slow it down. A test repeated the final decay of standard
-ParT at 3×10⁻³ from its saved epoch-52 checkpoint with dropout 0 and otherwise the recorded
+The small loss gap with Training (8M) motivated a check of the 0.1 dropout in the particle-attention blocks. A test repeated the final decay of standard
+ParT at 3×10⁻³ from its saved training-epoch-35 checkpoint with dropout 0 and otherwise the recorded
 commands (Validation (1M) only). Without dropout the model almost stopped improving during the
-decay: 0.1730 at epoch 61, against 0.1595 with dropout. The test ended at epoch 62 when the
-process was lost on the node and was not restarted, since the result is clear. Dropout helps at 8M
-even without visible overfitting.
+decay: 0.1730 at training epoch 44, against 0.1595 with dropout. The test ended during training epoch 45 when the
+process was lost on the node and was not restarted, after this one-seed Validation comparison.
 
 .. _sub-epoch-adaptation:
 
@@ -40,8 +38,7 @@ testable: restarting within an epoch changes the optimizer trajectory
 <sub-epoch-restart-test>`).
 
 The missing parts are implemented and were merged after the large-dataset comparison had
-completed. They are configuration options, off by default; no reported result and no
-completed run uses them.
+completed. They are configuration options, off by default; the subsequent equivalence checks used them. The reported PBT populations used full epochs.
 
 * A versioned checkpoint format that also stores Lookahead's slow weights, step
   counter, k and α; checkpoints without it load with the epoch-restarted behaviour
@@ -58,5 +55,6 @@ Verified so far: unit tests, and with the real Weaver training loop on the CPU, 
 epoch trained as three restarted segments equals one uninterrupted epoch bit for bit, and
 two epochs trained as four half-epoch generations equal two one-epoch generations bit for
 bit. The changes to execution files pinned by the large-dataset protocol are recorded in
-:repo:`configs/prepared/stage3_train8m_v1/execution_revision_1.json`. Not yet done: an
-equivalence test on GPU at production scale and any experiment with the scenario.
+:repo:`configs/prepared/stage3_train8m_v1/execution_revision_1.json`. On November 3 the GPU check compared a full training epoch with five restarted fifths.
+The final parameter states matched bit for bit (`trial 11 <log.html#t11>`_). A PBT policy
+acting within an epoch has yet to be tested.

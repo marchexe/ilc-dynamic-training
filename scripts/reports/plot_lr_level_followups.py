@@ -299,16 +299,15 @@ def train8m_trajectories(directory):
             name, value = min(((n, w['metrics'][PRIMARY]) for n, w in workers.items()), key=lambda t: t[1])
             current = value if current is None else min(current, value)
             lrs = [w['lr'] for w in workers.values()]
-            epochs.append(g['epoch']); best.append(current); low.append(min(lrs)); high.append(max(lrs))
+            epochs.append(g['index'] + 1); best.append(current); low.append(min(lrs)); high.append(max(lrs))
             top.append(workers[name]['lr'])
         left.plot(epochs, best, color=color, lw=2, label=label)
         if run.endswith('pbt'):
             right.fill_between(epochs, low, high, step='post', color=color, alpha=0.25, lw=0, label=f'{label}, all members')
         else:
             right.step(epochs, top, where='post', color=color, lw=2, label=f'{label}, best member')
-    left.set(xlabel='weaver epoch', ylabel='mistag, geometric mean (%)', title='Best on validation so far (8M training)')
-    left.set_ylim(0.155, 0.26)
-    right.set(xlabel='weaver epoch', ylabel='learning rate', yscale='log', title='Learning rates used')
+    left.set(xlabel='Training epoch', ylabel='Validation (1M) mistag (%)', title='Training (8M), best Validation so far')
+    right.set(xlabel='Training epoch', ylabel='Learning rate', yscale='log', title='Learning rates used')
     for ax, where in ((left, 'upper right'), (right, 'lower left')):
         ax.grid(color='#ebeae6', lw=0.8)
         ax.legend(frameon=False, fontsize=8, loc=where)

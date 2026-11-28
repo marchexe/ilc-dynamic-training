@@ -1,7 +1,7 @@
 Fixed Learning Rate — 100 epochs
 ================================
 
-Two fixed-learning-rate members continued from epoch 50 to epoch 100.
+Two fixed-learning-rate members continued from epoch 50 to epoch 100 on 17–18 September JST.
 
 Result summary
 --------------
@@ -14,10 +14,11 @@ runs. The seed schedule continues that of the 50-epoch run (seed 12395 = 12345 +
   (8.5 × 10\ :sup:`-6`)
 * Global best: ``0.331445`` (1.4 × 10\ :sup:`-5`, training epoch 99) and ``0.339059``
   (8.5 × 10\ :sup:`-6`, training epoch 100)
-* Independent holdout of the 1.4 × 10\ :sup:`-5` global best: ``0.315582`` (:doc:`../results`)
+* 12 October JST, Test (2.8M) of the 1.4 × 10\ :sup:`-5` global best: ``0.315582`` (:doc:`../results`)
 
-These runs serve as the comparator for :doc:`pbt-v2-100`. Because the member was chosen after epoch 50
-and is a single member rather than a population, that comparison is asymmetric (:doc:`../results`).
+The stronger continuation serves as the comparator for :doc:`pbt-v2-100`. Across both stages,
+fixed-LR training consumed 350 member-epochs (five × 50 plus two × 50) and 22.45 recorded worker-hours.
+PBT used 500 member-epochs and 40.22 worker-hours (:doc:`../results`).
 
 Key plots
 ---------
@@ -31,6 +32,10 @@ Key plots
 .. image:: ../../published/experiments/fixed-lr-100/plots/report/physics_performance.png
    :alt: Fixed-LR baseline — 100 epochs — physics performance
 
+
+The first figure stitches the shared training history to both continuations. The score-evolution
+figure shows the 1.4 × 10⁻⁵ continuation alone. Its generation 0 is training epoch 51.
+The physics panel uses Validation (150k).
 
 Metrics and history
 -------------------

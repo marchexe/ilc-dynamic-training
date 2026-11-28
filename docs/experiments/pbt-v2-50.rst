@@ -1,7 +1,7 @@
 Windowed PBT — 50 epochs
 ========================
 
-Windowed PBT over 50 training epochs. Its final state is the starting point of the 100-epoch continuation.
+Windowed PBT ran for 50 training epochs on 18 September JST. Its final state is the starting point of the 100-epoch continuation.
 
 Result summary
 --------------
@@ -12,7 +12,7 @@ Result summary
   learning rate 2.016 × 10\ :sup:`-5`
 * Applied copies: 6
 * Starting checkpoint: ``0.456705``
-* Independent holdout of the selected checkpoint: ``0.322484`` (:doc:`../results`)
+* 12 October JST, Test (2.8M) of the selected checkpoint: ``0.322484`` (:doc:`../results`)
 * Matched comparator: :doc:`fixed-lr-50` (:doc:`../results`)
 
 Key plots
@@ -25,6 +25,9 @@ Key plots
    :alt: PBT v2 — 50 epochs — 02 learning rate evolution
 
 
+The performance plot compares PBT with the single fixed 1.4 × 10⁻⁵ trajectory (0.346416%
+final-10). The full five-rate fixed population reached 0.345568% on the same endpoint.
+
 Metrics and history
 -------------------
 
@@ -34,6 +37,8 @@ Metrics and history
 
 Models
 ------
+
+Model filenames below use Weaver epochs, 17 higher than completed training epochs.
 
 * ``best_single_state.pt`` — epoch 67, lowest recorded individual metric, SHA256 ``e29d7a766993d37172f6901992d4dbd35321946f491cb4f3adb33f0556246837``
 * ``protected_best_state.pt`` — epoch 67, best protected window selection, SHA256 ``e29d7a766993d37172f6901992d4dbd35321946f491cb4f3adb33f0556246837``

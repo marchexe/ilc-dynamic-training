@@ -1,7 +1,8 @@
 Fixed Learning Rate — 50 epochs
 ===============================
 
-The matched five-member fixed-learning-rate population, comparator for windowed PBT at 50 epochs.
+The five-member fixed-learning-rate population ran on 16 September JST. It shares the starting
+checkpoint, seed, initial learning rates and 250 member-epoch budget of the 50-epoch windowed PBT.
 
 Result summary
 --------------
@@ -11,7 +12,7 @@ Result summary
 * Final-10 current-best validation (population endpoint, epochs 41–50): ``0.345568``
 * Global best (selected checkpoint): ``0.344561``, member ``lr_14e-6`` at training epoch 44
 * Starting checkpoint: ``0.456705``
-* Independent holdout of the selected checkpoint: ``0.326934`` (:doc:`../results`)
+* 12 October JST, Test (2.8M) of the selected checkpoint: ``0.326934`` (:doc:`../results`)
 
 Key plots
 ---------

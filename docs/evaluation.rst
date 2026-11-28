@@ -33,10 +33,10 @@ after preselection.
        from training
    * - Test (2.8M) ``val_holdout``
      - 2,825,125
-     - one-time evaluation of selected checkpoints; never used for selection
+     - frozen checkpoints within each campaign; results informed later experimental choices
    * - Test (9.0M) ``test3000k``
      - 8,970,477
-     - large-dataset comparison only; opened once, after both arms had completed
+     - large-dataset comparison only; frozen checkpoint list after both arms had completed
 
 Validation (150k) and Test (2.8M) are disjoint windows of source entries 16–17 M; Test (9.0M)
 covers 17–20 M. Training shares no identical jet record with Validation (150k), Test (2.8M) or
@@ -74,11 +74,11 @@ Endpoints
    Its validation value is optimistic: it is the minimum of many noisy measurements.
 
 **Test (2.8M) performance**
-   The selected checkpoint evaluated once on Test (2.8M), on identical jets
-   for every checkpoint.
+   Mistag of a frozen checkpoint on the common 2,825,125 jets. Repeated reference
+   evaluations are identified by checkpoint digest in the registry.
 
 PBT's validation values are additionally optimistic because the same validation set
-drives its decisions; Test (2.8M) values are not.
+drives its decisions. Test (2.8M) results also informed choices in subsequent campaigns.
 
 .. _statistical-rules:
 
@@ -88,7 +88,7 @@ Statistical rules
 * Earlier comparisons: one training seed per policy (two for cadence); differences describe
   these runs and no significance is claimed. The comparison with standard ParT training has
   three seeds.
-* Test (2.8M) files have no event identifier, but the jets of one event are adjacent rows
+* Test (2.8M) files have no event identifier, but the row ordering retains information about neighbouring jets
   (the mass of two adjacent jets peaks at the Higgs mass; that of two random jets does not).
   Intervals for the comparison with standard ParT training resample blocks of 100 adjacent
   rows of one file, with shared draws for the compared checkpoints; they cover Test (2.8M)
@@ -105,7 +105,7 @@ Test (2.8M) evaluation
 
 * **Checkpoints.** The pretrained start and, for each of eight completed runs, its
   selected checkpoint (validation global best). The rule was fixed and the checkpoints
-  frozen by hash before inference; Test (2.8M) was never used to re-select a model.
+  frozen by hash before inference. Later campaigns reused these jets.
 * **Data.** All 2,825,125 test jets (b 943,645; c 941,995; d 939,485), without
   reweighting. Every checkpoint is evaluated on identical jets, so comparisons are paired
   at the jet level.

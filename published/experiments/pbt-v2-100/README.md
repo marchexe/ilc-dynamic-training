@@ -2,9 +2,9 @@
 
 Verified continuation of the frozen windowed PBT v2 population through 100 full epochs.
 
-The horizon is 20 PBT generations × 5 training epochs = 100 epochs. Selection
-and any copy/LR mutation happen after each five-epoch generation; only actual
-copy/mutation events are marked in the presentation figures.
+Training comprises 100 one-epoch generations. The policy scores five-epoch windows,
+with copy and mutation decisions at eligible nonterminal boundaries. The performance
+plot uses every epoch’s Validation score and marks the recorded copies.
 
 The two primary figures use the same epoch axis, member colors, and recorded
 copy evidence. Both use a lineage grammar: a recipient's old path ends, and its

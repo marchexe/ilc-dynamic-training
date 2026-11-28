@@ -83,6 +83,25 @@ Commands
    # Documentation
    .venv/bin/python -m sphinx -n -W -b html docs docs/_build/html
 
+The supervisor report and log rebuild from the exported checkpoint registry and figure
+inputs. With the project Python environment active, run these commands from the
+repository root. The originals check also requires the local experiment archives.
+
+.. code-block:: sh
+
+   python scripts/reports/report_data.py --offline
+   python scripts/reports/publication_figures.py
+   python scripts/reports/build_report.py
+   python scripts/reports/build_log.py
+   python scripts/reports/export_report_trials.py
+   sphinx-build -W -b html docs /tmp/ilc-report-html
+   python scripts/reports/check_report.py --html /tmp/ilc-report-html --figures
+   # With the original runs mounted
+   python scripts/reports/check_report.py --originals
+
+:repo:`AUDIT_STATUS.md` gives the CPU prediction, bootstrap and browser replay commands.
+The :ref:`report-runs` downloads contain the run table and the full registry.
+
 Completed runs are never modified. A continuation is a new run that pins the source
 manifest hash. Frozen protocols are never edited; changes are recorded as revisions citing
 the original hash (for example :repo:`configs/prepared/stage3_train8m_v1/gate_revision_1.json`,

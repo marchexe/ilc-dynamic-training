@@ -9,9 +9,9 @@ Result summary
 Standalone re-evaluation of the pretrained checkpoints of epochs 0–19 on the selection validation set.
 
 * Best: epoch 19, ``0.447955``; then epoch 18 (``0.448242``) and epoch 16 (``0.455634``)
-* Epoch 17, the starting checkpoint of every experiment: ``0.456705`` (rank 4 of 20)
+* Epoch 17, the starting checkpoint of the pretrained comparisons: ``0.456705`` (rank 4 of 20)
 
-The starting checkpoint was therefore not chosen on this metric (:doc:`../results`).
+The 17 September JST re-evaluation ranks the already adopted starting checkpoint fourth (:doc:`../results`).
 
 Metrics and history
 -------------------
@@ -29,6 +29,5 @@ Provenance and reproducibility
 ------------------------------
 
 * Run directory (local, not published): ``runs/eval/original_pretrained_0_19_20260917``
-* Source commit: ``None``
-* Source manifest SHA256: ``None``
+* Standalone evaluation summary SHA256: ``eb39acbb74e0fb0dcdb668055da10b992ec73a49a7ec52864dea9ec57f5181c2``
 * :download:`Publication provenance <../../published/experiments/pretrained-0-19/provenance.json>`

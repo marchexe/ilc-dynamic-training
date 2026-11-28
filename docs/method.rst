@@ -13,17 +13,16 @@ charged and 75 neutral particle-flow candidates. The splits are defined in
 
 The tagger is a Particle Transformer with pair-interaction features (three attention
 blocks, eight heads, 128-dimensional embeddings), trained with Weaver
-(:repo:`networks/pretrained_sgv_particle_transformer.py`, :repo:`weaver-core`). Every
-experiment starts from the same pretrained checkpoint (epoch 17 of an earlier training
+(:repo:`networks/pretrained_sgv_particle_transformer.py`, :repo:`weaver-core`). The primary fine-tuning comparisons start from the same pretrained checkpoint (epoch 17 of an earlier training
 on a 2025-02 sample) and its optimizer state. Training epoch *t* is checkpoint epoch
-17 + *t*.
+17 + *t*. The random-start control (#20) instead numbered its first trained epoch 0.
 
 .. _training-contract:
 
 Training contract
 -----------------
 
-Shared by every population member and policy:
+The main full-epoch fine-tuning comparisons used the following contract. Technical and random-start controls are specified in the `log <log.html>`_.
 
 * Ranger: RAdam (β = 0.95, 0.999; ε = 10⁻⁵; no weight decay) with Lookahead (k = 6,
   α = 0.5); batch 1024; constant learning rate within an epoch;
@@ -56,7 +55,7 @@ every policy and does not bias comparisons between them, but it has two conseque
 Learning-rate policies
 ----------------------
 
-Five members start at 3.0, 5.75, 8.5, 11.25 and 14.0 × 10⁻⁶. Member names (such as
+In the initial reference comparison, five members start at 3.0, 5.75, 8.5, 11.25 and 14.0 × 10⁻⁶. Member names (such as
 ``lr_3e-6``) are identities, not current learning rates.
 
 **Fixed learning rate** (``fixed_lr_grid``)

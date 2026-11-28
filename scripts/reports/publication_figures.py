@@ -4,8 +4,7 @@
     .venv/bin/python scripts/reports/publication_figures.py             # from tracked data only
     .venv/bin/python scripts/reports/publication_figures.py --refresh   # first re-extract the data from runs/
 
-All inputs are tracked in the repository: Test values of the selected checkpoints are those of docs/results.rst
-(written below); loss curves come from published/results/sel1m/train8m_followups.json; LR and Validation
+The published figure inputs support an offline build. Loss curves come from published/results/sel1m/train8m_followups.json; LR and Validation
 trajectories and the model-pair analyses come from published/results/report/figure_data.json, which --refresh
 extracts from the local run manifests (runs/pbt) and pair analyses (runs/eval). Nothing is fitted or smoothed.
 """
@@ -61,7 +60,7 @@ def trajectory(run, members=None):
         if vals:
             best = min(vals) if best is None else min(best, min(vals))
         lrs = sorted(w['lr'] for w in ws.values())
-        out.append((g['epoch'] - 17, lrs[0], lrs[-1], best))
+        out.append((g['epoch'] - 17, lrs[0], lrs[-1], best, min(vals) if vals else None))
     return out
 
 
@@ -83,9 +82,9 @@ def fig_regimes():
         ax.yaxis.set_minor_locator(AutoMinorLocator(2))
         grid(ax, 'y')
     axes[0].set_ylabel('cross-entropy loss')
-    axes[0].annotate('training loss falls below the\nValidation loss (overfitting)', (35, 0.2728), (16, 0.2900),
+    axes[0].annotate('training loss falls below\nValidation loss', (35, 0.2728), (16, 0.2900),
                      fontsize=10, color=MUTED, arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.8))
-    axes[1].annotate('the two stay together', (45, 0.2452), (24, 0.2700), fontsize=10, color=MUTED,
+    axes[1].annotate('small gap at the end', (45, 0.2452), (24, 0.2700), fontsize=10, color=MUTED,
                      arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.8))
     # separate labels when the end points nearly coincide
     tx = axes[1].texts
@@ -144,12 +143,11 @@ def _selected_lr(run):
 
 def extract_overview():
     """Values of the research-overview figure (Figure 1), each from its original record."""
-    import csv
     ev = ROOT / 'runs/eval'
     hi, ce, fa, s2 = (_test(c) for c in ('holdout_high_lr_grid_v1', 'holdout_fixed_lr_ceiling_v1',
                                          'holdout_fast_pbt_v1', 'holdout_fast_pbt_seed22345_v1'))
-    sealed = {r['id']: float(r['primary']) for r in
-              csv.DictReader(open(ROOT / 'published/results/large_dataset/sealed_test_checkpoints.csv'))}
+    sealed_records = json.loads((ev / 'stage3_train8m_v1/report/analysis.json').read_text())['sealed_test']['metrics']
+    sealed = {k: v[PRIMARY] for k, v in sealed_records.items()}
     boot = json.loads((ev / 'holdout_block_bootstrap_v1/block100.json').read_text())['comparisons']
     pooled = json.loads((ev / 'holdout_block_bootstrap_v1/pooled_block100.json').read_text())
     t8, t8b, pr, pd = (_test(c) for c in ('holdout_sel1m_train8m_v1', 'holdout_sel1m_train8m_lr3e-3_v1',
@@ -177,8 +175,8 @@ def extract_overview():
                         model_3e3={k: models[f's{i}_3e-3'][k] for k in ('run', 'member', 'epoch')},
                         model_1e3={k: models[f's{i}_1e-3'][k] for k in ('run', 'member', 'epoch')}))
     return dict(
-        sources='runs/eval/<campaign>/analysis.json (Test (2.8M)); published/results/large_dataset/'
-                'sealed_test_checkpoints.csv (Test (9.0M)); runs/eval/holdout_block_bootstrap_v1 (intervals); '
+        sources='runs/eval/<campaign>/analysis.json (Test (2.8M)); runs/eval/stage3_train8m_v1/'
+                'report/analysis.json (Test (9.0M)); runs/eval/holdout_block_bootstrap_v1 (intervals); '
                 'runs/eval/holdout_ensemble_8m_dev_v1, ensemble_seed22345_v1, ensemble_seed32345_v1 (ensembles); '
                 'runs/pbt/<run>/manifest.json (Validation (150k) per constant-LR model and selected LRs). '
                 'Epochs of ensemble models are Weaver epochs (training epoch + 17).',
@@ -239,15 +237,16 @@ def extract_all_pairs():
 
 
 def extract():
-    """Re-extract the figure inputs from the local run records into the tracked figure_data.json."""
-    out = dict(
+    """Read original records without modifying the tracked figure inputs."""
+    return dict(
         description='Inputs of the report figures, extracted from runs/pbt manifests and runs/eval pair analyses by '
                     'scripts/reports/publication_figures.py --refresh. Trajectories: (training epoch, lowest LR, '
-                    'highest LR, best Validation (1M) mistag so far in %). Pairs: disagreement on Validation (1M) in % '
+                    'highest LR, best Validation (1M) mistag so far, best at this epoch, both in %). Pairs: disagreement on Validation (1M) in % '
                     'and ensemble improvement in % (mistag reduction against the better model of the pair).',
         trajectories_8m_seed12345={
             'standard_part_3e-3 (#24)': trajectory('sel1m_train8m_standard_part_3e-3'),
             'pbt (#23)': trajectory('sel1m_train8m_fast_pbt'),
+            'pbt_probe (#25)': trajectory('sel1m_train8m_fast_pbt_probe'),
             'pbt_probe_decay (#26)': trajectory('sel1m_train8m_fast_pbt_probe_decay')},
         trajectories_800k_seed12345={
             'standard_part_1e-4 (#18)': trajectory('sel1m_standard_part', ['flat_decay_100e-6']),
@@ -256,8 +255,7 @@ def extract():
                         for lab, (dis, imp), gain in extract_pairs()],
         overview=extract_overview(),
         pairs=extract_all_pairs())
-    DATA.parent.mkdir(parents=True, exist_ok=True)
-    DATA.write_text(json.dumps(out, indent=1) + '\n')
+
 
 
 _DATA = None
@@ -305,12 +303,12 @@ def fig_ensemble():
                arrowprops=dict(arrowstyle='-', color=INK, lw=0.8))
     a.set_xlim(0, 2.45)
     a.set_xlabel('jets with a different predicted class (%)')
-    a.set_title('Disagreement alone does not predict the gain', loc='left', fontweight='bold')
+    a.set_title('Similar disagreement, different gains', loc='left', fontweight='bold')
     b.set_xlim(-0.5, 17)
     b.set_xticks([0, 5, 10, 15], ['0', '5%', '10%', '15%'])
     a.set_xticks([0, 0.5, 1, 1.5, 2], ['0', '0.5%', '1%', '1.5%', '2%'])
     b.set_xlabel('weaker model of the pair: mistag higher by (%)')
-    b.set_title('A much weaker partner removes the gain', loc='left', fontweight='bold')
+    b.set_title('Large partner gaps have small gains here', loc='left', fontweight='bold')
     ticks = [-2, 0, 2, 4, 6]
     a.set_yticks(ticks, [f'{t}% worse'.replace('-', '') if t < 0 else ('0' if t == 0 else f'{t}% better') for t in ticks])
     a.set_ylabel('ensemble against the better model')
@@ -378,7 +376,7 @@ def fig_pbt():
                                  arrowstyle='-|>', mutation_scale=16, lw=1.6, color=INK, zorder=5))
     ax.text(x1 + 0.3, 1.0, 'model 4 lost twice in a row: it copies\nthe weights and optimizer state of model 2',
             fontsize=11.5, color=INK, va='bottom', linespacing=1.2)
-    ax.text(x1 + 0.3, 0.88, 'and continues at the LR of model 2 × 0.8 or × 1.2', fontsize=11.5, color=PBT,
+    ax.text(x1 + 0.3, 0.88, 'new LR = model 2 LR × 0.8 or × 1.2', fontsize=11.5, color=PBT,
             va='top', fontweight='bold')
     ax.text(x1 + 0.3, 3.0, 'the others continue unchanged', fontsize=11.5, color=MUTED, va='center')
     ax.set_xlim(-1.25, x1 + 4.6)
@@ -472,8 +470,8 @@ def fig_changes():
     """How much worse each PBT run with Training (8M) is than standard ParT #24 (seed 12345, Test (2.8M))."""
     t = data()['overview']['train8m']
     ref = t['std_3e3']
-    rows = [('PBT (#23)', '', t['pbt']), ('+ cool-down probes (#25)', '+12% training', t['probe']),
-            ('+ final decay and higher LRs (#26)', '+9% training', t['probe_decay'])]
+    rows = [('PBT (#23)', '', t['pbt']), ('+ cool-down probes (#25)', '+12% training rows', t['probe']),
+            ('+ final decay and higher LRs (#26)', '+8.5% training rows', t['probe_decay'])]
     fig, ax = plt.subplots(figsize=(8.6, 2.7))
     for k, (lab, cost, v) in enumerate(rows):
         y = len(rows) - 1 - k
@@ -482,7 +480,7 @@ def fig_changes():
         ax.text(c + 0.25, y, _word(c), va='center', fontsize=12.5, color=INK, fontweight='bold')
         ax.text(-0.3, y, lab, ha='right', va='center', fontsize=12.5, color=INK)
         if cost:
-            ax.text(c + 2.6, y, cost, va='center', fontsize=11.5, color=MUTED)
+            ax.text(c + 3.35, y, cost, va='center', fontsize=11.5, color=MUTED)
     ax.axvline(0, color=STD, lw=2)
     ax.text(0.15, 2.55, 'standard ParT (#24) = 0', ha='left', va='bottom', fontsize=11.5, color=STD)
     ax.set_xlim(0, 15)
@@ -524,12 +522,55 @@ def fig_ensemble_gain():
     save(fig, 'fig_ensemble_gain.svg')
 
 
-FIGURES = (fig_pbt, fig_baseline, fig_lr, fig_changes, fig_ensemble_gain, fig_regimes, fig_ensemble)
+@large
+def fig_seed_effect():
+    seeds = data()['overview']['sel800k']['seeds']
+    fig, ax = plt.subplots(figsize=(8.4, 2.75))
+    for key, label, mark, offset in [('pbt_vs_standard', 'Standard ParT', 'std', 0.15),
+                                      ('pbt_vs_constant', 'Constant-LR grid', 'const', -0.15)]:
+        for i, row in enumerate(seeds):
+            result = row[key]
+            point = -result['change']
+            lo, hi = (-v for v in reversed(result['interval']))
+            ax.errorbar(point, 2 - i + offset, xerr=[[point - lo], [hi - point]], capsize=3,
+                        markersize=7, lw=1.6, label=label if i == 0 else None, **MARK[mark])
+    ax.axvline(0, color=INK, lw=1)
+    ax.set_yticks([2, 1, 0], [f"Seed {row['seed']}" for row in seeds])
+    ax.set_ylim(-0.43, 2.44)
+    ax.set_xlabel('Relative reduction in Test mistag with PBT (%)')
+    ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1), ncol=2, frameon=False)
+    grid(ax)
+    save(fig, 'fig_seed_effect.svg')
+
+
+@large
+def fig_trajectory():
+    curves = data()['trajectories_8m_seed12345']
+    fig, ax = plt.subplots(figsize=(8.6, 3.6))
+    for key, label, colour, style in [
+        ('standard_part_3e-3 (#24)', 'Standard ParT, 3×10⁻³', STD, '-'),
+        ('pbt (#23)', 'Original PBT', PBT, '-'),
+        ('pbt_probe (#25)', 'PBT + probes', '#9d6424', '--'),
+        ('pbt_probe_decay (#26)', 'Probes + final decay + higher LRs', '#693e59', '-.'),
+    ]:
+        pts = curves[key]
+        ax.plot([q[0] for q in pts], [q[4] for q in pts], color=colour, ls=style, label=label)
+        best = min(pts, key=lambda q: q[4])
+        ax.plot(best[0], best[4], 'o', color=colour, ms=5, clip_on=False)
+    ax.set_xlim(1, 50)
+    ax.set_xlabel('Training epoch')
+    ax.set_ylabel('Validation (1M) mistag (%)')
+    ax.legend(frameon=False, loc='upper right', fontsize=11)
+    grid(ax, 'y')
+    save(fig, 'fig_trajectory.svg')
+
+
+FIGURES = (fig_pbt, fig_baseline, fig_seed_effect, fig_lr, fig_trajectory, fig_changes, fig_ensemble_gain, fig_regimes, fig_ensemble)
 
 if __name__ == '__main__':
     import sys
     if '--refresh' in sys.argv:
-        extract()
+        DATA.write_text(json.dumps(extract(), indent=1) + '\n')
     OUT.mkdir(parents=True, exist_ok=True)
     for f in FIGURES:
         f()

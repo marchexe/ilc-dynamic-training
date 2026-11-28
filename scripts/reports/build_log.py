@@ -44,72 +44,137 @@ def link(markup):
     return f'<a href="{REF_PAGE[target]}.html#{target}">{label}</a>'
 
 
-def run_row(r):
-    gpu = '&lt;1' if r['gpu_hours'] < 1 else f"{r['gpu_hours']:.0f}"
-    test = '–' if r['test'] is None else f"{r['test']:.4f}"
-    return (f'<tr><td><a href="{REPO}{r["config"]}">{r["run"]}</a></td>'
-            f'<td class="nowrap">{r["start"]:%b %d %H:%M} → {r["end"]:%b %d %H:%M}</td>'
-            f'<td class="num">{gpu}</td><td>{r["member"]}, {T.shown_lr(r)}, epoch {r["epoch"]}</td>'
-            f'<td class="num">{r["validation"]:.4f}</td><td class="num">{test}</td></tr>')
+def table(headings, rows):
+    if not rows:
+        return ''
+    head = ''.join(f'<th scope="col">{v}</th>' for v in headings)
+    body = ''.join('<tr>' + ''.join(f'<td>{v}</td>' for v in row) + '</tr>' for row in rows)
+    return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def ensemble_models():
-    """#27/#28: run, member, checkpoint and Test value of both models of each seed's ensemble (from figure_data.json)."""
-    import json
-    d = json.loads(R.FIGDATA.read_text())['overview']['ensemble']['seeds']
+def when(stamp):
+    if 'T' not in stamp:
+        return stamp
+    return T.ts(stamp).strftime('%b %d %H:%M')
+
+
+def run_tables(name, r, config):
+    sel = r['selected']
+    where = f'<a href="{REPO}{config}">{name}</a>' if config else f'<code>{name}</code>'
+    origin = f'{r["first_epoch"]}–{r["last_epoch"]}' if r["epochs"] > 1 else str(r['first_epoch'])
+    title = (f'<p><b>{where}</b> · seed {r["seed"]} · {r["models"]} {"member" if r["models"] == 1 else "members"} · {r["epoch_unit"]} {origin}'
+             f'<br>{when(r["start"])} → {when(r["end"])} JST · {r["gpu_hours"]:.2f} GPU-h')
+    if r['probe_workers']:
+        title += f' including {r["probe_gpu_hours"]:.2f} for {r["probe_workers"]} probe jobs'
+    if r['inherited_gpu_hours']:
+        title += f' additional ({r["manifest_gpu_hours"]:.2f} including the inherited first 50 epochs)'
     rows = []
-    for s in d:
-        for m, v, lr in ((s['model_3e3'], s['better'], '3×10⁻³'), (s['model_1e3'], s['other'], '10⁻³')):
-            cfg = T.CONFIG.get(m['run']) or f'configs/experiments/{m["run"]}.yaml'
-            rows.append(f'<tr><td>{s["seed"]} (#{s["trial"]})</td><td>{lr}</td><td><a href="{REPO}{cfg}">{m["run"]}</a></td>'
-                        f'<td>{m["member"]}</td><td class="num">{m["epoch"] - T.FIRST_EPOCH}</td>'
-                        f'<td><code>net_epoch-{m["epoch"]}_state.pt</code></td><td class="num">{v:.4f}</td></tr>')
-    return ('<div class="table-wrap"><table><thead><tr><th>Seed</th><th>Start LR</th><th>Run (configuration file)</th>'
-            '<th>Member</th><th class="num">Epoch</th><th>Checkpoint file</th><th class="num">Test</th></tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table></div><p>Ensemble models: the checkpoint of each model with the best '
-            'Validation (1M) value. Epoch: training epoch (the file name counts from the pretrained start, epoch 17). '
-            'Records: <code>runs/eval/holdout_ensemble_8m_dev_v1</code>, <code>runs/eval/ensemble_seed22345_v1</code>, '
-            '<code>runs/eval/ensemble_seed32345_v1</code> (result.json, with SHA-256 of every checkpoint).</p>')
+    for member, m in r['members'].items():
+        rows.append([html.escape(member), T.sci(m['start_lr']), f'{m["validation"]:.5f}',
+                     str(m['epoch']), T.sci(m['lr']), f'{r["final_validation"][member]:.5f}'])
+    return (title + f'</p>' + table(['Member', 'Start LR', 'Best Validation (%)', r['epoch_unit'].capitalize(),
+                                    'LR at best', 'Final Validation (%)'], rows)
+            + f'<p>Lowest Validation over this run: {sel["member"]}, {r["epoch_unit"]} {sel["epoch"]}. '
+              f'Checkpoint <code>{sel["checkpoint"]}</code>, SHA-256 <code>{sel["sha256"]}</code>.</p>')
 
 
-def main():
+def test_table(db, number, runs):
+    ids = {key for key, t in db['test'].items() if t['run'] in runs}
+    for name in runs:
+        ids.update(db['runs'][name]['selected']['test_ids'])  # includes identical reused checkpoints in #19
+    if number == 8:
+        ids.update(k for k, t in db['test'].items() if 'stage2a_holdout_v1' in t['campaigns'])
+    if number in (27, 28):
+        for key, t in db['test'].items():
+            if t['components'] and (key == 'ens_s1_pair') == (number == 27):
+                ids.update([key, *t['components']])
+    rows = []
+    for key in sorted(ids, key=lambda k: (db['test'][k]['first_date'], k)):
+        t = db['test'][key]
+        is_pair = bool(t['components'])
+        model = 'Mean of ' + ' and '.join(t['components']) if is_pair else (t['member'] or key)
+        epoch = t['epoch'] if t['epoch'] is not None else '—'
+        if t['run']:
+            model += f'<br><code>{t["run"]}</code>'
+        src = ', '.join(t['roles'])
+        evidence = []
+        for obs in sorted(t['observations'], key=lambda o: o['finished']):
+            cost = f' · {obs["gpu_hours"]:.2f} GPU-h' if 'gpu_hours' in obs else ''
+            evidence.append(f'{when(obs["finished"])} · {obs["campaign"]}{cost}')
+        identity = (f'<code>{key}</code><br>' + (f'<code>{t["sha256"]}</code>' if t['sha256'] else ''))
+        rows.append([f'{model}<br>{src}', str(epoch), t['sample'], f'{t["value"]:.6f}', identity, '<br>'.join(evidence)])
+    if not rows:
+        return '<p>No Test endpoint is recorded for this trial.</p>'
+    return ('<h3>Recorded Test endpoints</h3>' +
+            table(['Model or pair', 'Training epoch', 'Sample', 'Mistag (%)', 'Checkpoint ID and SHA-256',
+                   'Evaluation dates (JST) and campaigns'], rows))
+
+
+def render():
     import json
+    db = T.registry()
     figdata = json.loads(R.FIGDATA.read_text())
-    self_ref = 'Run names, members and checkpoint files are in the <a href="log.html#t28">experiment log</a>.'
-    extra_tables = {18: R.table_18(figdata),
-                    28: R.table_28(figdata).replace(self_ref, 'Run names, members and checkpoint files: next table.')
-                    + ensemble_models()}
+    extra_tables = {18: R.table_18(figdata), 28: R.table_28(figdata).split('<p class="tnote">')[0]}
     parts = []
     for k, (title, data, validation, items) in enumerate(T.PHASES, 1):
-        heading, section = SECTION[k]
+        heading, _ = SECTION[k]
         parts.append(f'<h2 id="phase-{k}" data-anchor="phase-{k}">{heading}</h2>\n<p class="sub">{data} · {validation} · '
-                     f'<a href="overview.html#phase-{k}">phase {k} in the report</a></p>')
-        for number, what, runs, records, dates, result, outcome in items:
-            recs = [T.run_record(r) for r in runs]
-            rows = ''.join(run_row(r) for r in recs)
-            table = ('<div class="table-wrap"><table><thead><tr><th>Run (configuration file)</th><th>Start → end (JST)</th>'
-                     '<th class="num">GPU-h</th><th>Selected model, LR, epoch</th><th class="num">Validation</th>'
-                     f'<th class="num">Test</th></tr></thead><tbody>{rows}</tbody></table></div>') if rows else ''
+                     f'<a href="overview.html#phase-{k}">chapter {k} in the report</a></p>')
+        for number, records, runs in items:
+            date, what_html, result_html, interp_html = REPORT[str(number)]
+            name, _, value, sample, versus = CARD[str(number)]
+            detail = []
+            for run in runs:
+                config = T.CONFIG.get(run, f'configs/experiments/{run}.yaml')
+                detail.append(run_tables(run, db['runs'][run], config))
+            for run, r in db['technical_runs'].items():
+                prefix = {6: 'cadenced_', 9: 'stage2b_', 10: 'stage3_', 25: 'sel1m_fast_pbt_probe_smoke'}.get(number)
+                if prefix and run.startswith(prefix):
+                    detail.append(run_tables(run, r, None))
+            if number in (31, 32):
+                branch = 'dropout0_std3e-3_from52' if number == 31 else 'distill_std3e-3_from52'
+                br = db['branches'][branch]
+                detail.append(f'<p><b>{branch}</b> · {when(br["start"])} → {when(br["last_logged"])} JST '
+                              f'(last log entry). At least {br["gpu_hours_lower_bound"]:.2f} GPU-h, '
+                              f'{br["epochs"]} completed epochs. Parent at training epoch {br["parent_epoch"]}, '
+                              f'SHA-256 <code>{br["parent_sha256"]}</code>. Best Validation {br["validation"]:.6f}% '
+                              f'at epoch {br["epoch"]}, SHA-256 <code>{br["selected_sha256"]}</code>.</p>')
+            if number == 21:
+                screen = db['averaging_8m']
+                recipe, best = min(screen['values'].items(), key=lambda v: v[1])
+                parent = db['runs']['sel1m_train8m_standard_part_3e-3']
+                single = parent['selected']
+                last = parent['final_validation'][single['member']]
+                detail.append(f'<h3>Later weight averaging on Training (8M)</h3><p>On Nov 23 a separate screen '
+                              f'tested {len(screen["values"])} recipes and controls on Validation (1M). The best, '
+                              f'<code>{recipe}</code>, averaged #24 epochs 46–50 and scored {best:.6f}%. '
+                              f'Epoch 50 alone scored {last:.6f}%, and the selected individual epoch '
+                              f'{single["epoch"]} scored {single["validation"]:.6f}%. All 44 scores are in the '
+                              '<a href="report.html#report-runs">downloadable registry</a>.</p>')
+            for op in db['ancillary_timing']:
+                if op['trial'] == number or (number == 21 and op['trial'] is None):
+                    label = op['purpose'] if op['trial'] else 'Later 8M screen, ' + op['purpose']
+                    detail.append(f'<p>{label} · {op["workers"]} archived worker logs · at least '
+                                  f'{op["gpu_hours_lower_bound"]:.2f} GPU-h. <code>{op["source"]}</code></p>')
             extra = ' · '.join(link(m) for m in records)
-            gpu = sum(r['gpu_hours'] for r in recs)
-            report_date, what_html, result_html, interp_html = REPORT[str(number)]
-            when = T.span(recs) if recs else report_date  # trials without runs: the date of the report
-            meta = ' · '.join(x for x in ((f'{gpu:.0f} GPU-h' if gpu >= 1 else '&lt;1 GPU-h') if recs else '',
-                                          f'records: {extra}' if extra else '') if x)
-            name, change, value, sample, versus = CARD[str(number)]
             smp = f' <span class="smp">{sample}</span>' if sample else ''
             parts.append(f'<details class="trial" id="t{number}"><summary><span class="no" data-anchor="t{number}">{number}</span>'
-                         f'<span class="when">{when}</span><span class="what"><b>{name}</b></span>'
+                         f'<span class="when">{date}</span><span class="what"><b>{name}</b></span>'
                          f'<span class="res"><b>{value}</b>{smp} {versus}</span></summary>'
-                         f'<div class="body"><p><b>Change.</b> {change}</p><p><b>Configuration.</b> {what_html}</p>'
-                         f'<p><b>Result.</b> {result_html}</p><p class="interp"><b>Interpretation.</b> {interp_html}</p>'
-                         f'{table}{extra_tables.get(number, "")}<p>{meta} · <a href="overview.html#t{number}">trial {number} in the report</a>'
-                         '</p></div></details>')
+                         f'<div class="body"><p><b>Configuration.</b> {what_html}</p><p><b>Result.</b> {result_html}</p>'
+                         f'<p class="interp"><b>Interpretation.</b> {interp_html}</p>{extra_tables.get(number, "")}'
+                         f'{"".join(detail)}{test_table(db, number, runs)}<p>{extra} · '
+                         f'<a href="overview.html#t{number}">trial {number} in the report</a></p></div></details>')
     page = TEMPLATE.replace('<!--TRIALS-->', '\n'.join(parts))
     import hashlib
     for name in ('style.css', 'anchors.js'):  # content hash in the URL: no stale cached copies
         h = hashlib.sha256((ROOT / 'docs/_extra/pub' / name).read_bytes()).hexdigest()[:12]
         page = page.replace(f'pub/{name}"', f'pub/{name}?v={h}"')
+    return page
+
+
+def main():
+    page = render()
     out = ROOT / 'docs/_extra/log.html'
     out.write_text(page)
     print(f'{out.relative_to(ROOT)}: {len(page) // 1024} kB')
@@ -127,6 +192,8 @@ TEMPLATE = '''<!doctype html>
 <link rel="stylesheet" href="pub/style.css">
 <script defer src="pub/anchors.js"></script>
 <style>
+.trial .body code { overflow-wrap: anywhere; font-size: .88em; }
+.trial .body h3 { font-size: 1.05em; }
 nav.lognav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font: 14px/1.4 var(--sans);
   padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 8px 0 4px; }
 nav.lognav a { color: var(--link); text-decoration: none; }
@@ -150,10 +217,10 @@ p.tnote { font: 13px/1.45 var(--sans); color: var(--muted); }
   configuration files. The summary and interpretation are in the <a href="overview.html">report</a>.</p>
 </header>
 <main class="log wide">
-<p style="font:15px/1.55 var(--sans);color:var(--muted);max-width:780px">Click a trial to show its runs. Dates are
-JST. Results are the mistag on the Test sample (2.8M jets) unless marked Validation. The selected model is the one
-with the best Validation mistag over the run; for standard ParT the LR shown is the start LR, otherwise the LR at the
-selected epoch. July–August was set-up with an older training method and is not listed.</p>
+<p style="font:15px/1.55 var(--sans);color:var(--muted);max-width:780px">Click a trial to show its runs. Dates are JST. The heading gives the trial dates. Each run lists its training times, each Test endpoint its evaluation dates.
+Mistags are percentages. Member tables report the minimum over epochs and the final Validation measurement.
+Only recorded Test endpoints are listed. Identical checkpoints can recur under another protocol or trial.
+Training GPU-hours sum recorded worker elapsed times, including probes and any pauses. Available inference times and branch log bounds are listed separately. Queue time and work outside recorded intervals are unmeasured. July–August setup is in the <a href="overview.html#phase-0">report</a>.</p>
 <nav class="lognav" aria-label="Phases and search">
   <a href="#phase-1">1 Constant LRs</a><a href="#phase-2">2 Higher constant LRs</a><a href="#phase-3">3 Training (800k)</a>
   <a href="#phase-4">4 Training (8M)</a><a href="#phase-5">5 Ensembles</a>
@@ -173,14 +240,14 @@ selected epoch. July–August was set-up with an older training method and is no
     trials.forEach(function (t) {
       var hit = !q || t.textContent.toLowerCase().indexOf(q) >= 0;
       t.hidden = !hit; if (hit) shown++;
-      if (q && hit) t.open = true;
+      t.open = !!q && hit;
     });
     heads.forEach(function (h) { h.hidden = !!q; });
     none.hidden = shown > 0;
   });
 })();
 </script>
-<footer class="end wide">Generated by scripts/reports/build_log.py from the run manifests. Detailed results:
+<footer class="end wide">Generated by scripts/reports/build_log.py from the <a href="report.html#report-runs">checkpoint registry</a> and trial records. Detailed results:
 <a href="results.html">results</a>; frozen test specifications:
 <a href="https://github.com/marchexe/ilc-dynamic-training/tree/main/configs/prepared">configs/prepared</a>.</footer>
 </div>

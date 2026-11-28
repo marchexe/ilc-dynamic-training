@@ -104,9 +104,17 @@ def summarize_run(path, expected_seed, expected_interval):
     if not math.isclose(float(best.get("metric_value")), min(trajectory), rel_tol=0, abs_tol=1e-15):
         raise ValueError(f"global-best record disagrees with trajectory: {source}")
     run_record = manifest.get("run") or {}
+    public_source = source.relative_to(PROJECT_DIR) if source.is_relative_to(PROJECT_DIR) else source
+    # A copied manifest retains paths under the checkout in which it was recorded.
+    output_root = Path(config.get("output_root") or "")
+    recorded_root = output_root.parent.parent if output_root.parts[-2:] == ("runs", "pbt") else PROJECT_DIR
+    source_hashes = run_record.get("source_hashes")
+    for item in (source_hashes or {}).values():
+        if isinstance(item, dict) and isinstance(item.get("path"), str):
+            item["path"] = item["path"].removeprefix(str(recorded_root) + "/")
     return {
-        "run": str(source.parent),
-        "manifest": str(source),
+        "run": str(public_source.parent),
+        "manifest": str(public_source),
         "manifest_sha256": sha256(source),
         "experiment_name": config.get("experiment_name"),
         "training_seed": expected_seed,
@@ -121,7 +129,7 @@ def summarize_run(path, expected_seed, expected_interval):
         "surviving_initial_ancestries": surviving_ancestries,
         "git": manifest.get("git"),
         "resolved_config_sha256": manifest.get("fingerprint"),
-        "source_hashes": run_record.get("source_hashes"),
+        "source_hashes": source_hashes,
         "dataset_fingerprints": (manifest.get("datasets") or {}).get("fingerprints"),
         "initial_checkpoint_sha256": (manifest.get("checkpoint") or {}).get("sha256"),
     }

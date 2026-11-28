@@ -233,13 +233,13 @@ def progression(plt, data):
                loc='lower left', bbox_to_anchor=(.075, .085), ncol=4,
                frameon=False, fontsize=9.5, handlelength=2.4, columnspacing=1.15)
     title(fig, 'Performance lineage',
-          'Validation outcome versus the matched fixed 14e-6 continuation control')
+          f"Validation (150k) against the constant-LR trajectory at {data['fixed_lr']:g}")
     fig.text(.08, .055,
              f"★ Global best: Member {data['identities'][highlighted]} at E{best_epoch} "
              f"({best_value:.6f}%).  Shaded: final-10 comparison window.",
              fontsize=9.5, color=palette[highlighted])
     fig.text(.08, .025,
-             '□ copied donor checkpoint (not a validation); mutation details are shown in Figure 2.',
+             '□ copied donor checkpoint. The learning-rate plot shows the corresponding mutations.',
              fontsize=9, color='#53616B')
     return fig
 

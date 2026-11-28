@@ -193,7 +193,9 @@ tr:target > td, li:target, figure:target, section:target > h2, .fr:target, p.not
   .prose { font-size: 17px; }
   section.ch { margin-top: 72px; }
   .scroll table, details.analysis figure img { min-width: 640px; }
-  details.analysis figure { overflow-x: auto; }
+  details.analysis figure > div { overflow-x: auto; }
+  details.analysis figure > div::after { content: "Scroll the plot sideways or tap it to open at full size.";
+    display: block; position: sticky; left: 0; margin: 5px 0; font: 13px/1.4 var(--sans); color: var(--muted); }
 }
 @media print { a.anchor, .site { display: none !important; } details { display: block; } }
 </style>

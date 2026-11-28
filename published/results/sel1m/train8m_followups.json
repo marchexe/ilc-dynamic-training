@@ -23,7 +23,7 @@
    "source": "runs/eval/holdout_sel1m_probe_v1/evaluations/pbt_probe_sel1m_8m_s12345"
   },
   {
-   "label": "PBT + probes + final decay",
+   "label": "PBT + probes + final decay + higher LRs",
    "value": 0.16549082160186201,
    "source": "runs/eval/holdout_sel1m_probe_decay_v1/evaluations/pbt_probe_decay_sel1m_8m_s12345"
   },
@@ -74,253 +74,253 @@
    "epochs": [
     {
      "epoch": 18,
-     "train": 0.29484,
-     "selection": 0.28513
+     "train": 0.2948379694890908,
+     "selection": 0.28512696176270397
     },
     {
      "epoch": 19,
-     "train": 0.29076,
-     "selection": 0.28323
+     "train": 0.2907593716600859,
+     "selection": 0.2832339377749534
     },
     {
      "epoch": 20,
-     "train": 0.28852,
-     "selection": 0.28188
+     "train": 0.28851610039326264,
+     "selection": 0.2818819037080756
     },
     {
      "epoch": 21,
-     "train": 0.28695,
-     "selection": 0.28129
+     "train": 0.2869479008493936,
+     "selection": 0.2812856310170763
     },
     {
      "epoch": 22,
-     "train": 0.28593,
-     "selection": 0.28066
+     "train": 0.28593067802864525,
+     "selection": 0.28066325063395375
     },
     {
      "epoch": 23,
-     "train": 0.28482,
-     "selection": 0.28034
+     "train": 0.28481786478592747,
+     "selection": 0.2803350425420738
     },
     {
      "epoch": 24,
-     "train": 0.28444,
-     "selection": 0.27969
+     "train": 0.2844435680519389,
+     "selection": 0.27968894289695073
     },
     {
      "epoch": 25,
-     "train": 0.28346,
-     "selection": 0.27943
+     "train": 0.2834576964732809,
+     "selection": 0.2794313637819497
     },
     {
      "epoch": 26,
-     "train": 0.28267,
-     "selection": 0.27904
+     "train": 0.28266837080489776,
+     "selection": 0.2790390759140759
     },
     {
      "epoch": 27,
-     "train": 0.282,
-     "selection": 0.27869
+     "train": 0.2820019242269555,
+     "selection": 0.2786886236593268
     },
     {
      "epoch": 28,
-     "train": 0.28186,
-     "selection": 0.27856
+     "train": 0.28185648391327367,
+     "selection": 0.27856152538769724
     },
     {
      "epoch": 29,
-     "train": 0.28106,
-     "selection": 0.27827
+     "train": 0.2810597215999772,
+     "selection": 0.2782731145768255
     },
     {
      "epoch": 30,
-     "train": 0.28066,
-     "selection": 0.27793
+     "train": 0.28065822424206605,
+     "selection": 0.2779266430389477
     },
     {
      "epoch": 31,
-     "train": 0.28,
-     "selection": 0.27772
+     "train": 0.2800036348352877,
+     "selection": 0.27771723706782303
     },
     {
      "epoch": 32,
-     "train": 0.27968,
-     "selection": 0.27778
+     "train": 0.27968496274289945,
+     "selection": 0.2777847919449482
     },
     {
      "epoch": 33,
-     "train": 0.27923,
-     "selection": 0.27741
+     "train": 0.2792324480218733,
+     "selection": 0.2774075348538239
     },
     {
      "epoch": 34,
-     "train": 0.27868,
-     "selection": 0.27737
+     "train": 0.27867745460214527,
+     "selection": 0.2773704934349466
     },
     {
      "epoch": 35,
-     "train": 0.27828,
-     "selection": 0.27719
+     "train": 0.27828426771167347,
+     "selection": 0.2771867144425738
     },
     {
      "epoch": 36,
-     "train": 0.27769,
-     "selection": 0.27711
+     "train": 0.27769297176261903,
+     "selection": 0.2771127912729475
     },
     {
      "epoch": 37,
-     "train": 0.27737,
-     "selection": 0.27682
+     "train": 0.27736999627835746,
+     "selection": 0.27681829097844723
     },
     {
      "epoch": 38,
-     "train": 0.27706,
-     "selection": 0.27699
+     "train": 0.27706285105439266,
+     "selection": 0.2769871353855729
     },
     {
      "epoch": 39,
-     "train": 0.27656,
-     "selection": 0.27673
+     "train": 0.27656210546179194,
+     "selection": 0.27672772460370115
     },
     {
      "epoch": 40,
-     "train": 0.27659,
-     "selection": 0.27661
+     "train": 0.2765858604155836,
+     "selection": 0.2766072591512045
     },
     {
      "epoch": 41,
-     "train": 0.27553,
-     "selection": 0.27651
+     "train": 0.2755294685614438,
+     "selection": 0.2765068935723233
     },
     {
      "epoch": 42,
-     "train": 0.27529,
-     "selection": 0.2763
+     "train": 0.2752917777644125,
+     "selection": 0.27629642802982646
     },
     {
      "epoch": 43,
-     "train": 0.2751,
-     "selection": 0.27639
+     "train": 0.27509759774326087,
+     "selection": 0.2763911280756984
     },
     {
      "epoch": 44,
-     "train": 0.27531,
-     "selection": 0.27627
+     "train": 0.2753099772417789,
+     "selection": 0.27626721828381984
     },
     {
      "epoch": 45,
-     "train": 0.27463,
-     "selection": 0.27627
+     "train": 0.2746325663860699,
+     "selection": 0.2762682837145728
     },
     {
      "epoch": 46,
-     "train": 0.27418,
-     "selection": 0.27614
+     "train": 0.27418068159852127,
+     "selection": 0.27614382021120304
     },
     {
      "epoch": 47,
-     "train": 0.27393,
-     "selection": 0.27621
+     "train": 0.2739272337658535,
+     "selection": 0.2762051086025695
     },
     {
      "epoch": 48,
-     "train": 0.27365,
-     "selection": 0.27587
+     "train": 0.27365123459291274,
+     "selection": 0.27586940355495043
     },
     {
      "epoch": 49,
-     "train": 0.27343,
-     "selection": 0.27592
+     "train": 0.27342964549935017,
+     "selection": 0.2759178266990767
     },
     {
      "epoch": 50,
-     "train": 0.27285,
-     "selection": 0.27587
+     "train": 0.27285095110982444,
+     "selection": 0.2758686082660692
     },
     {
      "epoch": 51,
-     "train": 0.27269,
-     "selection": 0.27565
+     "train": 0.27268998611404577,
+     "selection": 0.2756472436648218
     },
     {
      "epoch": 52,
-     "train": 0.27222,
-     "selection": 0.27562
+     "train": 0.27222018453094404,
+     "selection": 0.2756162128720723
     },
     {
      "epoch": 53,
-     "train": 0.27172,
-     "selection": 0.27562
+     "train": 0.27171629649559503,
+     "selection": 0.2756200350194491
     },
     {
      "epoch": 54,
-     "train": 0.27172,
-     "selection": 0.27545
+     "train": 0.2717204613843268,
+     "selection": 0.2754515675658254
     },
     {
      "epoch": 55,
-     "train": 0.27108,
-     "selection": 0.27549
+     "train": 0.271081973586788,
+     "selection": 0.2754871291248244
     },
     {
      "epoch": 56,
-     "train": 0.27109,
-     "selection": 0.27561
+     "train": 0.2710856519830896,
+     "selection": 0.2756097590081965
     },
     {
      "epoch": 57,
-     "train": 0.27072,
-     "selection": 0.27547
+     "train": 0.2707239716578732,
+     "selection": 0.27547479830194677
     },
     {
      "epoch": 58,
-     "train": 0.27069,
-     "selection": 0.27569
+     "train": 0.270692371168856,
+     "selection": 0.2756882523728227
     },
     {
      "epoch": 59,
-     "train": 0.27051,
-     "selection": 0.2756
+     "train": 0.27051083066955967,
+     "selection": 0.27559982918869635
     },
     {
      "epoch": 60,
-     "train": 0.27008,
-     "selection": 0.27564
+     "train": 0.27008451019492635,
+     "selection": 0.27564343885144665
     },
     {
      "epoch": 61,
-     "train": 0.27035,
-     "selection": 0.27575
+     "train": 0.27034562953880853,
+     "selection": 0.27574741490757115
     },
     {
      "epoch": 62,
-     "train": 0.27034,
-     "selection": 0.27574
+     "train": 0.2703429529463774,
+     "selection": 0.2757432745225714
     },
     {
      "epoch": 63,
-     "train": 0.27031,
-     "selection": 0.27564
+     "train": 0.2703148892147557,
+     "selection": 0.2756369936545718
     },
     {
      "epoch": 64,
-     "train": 0.2703,
-     "selection": 0.27563
+     "train": 0.2702965523859754,
+     "selection": 0.27563110326782203
     },
     {
      "epoch": 65,
-     "train": 0.27034,
-     "selection": 0.27564
+     "train": 0.2703384441358597,
+     "selection": 0.2756360484631969
     },
     {
      "epoch": 66,
-     "train": 0.27036,
-     "selection": 0.27563
+     "train": 0.27035779836829194,
+     "selection": 0.275628103264822
     },
     {
      "epoch": 67,
-     "train": 0.27,
-     "selection": 0.27567
+     "train": 0.2700043008383629,
+     "selection": 0.2756662436838218
     }
    ]
   },
@@ -330,253 +330,253 @@
    "epochs": [
     {
      "epoch": 18,
-     "train": 0.29067,
-     "selection": 0.27593
+     "train": 0.2906651451026093,
+     "selection": 0.2759279100831835
     },
     {
      "epoch": 19,
-     "train": 0.28087,
-     "selection": 0.27089
+     "train": 0.280872741448345,
+     "selection": 0.27088703443683915
     },
     {
      "epoch": 20,
-     "train": 0.27611,
-     "selection": 0.2666
+     "train": 0.2761103404612208,
+     "selection": 0.26659640990695677
     },
     {
      "epoch": 21,
-     "train": 0.27301,
-     "selection": 0.26537
+     "train": 0.27300744465508464,
+     "selection": 0.2653729716717998
     },
     {
      "epoch": 22,
-     "train": 0.27099,
-     "selection": 0.26346
+     "train": 0.27098920712035884,
+     "selection": 0.26346240652881275
     },
     {
      "epoch": 23,
-     "train": 0.26911,
-     "selection": 0.26434
+     "train": 0.26910947276563263,
+     "selection": 0.2643433092651843
     },
     {
      "epoch": 24,
-     "train": 0.26749,
-     "selection": 0.26158
+     "train": 0.2674899763397095,
+     "selection": 0.2615825112163003
     },
     {
      "epoch": 25,
-     "train": 0.26581,
-     "selection": 0.25833
+     "train": 0.26580836990421913,
+     "selection": 0.2583328513504295
     },
     {
      "epoch": 26,
-     "train": 0.26437,
-     "selection": 0.26119
+     "train": 0.26436630775367775,
+     "selection": 0.26118709395076584
     },
     {
      "epoch": 27,
-     "train": 0.26339,
-     "selection": 0.25986
+     "train": 0.263394333112437,
+     "selection": 0.25986471103658604
     },
     {
      "epoch": 28,
-     "train": 0.2625,
-     "selection": 0.25733
+     "train": 0.2624976105128927,
+     "selection": 0.2573278939245736
     },
     {
      "epoch": 29,
-     "train": 0.26162,
-     "selection": 0.25627
+     "train": 0.26162180781545036,
+     "selection": 0.25626659195995133
     },
     {
      "epoch": 30,
-     "train": 0.26089,
-     "selection": 0.25633
+     "train": 0.2608927243277978,
+     "selection": 0.25632566501707127
     },
     {
      "epoch": 31,
-     "train": 0.26042,
-     "selection": 0.25662
+     "train": 0.26042392464958247,
+     "selection": 0.25661550673757705
     },
     {
      "epoch": 32,
-     "train": 0.25982,
-     "selection": 0.25618
+     "train": 0.259818221078172,
+     "selection": 0.25617865791205635
     },
     {
      "epoch": 33,
-     "train": 0.25934,
-     "selection": 0.25536
+     "train": 0.2593436795550084,
+     "selection": 0.25535552061430966
     },
     {
      "epoch": 34,
-     "train": 0.25885,
-     "selection": 0.25502
+     "train": 0.25885182670467954,
+     "selection": 0.25501639271170523
     },
     {
      "epoch": 35,
-     "train": 0.25845,
-     "selection": 0.25514
+     "train": 0.2584517670081909,
+     "selection": 0.2551424181062853
     },
     {
      "epoch": 36,
-     "train": 0.25803,
-     "selection": 0.25403
+     "train": 0.25802844764504607,
+     "selection": 0.25402854052756396
     },
     {
      "epoch": 37,
-     "train": 0.25769,
-     "selection": 0.25596
+     "train": 0.2576920378189507,
+     "selection": 0.25596423533435253
     },
     {
      "epoch": 38,
-     "train": 0.25737,
-     "selection": 0.25267
+     "train": 0.2573655278828915,
+     "selection": 0.2526721135119573
     },
     {
      "epoch": 39,
-     "train": 0.25697,
-     "selection": 0.25644
+     "train": 0.2569667295847995,
+     "selection": 0.2564358634915275
     },
     {
      "epoch": 40,
-     "train": 0.25672,
-     "selection": 0.25233
+     "train": 0.2567170086125115,
+     "selection": 0.2523291098730552
     },
     {
      "epoch": 41,
-     "train": 0.25629,
-     "selection": 0.25229
+     "train": 0.2562872007542497,
+     "selection": 0.25228510250482905
     },
     {
      "epoch": 42,
-     "train": 0.25594,
-     "selection": 0.2555
+     "train": 0.2559441023215215,
+     "selection": 0.25550064185318094
     },
     {
      "epoch": 43,
-     "train": 0.25591,
-     "selection": 0.2522
+     "train": 0.2559133386755243,
+     "selection": 0.25219727526856434
     },
     {
      "epoch": 44,
-     "train": 0.2555,
-     "selection": 0.25183
+     "train": 0.25549890498152483,
+     "selection": 0.2518347670935562
     },
     {
      "epoch": 45,
-     "train": 0.25521,
-     "selection": 0.25217
+     "train": 0.25521172280416404,
+     "selection": 0.25216970309743747
     },
     {
      "epoch": 46,
-     "train": 0.25486,
-     "selection": 0.25189
+     "train": 0.25485532098425245,
+     "selection": 0.25188557524983307
     },
     {
      "epoch": 47,
-     "train": 0.25474,
-     "selection": 0.25191
+     "train": 0.25473590674636615,
+     "selection": 0.2519134788421898
     },
     {
      "epoch": 48,
-     "train": 0.25448,
-     "selection": 0.25083
+     "train": 0.2544831369770182,
+     "selection": 0.25082543075707137
     },
     {
      "epoch": 49,
-     "train": 0.25424,
-     "selection": 0.25114
+     "train": 0.25423947518199086,
+     "selection": 0.2511393846843066
     },
     {
      "epoch": 50,
-     "train": 0.25399,
-     "selection": 0.2507
+     "train": 0.2539869757032752,
+     "selection": 0.25070429892207236
     },
     {
      "epoch": 51,
-     "train": 0.25391,
-     "selection": 0.25191
+     "train": 0.2539131103662613,
+     "selection": 0.25191344978942637
     },
     {
      "epoch": 52,
-     "train": 0.25378,
-     "selection": 0.25124
+     "train": 0.25377663519102645,
+     "selection": 0.25123742921594483
     },
     {
      "epoch": 53,
-     "train": 0.25175,
-     "selection": 0.24891
+     "train": 0.25175239286173545,
+     "selection": 0.248906221684542
     },
     {
      "epoch": 54,
-     "train": 0.24998,
-     "selection": 0.24801
+     "train": 0.24997779586113217,
+     "selection": 0.24801367513769856
     },
     {
      "epoch": 55,
-     "train": 0.24867,
-     "selection": 0.24709
+     "train": 0.24866571589341363,
+     "selection": 0.24709355483281265
     },
     {
      "epoch": 56,
-     "train": 0.24756,
-     "selection": 0.24682
+     "train": 0.24755530759693672,
+     "selection": 0.24682351989480897
     },
     {
      "epoch": 57,
-     "train": 0.2468,
-     "selection": 0.24596
+     "train": 0.2468024833011921,
+     "selection": 0.24595608055080712
     },
     {
      "epoch": 58,
-     "train": 0.24617,
-     "selection": 0.24542
+     "train": 0.2461697590148277,
+     "selection": 0.2454174935864389
     },
     {
      "epoch": 59,
-     "train": 0.24567,
-     "selection": 0.24607
+     "train": 0.24567447792039293,
+     "selection": 0.2460697786625521
     },
     {
      "epoch": 60,
-     "train": 0.24536,
-     "selection": 0.2451
+     "train": 0.24535674562007018,
+     "selection": 0.2450969999798125
     },
     {
      "epoch": 61,
-     "train": 0.24506,
-     "selection": 0.24509
+     "train": 0.24505601921723344,
+     "selection": 0.24509440964519089
     },
     {
      "epoch": 62,
-     "train": 0.24482,
-     "selection": 0.24492
+     "train": 0.24481797751765377,
+     "selection": 0.2449224651373089
     },
     {
      "epoch": 63,
-     "train": 0.24471,
-     "selection": 0.24494
+     "train": 0.24470735574390953,
+     "selection": 0.2449421804890555
     },
     {
      "epoch": 64,
-     "train": 0.24452,
-     "selection": 0.24479
+     "train": 0.2445207918731308,
+     "selection": 0.24478847562343656
     },
     {
      "epoch": 65,
-     "train": 0.24446,
-     "selection": 0.24487
+     "train": 0.2444610397632852,
+     "selection": 0.24486629003230564
     },
     {
      "epoch": 66,
-     "train": 0.24447,
-     "selection": 0.24481
+     "train": 0.2444719469785323,
+     "selection": 0.2448082871666856
     },
     {
      "epoch": 67,
-     "train": 0.24434,
-     "selection": 0.2448
+     "train": 0.24434348046824045,
+     "selection": 0.24479821501305876
     }
    ]
   }

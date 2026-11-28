@@ -11,7 +11,6 @@ in the documentation text, not on the figures.
 import argparse
 import json
 from pathlib import Path
-import re
 import sys
 
 import matplotlib
@@ -31,11 +30,10 @@ HOLDOUT = [
     ('Standard ParT, start LR 3e-3', 'holdout_sel1m_train8m_lr3e-3_v1', 'standard3e3_sel1m_8m_s12345', STANDARD),
     ('PBT', 'holdout_sel1m_train8m_v1', 'pbt_sel1m_8m_s12345', PBT),
     ('PBT + probes', 'holdout_sel1m_probe_v1', 'pbt_probe_sel1m_8m_s12345', PBT),
-    ('PBT + probes + final decay', 'holdout_sel1m_probe_decay_v1', 'pbt_probe_decay_sel1m_8m_s12345', PBT),
+    ('PBT + probes + final decay + higher LRs', 'holdout_sel1m_probe_decay_v1', 'pbt_probe_decay_sel1m_8m_s12345', PBT),
 ]
 LOSS_RUNS = [('800k', 'sel1m_standard_part', 'flat_decay_100e-6'),
              ('8M', 'sel1m_train8m_standard_part_3e-3', 'flat_decay_3000e-6')]
-ANSI = re.compile(r'\x1b\[[0-9;]*m')
 
 
 def holdout_values():
@@ -52,14 +50,14 @@ def holdout_values():
 
 
 def losses(run, member):
-    out = []
-    for log in sorted((PROJECT_DIR / 'runs/pbt' / run / 'logs' / member).glob('generation-[0-9][0-9][0-9].log')):
-        text = ANSI.sub('', log.read_text(errors='replace'))
-        train = re.findall(r'Train AvgLoss: ([0-9.]+)', text)
-        val = re.findall(r'Eval AvgLoss: ([0-9.]+)', text)
-        if train and val:
-            out.append(dict(epoch=18 + int(log.stem.split('-')[1]), train=float(train[-1]), selection=float(val[-1])))
-    return out
+    manifest = json.loads((PROJECT_DIR / 'runs/pbt' / run / 'manifest.json').read_text())
+    if manifest['best']['member'] != member:
+        raise ValueError(f'{run}: unexpected Validation-selected member')
+    epochs = []
+    for generation in manifest['generations']:
+        metrics = generation['workers'][member]['metrics']
+        epochs.append(dict(epoch=generation['epoch'], train=metrics['train_loss'], selection=metrics['validation_loss']))
+    return epochs
 
 
 def style(ax):
@@ -80,7 +78,7 @@ def main(argv=None):
     best_single = rows[1]['value']
     fig, ax = plt.subplots(figsize=(8.5, 3.6), dpi=200)
     y = list(range(len(rows)))[::-1]
-    ax.barh(y, [r['value'] for r in rows], color=[r['colour'] for r in rows], height=0.62)
+    ax.scatter([r['value'] for r in rows], y, color=[r['colour'] for r in rows], s=45, zorder=3)
     for yi, r in zip(y, rows):
         change = 100 * (r['value'] / best_single - 1)
         note = '' if r is rows[1] else f'  ({change:+.1f}%)'
@@ -90,7 +88,7 @@ def main(argv=None):
     ax.axvline(best_single, color='#888888', linewidth=1, linestyle='--', zorder=0)
     ax.set_xlim(0.14, 0.19)
     ax.set_xlabel('Test (2.8M) mistag, geometric mean (%) — lower is better')
-    ax.set_title('8M training jets, Test (2.8M)', fontsize=11)
+    ax.set_title('Training (8M), seed 12345', fontsize=11)
     style(ax)
     ax.grid(axis='y', visible=False)
     fig.tight_layout()
@@ -98,14 +96,14 @@ def main(argv=None):
     plt.close(fig)
 
     curves = {name: losses(run, member) for name, run, member in LOSS_RUNS}
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4), dpi=200, sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4), dpi=200, sharey=True)
     for ax, (name, run, member) in zip(axes, LOSS_RUNS):
         c = curves[name]
-        epochs = [p['epoch'] for p in c]
+        epochs = [p['epoch'] - 17 for p in c]
         ax.plot(epochs, [p['train'] for p in c], color='#555555', linewidth=2, label='training data')
-        ax.plot(epochs, [p['selection'] for p in c], color=STANDARD, linewidth=2, label='Validation (1M), not trained on')
-        ax.set_title(f'{name} training jets', fontsize=11)
-        ax.set_xlabel('weaver epoch')
+        ax.plot(epochs, [p['selection'] for p in c], color=STANDARD, linewidth=2, label='Validation (1M)')
+        ax.set_title(f'Training ({name})', fontsize=11)
+        ax.set_xlabel('Training epoch')
         style(ax)
     axes[0].set_ylabel('loss (cross-entropy)')
     axes[0].legend(frameon=False, fontsize=9)

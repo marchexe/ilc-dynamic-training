@@ -35,7 +35,7 @@ After completed epoch 5, every live member descended from the initial `lr_14e-6`
 
 The global-best checkpoint is selected by the primary full-reference optimization metric. The final-best checkpoint is the top-ranked member at completed epoch 50; the two meanings are kept separate.
 
-The supplementary physics report's best-physics checkpoint is not the primary PBT global-best checkpoint. The figures are retained as recorded and do not redefine the primary selection.
+Both physics figures show the primary Validation (150k) winner, member `lr_5_75e-6` at training epoch 42 (generation 41, Weaver epoch 59). The auxiliary physics ranking selected `lr_14e-6` at training epoch 43 (generation 42).
 
 ## Contents
 

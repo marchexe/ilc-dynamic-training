@@ -1,7 +1,7 @@
 Windowed PBT — 100 epochs
 =========================
 
-The windowed-PBT population continued from epoch 50 to epoch 100.
+On 19 September JST the five-member population continued from epoch 50 to epoch 100.
 
 Result summary
 --------------
@@ -12,13 +12,13 @@ Result summary
 * Global best (selected checkpoint): ``0.321381``, member ``lr_3e-6`` at training epoch 89,
   learning rate 2.90304 × 10\ :sup:`-5`
 * Applied copies: 11 over 100 epochs
-* Independent holdout of the selected checkpoint: ``0.311050`` (:doc:`../results`)
+* 12 October JST, Test (2.8M) of the selected checkpoint: ``0.311050`` (:doc:`../results`)
 * Comparator: the single fixed-learning-rate member 1.4 × 10\ :sup:`-5`, final-10 ``0.332571``
   (:doc:`fixed-lr-100`). Difference −0.005627 pp (−1.69%). The comparison is asymmetric: the
   comparator is one member chosen after epoch 50, not a population.
 
-The annotation box in the first figure predates a correction: its 0.327181% (1.62%) is the
-``lr_3e-6`` member's final-10 mean, not the population endpoint (:doc:`../results`).
+The comparison used 500 PBT member-epochs and 350 fixed member-epochs across the
+initial grid and two continuations. The plotted fixed trajectory is the stronger continuation.
 
 Key plots
 ---------
@@ -38,6 +38,8 @@ Metrics and history
 
 Models
 ------
+
+Model filenames below use Weaver epochs, 17 higher than completed training epochs.
 
 * ``best_single_state.pt`` — epoch 106, lowest recorded individual metric, SHA256 ``9dd5319c225603dd29fcd6a0cb33a72f2b5610d62e8bf2dda96174209dd6691d``
 * ``protected_best_state.pt`` — epoch 107, best protected window selection, SHA256 ``453f5de6edacad6fff221288b21a70642eb77210ec9e8db48f9d045ce91fe121``

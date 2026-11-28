@@ -109,8 +109,8 @@ footer.end { font: 14px/1.6 var(--sans); color: var(--muted); border-top: 1px so
   figure { margin: 28px auto 32px; }
   .fig-scroll img { width: 720px; max-width: none; }
   .fig-scroll::after { content: "scroll the figure sideways →"; display: block; font: 12px var(--sans); color: var(--muted); margin-top: 4px; }
-  details.trial > summary { grid-template-columns: 2em minmax(0, 1fr); }
-  details.trial > summary .when, details.trial > summary .res { grid-column: 2; }
+  details.trial > summary { grid-template-columns: 2em minmax(0, 1fr); row-gap: 3px; }
+  details.trial > summary .when, details.trial > summary .what, details.trial > summary .res { grid-column: 2; }
   details.trial .body { padding-left: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

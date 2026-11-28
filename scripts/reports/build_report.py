@@ -4,15 +4,17 @@
     .venv/bin/python scripts/reports/publication_figures.py   # figures, docs/_extra/pub/*.svg
     .venv/bin/python scripts/reports/build_report.py
 
-Every number is taken from docs/results.rst, docs/ongoing.rst or the run manifests (dates in JST); the trial
-numbers are those of the experiment log (docs/_extra/log.html, scripts/reports/build_log.py).
+Trial results use the checkpoint registry, archived analyses and figure data. Dates are JST.
+The experiment log shares the trial descriptions and identifiers.
 """
+import json
 from pathlib import Path
 import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from report_cards import CARD, PHASE_SUMMARY  # noqa: E402
+from report_cards import CARD, NEXT_DECISION  # noqa: E402
+from export_report_trials import registry
 import report_text as X  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,25 +43,31 @@ PHASES = [
          'older training set-up: a capped number of training jets per epoch and a damped optimizer start',
          'Two defects found and fixed: BatchNorm statistics were updated although they should be frozen, and an LR '
          'controller overwrote the LR set by PBT',
-         'Results not comparable with later trials and not used. Training was rebuilt as deterministic full epochs '
-         '(from Sep 16), which all later trials use'),
+         'These runs used a different training contract. The September reference runs switched to deterministic full '
+         'epochs. The controller diagnostic (#5) retained short epochs'),
     ]),
     ('PBT is better than the constant-LR grid, but the best constant LR is always the highest LR tried', 'Training (800k), then (8M) · Validation (150k) · seed 12345 unless noted', [
         ('1', 'Sep 16', f'Constant-LR grid: five models, each at one LR for 50 epochs: {G1}',
          '0.3269; selected model: the highest LR, 1.4×10<sup>−5</sup>, epoch 44',
          'First comparator for PBT. That the best LR was the top of the grid was noted but not followed up until #12'),
-        ('2', 'Sep 17–18', f'The {E("1.4", 5)} and {E("8.5", 6)} models of #1 continued from epoch 50 to 100 at the same LR',
-         f'0.3156 ({E("1.4", 5)}, epoch 99)', 'Longer training at the same LR helps; comparator for #4'),
+        ('2', 'Sep 17–18', f'The {E("1.4", 5)} and {E("8.5", 6)} models of #1 continued from epoch 50 to 100 at the same LR. '
+         'The continuation seed was 12395, which advances the original 12345 schedule by 50. Epoch 100 used seed 12444',
+         f'0.3156 ({E("1.4", 5)}, epoch 99). Only the higher-LR continuation was evaluated on Test',
+         'The selected continuation scored 3.47% lower than the shorter-horizon checkpoint (#1). A parallel '
+         'Validation check of the 20 pretrained checkpoints ranked the shared starting epoch 17 fourth (0.4567%) '
+         'and epoch 19 first (0.4480%). Fine-tuning from epoch 19 was not compared here'),
         ('3', 'Sep 18', f'{WIN}; start LRs as #1', '0.3225; 1.4% better than #1',
          'Apparent gain of PBT. Its selected model had reached 2.0×10<sup>−5</sup>, above the grid of #1'),
-        ('4', 'Sep 19', 'PBT as #3, 100 epochs', '0.3111; 1.4% better than #2',
-         'Same apparent gain at 100 epochs. The comparator #2 is one model, not a population'),
+        ('4', 'Sep 19', 'All five PBT members of #3 continued for another 50 epochs. The first 50 epochs in the manifest '
+         'were inherited from #3', '0.3110 at epoch 89, 1.44% better than #2',
+         'Across both stages PBT trained for 500 model-epochs and the constant-LR search trained for 350. Their '
+         'cumulative recorded worker times were 40.22 and 22.45 GPU-h respectively'),
         ('5', 'Sep 20', f'Rule-based LR controller in observe-only mode (it logs proposals, ×1.05 or ×0.95, but does not apply '
          f'them), reading a 60k-jet subset of Validation; eight constant-LR models {E("3", 6)}–{E("1.4", 5)}, 96 short '
          'epochs of 120k jets each (older set-up)',
-         'The 60k subset ranks checkpoints like the full Validation (150k) (rank correlation 0.96) but detects an '
-         'improvement between epochs in only 72% of cases. The controller proposed two LR increases, both blocked by its '
-         'LR bound, and no decrease',
+         'On the qualification panel of 38 checkpoints, the 60k subset had rank correlation 0.96 with Validation '
+         '(150k) and agreed on the direction of 18 of 25 changes along a training run. In the controller run, two '
+         'of 768 decisions proposed increases, both clamped to the current LR. There were no decreases',
          'The controller could not be evaluated; not pursued'),
         ('6', 'Sep 23–29', 'Cadenced PBT: after 2 warm-up epochs the best member replaces the worst (at most one per '
          'decision), LR ×0.8 or ×1.2, bounds as #3; decisions every epoch against every 5 epochs; seeds 12345 and 22345 '
@@ -67,58 +75,65 @@ PHASES = [
          'Every-epoch PBT 0.47% (seed 12345) and 0.13% (seed 22345) worse than every-5-epochs PBT on Test, '
          'but better on Validation in both seeds',
          'Inconclusive: Validation (150k) and Test disagree on the order at this size of difference'),
-        ('7', 'Sep 23–28 (exact date not recorded)', 'Restart test: one epoch trained as five parts, each restarted from '
+        ('7', 'Late Sep (documented by Oct 1)', 'CPU restart test: one epoch trained as five parts, each restarted from '
          'the checkpoint of the previous part, against one uninterrupted epoch',
-         f'Model weights differ (largest difference {E("7.6", 4)})',
-         'PBT decisions within an epoch are not possible with these checkpoints, because the state of the Lookahead '
-         'optimizer is not saved (fixed in #11)'),
+         f'The historical CPU test recorded a maximum absolute weight difference of {E("7.6", 4)}. Its original fixture '
+         'could not be recovered to verify that magnitude',
+         'A separate CPU test reproduced the restart failure. The old format saved the inner RAdam state '
+         'but omitted the Lookahead slow weights and counter. Trial #11 checked a format that preserves them'),
         ('8', 'Oct 12', 'First evaluation on Test (2.8M): the pretrained start and the selected models of #1–#4 and #6 '
          '(nine checkpoints), fixed in advance',
-         'Every checkpoint 0.010–0.019 lower on Test than on Validation; rank correlation 0.70 between the two samples',
-         'Large differences keep their order; differences of about 0.3% reorder. Validation (150k) cannot resolve them'),
-        ('9', 'Oct 13', 'Preparation of Training (8M, 23.9M jets) and of the separate Test (9.0M), kept closed until #10 had '
-         'finished; short GPU readiness test of 8M training',
-         'Data files built and checked; the readiness test passed', 'Prerequisite for #10'),
-        ('10', 'Oct 14–21; Test opened Nov 2', 'Preregistered comparison on Training (8M): constant-LR grid as #1 against PBT as '
-         '#3, seed 12345, 50 epochs; selected models evaluated once on Test (9.0M). Before the arms, a one-epoch gate run '
+         'Every checkpoint scored 0.010–0.019 percentage points lower on Test than on Validation. Rank correlation '
+         'was 0.70 across all nine, or 0.57 across the eight fine-tuned checkpoints',
+         'The cadence comparisons reversed order. These nine checkpoints do not establish a universal resolution '
+         'threshold for Validation. Event-level intervals were unavailable because the jets lack collision identifiers'),
+        ('9', 'Oct 13–14', 'Training (8M) conversion and readiness check on Oct 13, with two members, three capped '
+         'generations of 256 optimizer steps and a deliberate interruption and resume. The separate Test (9.0M) source '
+         'was checked on Oct 13 and converted on Oct 14',
+         '23,921,449 training jets and 8,970,477 Test jets. The readiness checks passed', 'Infrastructure for #10'),
+        ('10', 'Oct 14–21 training · Oct 25 and Nov 3 evaluation', 'Preregistered comparison on Training (8M): constant-LR grid as #1 against PBT as '
+         '#3, seed 12345, 50 epochs. Before the arms, a one-epoch gate run '
          'failed on a defect in its own check (gradient norms of skipped overflow steps counted as failures) and passed '
          'after the check was corrected; the epoch reproduced bit for bit',
-         'PBT 0.2375 against 0.2572 on Test (9.0M): 7.67% better (6.74% on Test (2.8M)). All ten preregistered validity '
-         'checks passed',
-         'The protocol was followed correctly. As a scientific comparison it is limited: the best constant LR was again the '
-         'highest of the grid and PBT ended above it (3×10<sup>−5</sup>), so adapting the LR and reaching a higher LR are '
-         'not separated'),
-        ('11', 'Oct 17 – Nov 3', 'Checkpoints that also save the Lookahead optimizer state, so that a run can be restarted '
+         'The primary endpoint, the mean of the lowest Validation mistag at each of epochs 41–50, was 0.2584 for PBT '
+         'and 0.2743 for the grid (5.81% lower). The two selected checkpoints scored 0.2375 and 0.2572 on the separate '
+         'Test (9.0M) on Oct 25 (7.67% lower). The remaining five final-member jobs completed on Nov 3. That day the '
+         'selected pair scored 0.2359 and 0.2530 on Test (2.8M), a descriptive 6.74% reduction',
+         'All ten recorded validity checks passed under the documented gate and checkpoint-comparison revisions. The '
+         'selected PBT member reached 3×10<sup>−5</sup>, beyond the grid. This single-seed experiment could not '
+         'distinguish an advantage of adaptation from access to higher rates'),
+        ('11', 'Oct 18 – Nov 3', 'Checkpoints that also save the Lookahead optimizer state, so that a run can be restarted '
          'within an epoch without changing its result; GPU check on Nov 3',
-         'One epoch trained as five restarted parts equals one uninterrupted epoch bit for bit',
-         'Implemented; not used in any PBT run'),
+         'The five parts covered the same 2,102 batches. The final checkpoint bundles and Validation metric were '
+         'identical. Recorded worker time was 3.06 times that of the uninterrupted epoch',
+         'This checks restart equivalence for the tested model and epoch. Sub-epoch PBT performance was unmeasured'),
     ]),
     ('After tuning the constant-LR baseline, the PBT advantage is smaller and not consistent', 'Training (800k) · Validation (150k) · seed 12345 unless noted', [
         ('12', 'Nov 3', f'Constant-LR grid {E("1.4", 5)}, {E("1.8", 5)}, {E("2.2", 5)}, {E("2.6", 5)}, {E("3", 5)}, '
          'because the best LR of #1 and #10 was the top of the grid',
-         f'0.3146; selected LR {E("3", 5)}, again the top of the grid', 'The optimum lies higher still'),
+         f'0.3146; selected LR {E("3", 5)}, again the top of the grid', 'A boundary selection motivated the next grid'),
         ('13', 'Nov 3–4', f'Constant-LR grid {E("3", 5)}, {E("4", 5)}, {E("5", 5)}, {E("6", 5)}, {E("8", 5)}',
          f'0.3018; selected LR {E("8", 5)}, again the top of the grid (Validation 0.3166)',
-         'Better than every PBT run of #3–#6, so those runs had been compared with a constant-LR baseline that was not tuned. '
-         'Grid extended once more'),
+         'Lower Test mistag than earlier 50-epoch PBT runs on Training (800k) (#3 and #6). The boundary selection '
+         'motivated another extension'),
         ('14', 'Nov 4', f'Constant-LR grid {E("8", 5)}, {E("1.2", 4)}, {E("1.6", 4)}, {E("2.4", 4)}, {E("3.2", 4)}',
          f'0.3033; selected LR {E("1.2", 4)}, inside the grid (Validation 0.3141, better than #13)',
-         f'For this seed the best constant LR lies in {E("8", 5)}–{E("1.2", 4)}. #14 is better than #13 on Validation '
-         'but worse on Test'),
+         'Among the two grid winners, #14 scored lower on Validation and #13 scored lower on Test. Only the '
+         'Validation winner from each grid was sent to Test'),
         ('15', 'Nov 4', FAST,
          '0.3003: 1.0% better than #14 (the preregistered comparator: of #13 and #14, the one with the better Validation '
          'mistag) and 0.5% better than #13 (the better one on Test)',
-         'The gap to the best constant LR is 0.5% or 1.0%, depending on whether #13 or #14 is the reference'),
+         'The size of the PBT gain depends on which grid supplies the Validation-selected comparator'),
         ('16', 'Nov 9', f'Second seed (22345): fast PBT exactly as #15, and a new constant-LR grid {E("6", 5)}, {E("8", 5)}, '
-         f'{E("1", 4)}, {E("1.2", 4)}, {E("1.6", 4)}, centred on the optimum of #13–#14 (not the grid of #14)',
+         f'{E("1", 4)}, {E("1.2", 4)}, {E("1.6", 4)}, centred on the rates selected in #13–#14',
          'PBT 0.3041 against constant LR 0.3027: 0.47% worse on Test, although 1.4% better on Validation',
-         'The order reverses; the seed and the constant-LR grid changed together, so the cause is not separated. Validation '
-         'and Test also disagree: selection noise of about 0.5% is as large '
-         'as the effect'),
+         'The seed and the grid changed together, so the reversal cannot be assigned to either change. The '
+         'Validation–Test disagreement motivated enlarging the sample used to rank members and select checkpoints'),
         ('17', 'Nov 9', 'Fast PBT as #15 (seed 12345) with fallback copies. In #15 a losing member was not replaced when '
-         'both ×0.5 and ×2 gave an LR another member already had (about 24 times; one member stayed at 5×10<sup>−4</sup> '
-         'with the worst mistag from epoch 5 to 36). With fallback copies it still copies the best member and uses ×0.7 '
-         'or ×1.4, whichever LR is farthest from the others',
+         'both ×0.5 and ×2 gave an LR another member already had (24 skipped recipient decisions). One member stayed '
+         'at 5×10<sup>−4</sup> in epochs 5–36 and ranked last throughout epochs 13–36. The new rule tries ×0.7 or '
+         '×1.4, choosing greater separation from existing LRs, and tries higher powers if needed. Four fallback copies '
+         'occurred. The frozen protocol lists this as a secondary comparison',
          '0.3026: 0.78% worse than #15 on Test; also worse on Validation (0.3166 against 0.3156)',
          'No improvement; kept in later PBT runs because it removes the stuck member. Next: Validation (1M), standard '
          'ParT as comparator, three seeds'),
@@ -128,23 +143,23 @@ PHASES = [
          f'then ×0.01 over 15; start LRs {E("1", 5)}, {E("3", 5)}, {E("1", 4)}, {E("3", 4)}, {E("1", 3)}); constant-LR '
          f'grid as #16 ({E("6", 5)}–{E("1.6", 4)}); PBT as #17. Comparisons fixed before training',
          'Per seed in the table below. Standard ParT selected start LR 10<sup>−4</sup> on every seed. PBT better than '
-         'standard ParT by 0.67%, 0.85% and 0.91%: <b>mean 0.81%</b>, Test-sample interval 0.34–1.34%; better at 7 of 8 '
+         'standard ParT by 0.67%, 0.85% and 0.91%: <b>mean 0.81%</b>, Test-sample interval 0.34–1.34%; better on average at 7 of 8 '
          'working points',
          'PBT has a lower mistag than standard ParT on every seed. Against the tuned constant-LR grid, PBT is numerically '
          'lower on every seed (0.65%, 0.03%, 0.94%), but negligibly so for seed 22345 (interval 0.74% better to 0.57% worse): not an '
-         'established, practically meaningful advantage over tuned constant-LR training'),
+         'established advantage. The top grid LR (0.00016) was selected for seeds 12345 and 32345, leaving the optimum open'),
         ('19', 'Nov 12', 'PBT as #18 with the final decay of standard ParT: no decisions in the last 15 epochs, all LRs '
          '×0.01 over them; seeds 12345 and 22345',
-         'The same models are selected as in #18 (epochs 31 and 33, before the decay starts), so the same Test values',
-         'The decay does not change the result with Training (800k)'),
-        ('20', 'Nov 12', f'Standard ParT from random weights instead of the pretrained model, start LRs '
+         'The same models are selected as in #18 (epochs 31 and 33, before the decay starts), so their existing Test values (0.3008 and 0.3012) carry over',
+         'Final decay produced no better selected checkpoint on these two seeds'),
+        ('20', 'Nov 12', f'Standard ParT from random weights, fresh optimizer and trainable BatchNorm, five start LRs '
          f'{E("2.5", 4)}–{E("4", 3)}, 50 epochs',
-         f'0.378{V} (start LR {E("4", 3)}, epoch 14), against about 0.30 from the pretrained model; not evaluated on Test',
-         'Without the pretrained start the model is far worse after 50 epochs'),
+         f'0.378{V} (start LR {E("4", 3)}, training epoch 32, Weaver index 31), against 0.3006 for pretrained standard ParT on the same seed; not evaluated on Test',
+         'The scratch recipe performed worse. The rates and BatchNorm treatment also changed'),
         ('21', 'Nov 12', 'Weight averages of the selected checkpoint with nearby epochs (3–10 epochs) and of population '
          'members, for the six runs of seeds 12345 and 22345 in #18',
          f'Standard ParT: averages 0.09% and 0.30% better than the selected checkpoint{V}; constant LR and PBT: no '
-         'average better than the selected checkpoint. The planned Test evaluation was not run',
+         'average better than the selected checkpoint. Both improvements came from centred nine-epoch averages selected on Validation. The planned Test evaluation was not run',
          'At most a small change on Validation; not pursued'),
     ]),
     ('Training (8M): PBT is worse than standard ParT; changes reduce the deficit', 'Training (8M) · Validation (1M) · seed 12345', [
@@ -159,52 +174,51 @@ PHASES = [
         ('25', 'Nov 19–21', 'PBT as #23 with cool-down probes: at each decision a copy of every member trains a quarter '
          'epoch at 0.1× its LR, and the members are ranked on these copies (120 probes, about 12% more training). Also run '
          'on Training (800k)',
-         '8M: 0.1699, 5.4% worse than #24. 800k: 0.3024, against 0.3008 for PBT (#18) and 0.3029 for standard ParT, seed 12345',
-         f'The LRs stay higher ({E("1.2", 4)}–{E("1", 3)}); the gap to standard ParT halves'),
+         '8M: 0.1699, 3.92% worse than the prespecified #22 and 5.43% worse than the expanded reference #24. 800k: 0.3024, against 0.3008 for PBT (#18) and 0.3029 for standard ParT, seed 12345',
+         f'After epoch 10 the LRs stay higher ({E("1.2", 4)}–{E("1", 3)}). The disposable probes add training and Validation passes, and never supply selected weights'),
         ('26', 'Nov 20–23', f'PBT with probes as #25, changed in two ways at once: (a) the final decay of #19 and (b) a '
          f'higher LR range, start LRs {E("3", 5)}, {E("1", 4)}, {E("3", 4)}, {E("1", 3)}, {E("3", 3)} and upper bound '
-         f'{E("3", 3)} (#25: {E("1", 5)}–{E("1", 3)}). 85 probes, about 9% more training',
+         f'{E("3", 3)} (#25: {E("1", 5)}–{E("1", 3)}). 85 probes, 8.5% more training rows',
          '0.1655: 2.7% worse than #24, against 5.4% for #25',
-         '78% of the gap to standard ParT closed; still worse. The two changes were made together, so the improvement '
+         'Across #25 and #26, 78% of the original #23–#24 mistag gap closed. The two changes were made together, so the improvement '
          'over #25 cannot be assigned to either. Two further seeds were prepared, with the rule that they run only if '
          'this run is not clearly worse than #24; they were not run'),
     ]),
-    ('Training (8M): averaging two standard ParT models is 5% better', 'Training (8M) · Validation (1M) · 3 seeds for #28', [
+    ('Training (8M): averaging two standard ParT models is 5% better', 'Training (8M), except #29 (800k) · Validation (1M) · 3 seeds for #28', [
         ('27', 'Nov 23', 'Ensemble: average of the class probabilities of the selected models of #22 (start LR '
-         f'{E("1", 3)}) and #24 ({E("3", 3)}), seed 12345; chosen as the best of eight candidate ensembles on Validation, '
-         'Test comparison fixed before evaluation',
+         f'{E("1", 3)}) and #24 ({E("3", 3)}), seed 12345; chosen from seven candidate ensembles and one single-model control on Validation, '
+         'Test comparison then fixed and scored from existing predictions',
          '0.1530: 5.05% better than #24 (Test interval 3.75–6.36%)', 'Large gain on the seed on which it was chosen'),
         ('28', 'Nov 23–25', f'Test of #27 on new seeds: standard ParT at {E("3", 3)} and {E("1", 3)} with seeds 22345 and '
-         '32345; models, ensemble and the three-seed claim fixed before training',
+         '32345; the replication rule was fixed before each run. The pooling rule was added before seed 32345 while seed 22345 was training',
          f'Ensembles 0.1519 and 0.1540 against 0.1597 and 0.1623 (the {E("3", 3)} models): 4.86% and 5.14% better. '
          '<b>Mean of three seeds 5.01%</b>, Test interval 4.17–5.84%',
          'Replicated on two new seeds. Cost: two model forward passes per jet'),
-        ('29', 'Nov 23', 'Ensembles of any two of the 15 selected 800k models of #18 (105 pairs), on Validation',
-         f'The best pairs about 0.9% better than the best single model{V}; two standard ParT {E("1", 4)} models of different '
-         'seeds 0.0% on average',
-         'No consistent gain with Training (800k); the best pairs were picked after the fact (Figure 4)'),
+        ('29', 'Nov 23', 'At 800k each seed supplied its PBT winner, grid winner and three standard ParT rates at their best epochs. All 105 pairs of these 15 checkpoints were scored on Validation',
+         f'Lowest ensemble mistag 0.2956, 0.87% better than the best single model (0.2982){V}; two standard ParT {E("1", 4)} models of different '
+         'seeds 0.02% worse on average than their better member',
+         'The best pair was selected after scoring. The predictions lack row IDs, so pairing assumes the recorded writer order within each flavour'),
         ('30', 'Nov 23–25', 'Disagreement (share of jets with a different predicted class) and ensemble change for pairs '
-         'of 8M models, on Validation: all pairs of nine seed-12345 models (#22–#26), and the 15 pairs of the '
-         f'{E("3", 3)} and {E("1", 3)} standard ParT models of the three seeds (#22, #24, #28)',
+         'of 8M models, on Validation: all 36 pairs of nine seed-12345 checkpoints (#22–#26), and the 15 pairs of the '
+         f'{E("3", 3)} and {E("1", 3)} standard ParT models of the three seeds (#22, #24, #28). One pair occurs twice: 51 scores, 50 distinct pairs, or 155 distinct pairs including #29',
          'Two models with a shared training history (two checkpoints of one model, or two models of one PBT population): '
          'disagreement 0.22–0.40%, ensemble 0.04–0.81% worse than the better model. Independently trained standard ParT '
          'models (19 pairs): 1.49–2.14%, from 0.14% worse to 6.7% '
-         'better; the 15 three-seed pairs gain 3.6% on average with the same start LR and 4.7% with different start LRs. '
+         'better; the 15 three-seed pairs gain 3.56% on average with the same start LR and 4.65% with different start LRs. '
          f'A PBT model with a model trained apart from it (27 pairs): 1.02–2.32%, from 2.0% worse to 4.7% better{V}',
          'Disagreement alone does not predict the gain. Every pair that gains more than 1% has two models of similar '
-         'quality (the weaker at most 6% worse); no pair whose weaker model is more than 9% worse gains more than 1%, '
-         'with or without PBT. Exploratory, scored after the fact (Figure 4)'),
-        ('31', 'Nov 23–24', 'The final decay of #24 (epochs 36–50) repeated from its epoch-35 checkpoint with dropout 0',
-         f'0.1730 against 0.1595 with dropout at epoch 44{V}; stopped at epoch 45 when the process was lost on the node and '
+         'quality (the largest observed gap was 6.13%); no pair whose weaker model is more than 9% worse gains more than 1%, '
+         'with or without PBT. Pairs reuse checkpoints and jets. The nine-checkpoint files lack row IDs. For the two #27 components, their predictions exactly match the order of a later ID-bearing evaluation. See the <a href="overview.html#fig-4">model-pair figure</a>'),
+        ('31', 'Nov 23', 'The final decay of #24 (epochs 36–50) repeated from its epoch-35 checkpoint with particle-attention-block dropout set to zero',
+         f'0.1730 against 0.1595 with dropout at epoch 44{V}; last completed epoch 44, interrupted during epoch 45 when the process was lost on the node and '
          'not restarted', 'Without dropout this final decay was much worse; one run, not repeated'),
         ('32', 'Nov 24', 'Distillation: the final decay of #24 repeated from epoch 35 with a loss of half the usual '
          'cross-entropy and half the cross-entropy against the ensemble probabilities of #27',
-         f'Best 0.1600 against 0.1584 without distillation{V}; 0.1604 against 0.1597 at the last epoch. The full run was '
-         'not started', 'The ensemble gain was not transferred to one model'),
+         f'Best 0.1600 against 0.1584 without distillation{V}; 0.1603 against 0.1597 at the last epoch. The full run was '
+         'not started', 'On seed 12345, distilling only during the final 15 epochs with this loss gave no Validation gain over plain training'),
         ('33', 'Nov 24–25', f'Standard ParT, one model at start LR {E("1", 2)}, added under a rule fixed before it started',
          f'0.1631{V}, worse than #24 (0.1584), so #24 stays the reference; 0.1599 on Test',
-         f'The Test value lies within the seed spread of {E("3", 3)} (0.1597–0.1623): in this one run a higher start LR '
-         'gave no gain'),
+         f'This seventh model had a 0.76% lower Test mistag than #24 on the same seed, but lost on Validation under the fixed selection rule'),
     ]),
 ]
 
@@ -248,16 +262,16 @@ def table_18(d):
         f'<span class="iv">{_iv(*s["pbt_vs_standard"]["interval"])}</span></td>'
         f'<td>{_ch(s["pbt_vs_constant"]["change"])}<span class="iv">{_iv(*s["pbt_vs_constant"]["interval"])}</span></td></tr>'
         for s in o['seeds'])
+    audit_grid = json.loads((ROOT / 'audit/pooled_constant_lr.json').read_text())
     rows += (f'<tr class="mean"><td>mean</td><td></td><td></td><td></td><td><b>{_ch(o["mean_change"])}</b>'
-             f'<span class="iv">{_iv(*o["mean_interval"])}</span></td><td>not computed</td></tr>')
-    return ('<div class="table-wrap"><table class="cmp"><caption><a class="tref" href="#t18">#18</a> per seed: Test (2.8M) '
+             f'<span class="iv">{_iv(*o["mean_interval"])}</span></td><td>{_ch(audit_grid["mean_change_percent"])}<span class="iv">{_iv(*audit_grid["mean_interval_percent"])} (retrospective audit)</span></td></tr>')
+    return ('<div class="table-wrap"><table class="cmp"><caption><a class="tref" href="#t18">#18</a> · Nov 10–13 · per seed: Test (2.8M) '
             'mistag (%) of the selected model of each method, and PBT against each comparator</caption><thead><tr>'
-            '<th>Seed</th><th class="num">Standard ParT</th><th class="num">Tuned constant LR</th><th class="num">PBT</th>'
-            '<th>PBT vs standard ParT</th><th>PBT vs tuned constant LR</th></tr></thead>'
+            '<th>Seed</th><th class="num">Standard ParT</th><th class="num">Constant-LR grid</th><th class="num">PBT</th>'
+            '<th>PBT vs standard ParT</th><th>PBT vs constant-LR grid</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div><p class="tnote">Below each change: 95% Test-sample interval. It does '
-            'not include seed-to-seed variation, which the three rows show. PBT is numerically better than the tuned '
-            'constant LR on every seed, but by 0.03% on seed 22345: not an established, practically meaningful '
-            'advantage.</p>')
+            'not include seed-to-seed variation, which the three rows show. PBT scored lower than the selected '
+            'constant-LR model on every seed. The difference on seed 22345 was only 0.03%.</p>')
 
 
 def table_28(d):
@@ -275,7 +289,7 @@ def table_28(d):
     rows += (f'<tr class="mean"><td>mean</td><td></td><td></td><td></td><td></td><td></td><td><b>{_ch(o["mean_change"])}'
              f'</b><span class="iv">{_iv(*o["mean_interval"])}</span></td></tr>')
     return ('<div class="table-wrap"><table class="cmp"><caption><a class="tref" href="#t27">#27</a> and '
-            '<a class="tref" href="#t28">#28</a> per seed: the two standard ParT models, their average and its change '
+            '<a class="tref" href="#t28">#28</a> · Nov 23–25 · per seed: the two standard ParT models, their average and its change '
             'against the better model; Test (2.8M) mistag (%)</caption><thead><tr><th rowspan="2">Seed</th>'
             f'<th colspan="2">Start LR {SUP("3", 3)} (better model)</th><th colspan="2">Start LR {SUP("1", 3)}</th>'
             '<th rowspan="2" class="num">Ensemble</th><th rowspan="2">Ensemble vs better model</th></tr><tr>'
@@ -316,7 +330,7 @@ def text(s):
 def figure(key, cls='fr'):
     name, fid, title, cap, *below = X.FIGURES[key]  # below: optional HTML under the image (figure column)
     n = FIGNO[key]
-    return (f'<figure class="{cls}" id="{fid}"><div><img src="{asset(name)}" alt="Figure {n}: {_html.escape(title)}">'
+    return (f'<figure class="{cls}" id="{fid}"><div><a href="{asset(name)}" title="Open full-size figure"><img src="{asset(name)}" alt="Figure {n}: {_html.escape(title)}"></a>'
             f'{text(below[0]) if below else ""}</div><figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>{text(cap)}</figcaption></figure>')
 
 
@@ -375,10 +389,11 @@ def side(main, note, cls=''):
 
 
 def primary_table(ch, note):
+    tests = registry()['test']
     rows = ''.join(
         f'<tr id="t{n}"><td class="n" data-anchor="t{n}"><a href="log.html#t{n}" title="Runs and configuration files of '
         f'trial {n} in the experiment log">{n}</a></td><td class="d">{X.ROWS[n][0]}</td><td>{X.ROWS[n][1]}</td>'
-        f'<td class="v">{X.ROWS[n][2]}</td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
+        f'<td class="v">{tests[X.ROWS[n][2]]["value"]:.4f}{"*" if tests[X.ROWS[n][2]]["sample"] == "Test (9.0M)" else ""}</td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
     table = ('<table class="trials"><thead><tr><th class="n">#</th><th class="d">Date</th><th>Experiment</th>'
              f'<th class="v">Test</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table>')
     return side(table, f'<b>Primary experiments</b>{text(note)}')
@@ -386,6 +401,7 @@ def primary_table(ch, note):
 
 def seed_table(html, note, ids):
     """A per-seed table of table_18/table_28 with its note beside it; trial anchors on its rows."""
+    html = re.sub(r'href="#t(18|27|28)"', r'href="log.html#t\1"', html)
     html = re.sub(r'<p class="tnote">.*?</p>', '', html, flags=re.S).replace('<div class="table-wrap">', '').replace('</table></div>', '</table>')
     for seed, tid in ids.items():
         html = html.replace(f'<tr><td>{seed} ', f'<tr id="{tid}"><td>{seed} ', 1)
@@ -398,7 +414,7 @@ def supporting(ch):
     items = []
     for n in ch['support']:
         name, change, value, sample, versus = CARD[n]
-        items.append(f'<li id="t{n}"><a href="log.html#t{n}" data-anchor="t{n}">#{n}</a> <b>{name}.</b> {xref(change)}: '
+        items.append(f'<li id="t{n}"><span data-anchor="t{n}"><a href="log.html#t{n}">#{n}</a></span> <b>{name}.</b> {xref(change)}: '
                      f'{value}{" (" + sample + ")" if sample else ""}{", " + xref(versus) if versus else ""}.</li>')
     return (f'<details class="more"><summary>Supporting experiments ({len(items)})</summary><ul>{"".join(items)}</ul>'
             '</details>')
@@ -429,7 +445,7 @@ def chapter(k, ch, nxt, figdata):
                        f'{block[3]}</details>')
         first = kind not in ('p', 'note')
     out.append(supporting(ch))
-    nx = PHASE_SUMMARY[p][3]
+    nx = NEXT_DECISION.get(p)
     if nx:
         out.append(f'<p class="next"><b>Next decision</b>{nx}'
                    + (f'<a href="#phase-{nxt["phase"]}">→ {nxt["q"]}</a>' if nxt else '') + '</p>')
@@ -438,7 +454,6 @@ def chapter(k, ch, nxt, figdata):
 
 
 def body():
-    import json
     figdata = json.loads(FIGDATA.read_text())
     meta = ''.join(f'<div><b>{k}</b>{v}</div>' for k, v in X.META)
     findings = ''.join(f'<li><b>{c}</b> {s} <span class="ev">({e})</span></li>' for c, s, e in X.FINDINGS)
@@ -446,8 +461,8 @@ def body():
                   for k, ch in enumerate(X.CHAPTERS, 1))
     out = [f'<header><h1>{X.TITLE}</h1><p class="dek">{X.DEK}</p></header><div class="byline">{meta}</div>',
            f'<div class="top" id="summary"><div><p class="lead">{X.QUESTION}</p><ol class="findings">{findings}</ol>'
-           '<p class="fnote">“Better” and “worse” are relative changes of the mistag on Test (2.8M) unless stated; lower '
-           'mistag is better. Samples, metric, budget and intervals: <a href="#setup-definitions">setup and definitions</a>.</p></div><nav class="toc" aria-label="Contents"><div class="h">The study in five questions'
+           '<p class="fnote">Mistag is the geometric mean of eight background misidentification rates at fixed signal efficiencies. '
+           'A lower value is better. Percent changes use Test (2.8M) unless labelled otherwise. See <a href="#setup-definitions">setup and definitions</a>.</p></div><nav class="toc" aria-label="Contents"><div class="h">The study in five questions'
            f'</div>{toc}<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Setup and '
            'definitions</a></nav></div>',
            f'<div class="timeline" id="timeline">{timeline(figdata)}</div>']
@@ -462,9 +477,14 @@ def body():
     return '\n'.join(out)
 
 
-def main():
+def render():
     page = Path(__file__).with_name('report_template.html').read_text().replace('<!--BODY-->', body())
     page = page.replace('pub/anchors.js', asset('anchors.js'))
+    return page
+
+
+def main():
+    page = render()
     out = ROOT / 'docs/_extra/overview.html'
     out.write_text(page)
     print(f'{out.relative_to(ROOT)}: {len(page) // 1024} kB')

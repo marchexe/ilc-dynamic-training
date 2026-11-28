@@ -1,10 +1,10 @@
 Results and Limitations
 =======================
 
-Composite mistag in percent; lower is better. Endpoints and splits are defined in
-:doc:`evaluation`. All values are generated from the run manifests and Test (2.8M)
-evaluation by :repo:`scripts/publish/export_results_summary.py`; tables, trajectories
-and source hashes are in :repo:`published/results`.
+Results give composite mistag in percent (lower is better). Percent changes are relative
+to the specified reference. :doc:`evaluation` defines the endpoints. The
+`experiment log <log.html>`_ and :repo:`published/results/report/registry.json` connect
+these values to the original run, member, epoch and Test campaign.
 
 .. _pbt-vs-standard-part:
 
@@ -17,24 +17,23 @@ average (95% interval 0.34–1.34%, test sampling only). It is better at seven o
 working points on average. PBT also has a lower mistag than the tuned constant-LR grid on all
 three seeds (0.65%, 0.03% and 0.94%), but on seed 22345 the difference is negligible (95%
 interval −0.74% to +0.57%). This is a numerical improvement on every seed, not an established,
-practically meaningful advantage over tuned constant-LR training. On ten times more training
-data (8M jets, one seed) the result reverses: PBT is 12.4% worse than standard ParT
+practically meaningful advantage over tuned constant-LR training. With Training (8M), on one seed, the result reverses: PBT is 12.4% worse than standard ParT
 (:ref:`pbt-vs-standard-part-8m`). Fixes close most but not all of that gap
-(:ref:`probe-scored-pbt`). The model overfits at 800k but not at 8M; that this explains the
-difference is an untested hypothesis (:ref:`no-overfitting-at-8m`).
+(:ref:`probe-scored-pbt`). The late training–Validation loss gap is larger in the 800k example. Its role in the
+PBT difference is an untested hypothesis (:ref:`no-overfitting-at-8m`).
 
 **Runs.** Each seed has three runs. All start from the same pretrained checkpoint, train on the
-same 800k jets for 50 epochs with five members, and therefore use the same compute. Each run
+same Training (800k) sample for 50 epochs with five members (250 member-epochs each). Each run
 keeps the checkpoint (epoch and member) with the best value on Validation (1M), taken
 from training-file rows that the 800k training does not use. Test (2.8M) is used only
-afterwards, once per checkpoint; the test specifications were committed before training and
+after checkpoint selection; the test specifications were committed before training and
 the selected checkpoints were frozen before the test evaluation
 (:repo:`configs/prepared/holdout_sel1m_v1`, :repo:`configs/prepared/holdout_sel1m_seed32345_v1`).
 
 * **Standard ParT**: Weaver's flat+decay learning-rate schedule (constant, then ×0.01 over the
   last 15 epochs), restarted from the pretrained checkpoint with start learning rates 1×10⁻⁵,
   3×10⁻⁵, 1×10⁻⁴, 3×10⁻⁴ and 1×10⁻³. The best member was the 1×10⁻⁴ one for every seed.
-* **Constant learning rates**: five members from 6×10⁻⁵ to 1.6×10⁻⁴.
+* **Constant learning rates**: five members from 6×10⁻⁵ to 1.6×10⁻⁴. Seeds 12345 and 32345 selected the upper boundary; 22345 selected 1.2×10⁻⁴. Higher LRs might change this comparison.
 * **Fast windowed PBT**: five members starting log-spaced over 1×10⁻⁵–3.5×10⁻⁴, bounds
   5×10⁻⁶–5×10⁻⁴, decisions every two epochs from epoch 4, mutation ×0.5 or ×2, and fallback
   copies (×0.7 or ×1.4) when both mutations give a learning rate already in use.
@@ -82,29 +81,29 @@ the selected checkpoints were frozen before the test evaluation
    The same comparison at each working point: bar, mean of the seeds; dots, single seeds. The
    exception is c-tag against light jets at 50% efficiency (1.1% worse on average).
 
-**Intervals.** Test (2.8M) files have no event identifier, but the jets of one event are
-adjacent rows: the invariant mass of two adjacent jets peaks at the Higgs mass, and that of two
-random jets does not. The intervals resample blocks of 100 adjacent rows of one file with the
-same draws for both checkpoints (and, for the mean, for all seeds), so the jets of an event stay
-together. They do not change with the block size between 1 and 1000 rows. They describe the
-Test (2.8M) sample for these fixed checkpoints, not seed-to-seed variation, which the three seeds
-show directly (:repo:`scripts/experiments/holdout_block_bootstrap.py`,
-:repo:`published/results/sel1m`).
+**Intervals.** The paired bootstrap resamples blocks of 100 adjacent rows within flavour
+files. Nearby jets can share an event, but event IDs are unavailable and block boundaries can
+split events. The same blocks are drawn for all seeds when estimating the mean. A block-size
+sensitivity check covered the standard–PBT comparison on seed 32345. These are approximate
+95% Test-sampling intervals conditional on the checkpoints. They exclude training-seed
+variation, adaptive Test reuse and multiple-comparison adjustment
+(:repo:`scripts/experiments/holdout_block_bootstrap.py`, :repo:`published/results/sel1m`).
 
 **What did not help.** Adding Weaver's final decay to PBT (no decisions in the last 15
 epochs) selected the same checkpoints as PBT without it. Weight averaging of nearby checkpoints
-or of population members improved the selection-set value only for standard ParT, by 0.09% and 0.30%
+or of population members improved the Validation value only for standard ParT, by 0.09% and 0.30%
 (seeds 12345, 22345), and not for the constant-LR grid or PBT; it was not evaluated on Test. Training standard
 ParT from random initialization reached only 0.378 on Validation (1M), against about 0.30
-from the pretrained checkpoint.
+from the pretrained checkpoint. The scratch arm also used a different LR grid, optimizer
+initialization and BatchNorm setting.
 
 .. _pbt-vs-standard-part-8m:
 
-On 8M training jets
-~~~~~~~~~~~~~~~~~~~
+With Training (8M)
+~~~~~~~~~~~~~~~~~~
 
-The same comparison with the 8M training set (``train8m`` without the selection-set rows), one
-seed (12345), the same Validation (1M) and Test (2.8M), standard ParT and fast PBT only
+The 8M comparison used two of the three methods from trial 18, standard ParT and fast PBT.
+Both used seed 12345, the 8M training set (``train8m`` without the selection-set rows), Validation (1M) and Test (2.8M)
 (:repo:`configs/prepared/holdout_sel1m_train8m_v1`). Standard ParT trained first, then PBT.
 Because the best standard ParT member had the highest start learning rate, one more
 standard ParT member with start learning rate 3×10⁻³ trained afterwards; its test
@@ -112,63 +111,58 @@ specification was committed before it started and fixes that the 8M standard Par
 the better of the two on Validation (1M)
 (:repo:`configs/prepared/holdout_sel1m_train8m_lr3e-3_v1`).
 
-One change was made after standard ParT had trained 31 of 50 epochs and before PBT started. On
-8M jets standard ParT was best at its highest start learning rate, 1×10⁻³, above the PBT upper
+One change was made after standard ParT had trained 31 of 50 epochs and before PBT started. With
+Training (8M), standard ParT was best at its highest start learning rate, 1×10⁻³, above the PBT upper
 bound of 5×10⁻⁴ used at 800k. PBT therefore got the learning-rate range of standard ParT: the
 same five start learning rates (1×10⁻⁵–1×10⁻³) and an upper bound of 1×10⁻³
 (:repo:`configs/experiments/sel1m_train8m_fast_pbt.yaml`). The other PBT rules are unchanged.
 
-.. list-table:: Composite mistag (%), selected checkpoints, 8M training jets
+.. list-table:: Composite mistag (%), selected checkpoints, Training (8M)
    :header-rows: 1
    :widths: 30 25 25 20
 
    * - Run
      - Validation (1M)
      - Test (2.8M)
-     - Selected epoch
+     - Training epoch
    * - Standard ParT (start LR 3×10⁻³)
      - 0.1584
      - **0.1611**
-     - 67 (last)
+     - 45
    * - Standard ParT (start LR 1×10⁻³)
      - 0.1619
      - 0.1635
-     - 67 (last)
+     - 50
    * - Fast PBT
      - 0.1844
      - 0.1811
-     - 66
+     - 49
    * - PBT − standard (3×10⁻³)
      - +16.4%
      - **+12.4%**
      -
 
 .. figure:: ../published/results/sel1m/figures/train8m_trajectories.png
-   :alt: Best selection-set value so far and learning rates per epoch of standard ParT and PBT on 8M jets
+   :alt: Best Validation mistag so far and learning rates versus training epoch for trials 22 and 23
    :width: 100%
 
-   Left: best value on Validation (1M) so far. Right: learning rate of the standard ParT
-   member with start learning rate 1×10⁻³, and the range of learning rates of the PBT members.
+   The original five-model comparison on Training (8M), seed 12345 (#22 and #23).
+   Left shows the lowest Validation (1M) mistag seen up to each training epoch. Right shows
+   the learning rate of the 1×10⁻³ standard ParT member and the range across the PBT members.
 
 The 3×10⁻³ member is 1.4% better on Test (2.8M) than the 1×10⁻³ member (0.1611 against
 0.1635) and also better on Validation (1M), so it is the 8M standard ParT result. A further
 member at 1×10⁻², again fixed before training (:repo:`configs/prepared/holdout_sel1m_train8m_lr1e-2_v1`),
 was worse on Validation (1M) (0.1631 against 0.1584), so 3×10⁻³ stays the result; on Test (2.8M)
-it was 0.76% better (0.1599). The two disagree in sign, and the difference is as large as the
-spread of the 3×10⁻³ model over three seeds (0.1597–0.1623 on Test (2.8M)): above 1×10⁻³ the
-start learning rate of standard ParT hardly matters on 8M.
+it was 0.76% better (0.1599). The rankings differ by sample. The 3×10⁻³ model ranged from 0.1597 to 0.1623 over three seeds. Trial 33 tested a seventh model. The
+Validation rule retained the sixth (#24) as the reference.
 
-PBT was ahead until about epoch 33, then fell behind; standard ParT gained most in its final
-decay (0.180 at epoch 52, 0.162 at epoch 67). The likely cause is the short decision horizon:
-PBT compares members two epochs after each decision, and over two epochs a lower learning rate
-almost always looks better. PBT lowered all learning rates early (at most 2.5×10⁻⁴ from
-epoch 28, 1.1×10⁻⁵–6.3×10⁻⁵ at the end), while standard ParT kept 1×10⁻³ for 35 epochs and
-decayed only at the end. Hypothesis, not tested: at 800k this cost little; with ten times more
-data, the long phase at a high learning rate is worth more than the early gains. This is one seed and one PBT
-configuration. The difference is far larger than the test sampling intervals of the 800k
-comparison, so no interval was computed. The changes to PBT that address the horizon are in
-:ref:`probe-scored-pbt`, and a hypothesis for why 8M differs from 800k is in
-:ref:`no-overfitting-at-8m`.
+The original PBT population scored 10.8% worse against the five-member standard scan (#22).
+The deficit was 12.4% against the sixth standard model (#24). The PBT population used a lower
+LR range after training epoch 10. The `Validation trajectories <overview.html#fig-trajectory>`_
+show how the populations' best current mistags changed through training. A preference for
+short-term gains is one hypothesis. One seed and the joint policy changes do not identify
+a cause. No Test-sampling interval was reported for this comparison.
 
 .. _probe-scored-pbt:
 
@@ -181,7 +175,7 @@ before its run started (:repo:`configs/prepared/holdout_sel1m_probe_v1`,
 
 * **Cool-down probes.** At each decision a copy of every member trains a quarter epoch at
   0.1× its learning rate, and the decision ranks the members on these copies. A high learning
-  rate is then judged after a short decay, which is where its benefit shows. The copies never
+  rate is then judged after a short decay, to test whether this scoring rule favours different rates. The copies never
   return to the population and are never selected
   (:repo:`scripts/training/pbt/planning/window_probe.py`). The probe settings were chosen after
   the 8M result and are not tuned.
@@ -189,7 +183,7 @@ before its run started (:repo:`configs/prepared/holdout_sel1m_probe_v1`,
   learning rate decays by ×0.01 as in standard ParT. This run also had the learning-rate range of
   standard ParT including 3×10⁻³.
 
-.. list-table:: Test (2.8M) composite mistag (%), 8M training jets, seed 12345
+.. list-table:: Test (2.8M) composite mistag (%), Training (8M), seed 12345
    :header-rows: 1
    :widths: 46 18 36
 
@@ -205,24 +199,22 @@ before its run started (:repo:`configs/prepared/holdout_sel1m_probe_v1`,
    * - PBT + probes
      - 0.1699
      - +5.4%
-   * - PBT + probes + final decay
+   * - PBT + probes + final decay + higher LRs
      - 0.1655
      - +2.7%
 
 .. figure:: ../published/results/sel1m/figures/train8m_holdout_overview.png
-   :alt: Test (2.8M) composite mistag of every 8M run, with the change against standard ParT at 3e-3
+   :alt: Test (2.8M) mistag for five single-model selections and one probability mean, seed 12345, trials 22–27
    :width: 100%
 
-   Test (2.8M) composite mistag on 8M training jets; the dashed line is standard ParT at start
-   learning rate 3×10⁻³. The ensemble is described in :ref:`prediction-ensemble`.
+   Six predictors trained on Training (8M), seed 12345 (#22–27). The dashed line marks the
+   standard model with start LR 3×10⁻³. The ensemble averages two sets of probabilities
+   as described in :ref:`prediction-ensemble`.
 
-The probes kept the learning rates high (1.2×10⁻⁴–1×10⁻³ instead of below 2.5×10⁻⁴), and the
-final decay added the gain that standard ParT gets at the end. Together they closed 78% of the
-gap (from 12.4% to 2.7%), but PBT is still worse than standard ParT. In epochs 44–51 the probes
-again preferred lower learning rates (down to 1.3×10⁻⁴), so the final decay started from lower
-learning rates than 3×10⁻³. A probe at 0.1× the member's own learning rate for a quarter epoch
-is a much shorter and weaker decay than the real one (×0.01 over 15 epochs), so it still favours
-low learning rates.
+Against #22 the probe run was 3.92% worse. Against #24 it was 5.43% worse. The next run
+changed both the final decay and the LR range, reducing the deficit against #24 to 2.7%.
+Their individual contributions are unresolved. Probe work added about 12% and 8.5% respectively
+to the number of training examples processed.
 
 At 800k the probes changed little: 0.3024 on Test (2.8M), against 0.3029 for standard ParT and
 0.3008 for PBT without probes (seed 12345).
@@ -248,22 +240,12 @@ the difference between the two training sets.
    Loss per epoch of the best standard ParT member (start learning rate 1×10⁻⁴ at 800k,
    3×10⁻³ at 8M), on the training data and on Validation (1M).
 
-* **800k:** from about epoch 40 the training loss keeps falling (0.270 at the end) while the
-  selection-set loss almost stops (0.276). The model starts to memorise its training data
-  (overfitting). Hypothesis: lowering the learning rate early and keeping the best checkpoint
-  then helps, which is what PBT does.
-* **8M:** the two losses stay together until the end (0.2443 and 0.2448). The model does not
-  overfit. Hypothesis: then a long phase at a high learning rate followed by a decay, as in
-  standard ParT, is better, and PBT, which judges every decision after two epochs, lowers the
-  learning rate too early. Neither link was tested directly.
-
-This also limits what PBT can gain on 8M by tuning the learning rate: after the decay, the two
-best constant start learning rates differ by only 1.4% (0.1611 and 0.1635), about as much as the
-Validation (1M) can resolve. Methods against overfitting, such as more weight decay or dropout, are
-not expected to help at 8M for the same reason. Weight averaging was also tested on the saved
-8M checkpoints: averages of the last 3–10 epochs did not reliably rank a member with a high
-learning rate above one with a lower rate before the decay, and averages after the decay or
-across PBT members were not better than the best single checkpoint (Validation (1M) only).
+* With Training (800k), the selected standard model's training loss kept falling late in training
+  while Validation loss flattened. With Training (8M) the two losses were closer. Training loss
+  is measured during updates with dropout active. Validation loss is measured in evaluation mode.
+  These curves motivate an overfitting hypothesis, without isolating its effect on PBT.
+* Weight averaging on saved 8M checkpoints did not reliably identify the stronger final model
+  before the decay or beat the best checkpoint after the decay (Validation only).
 
 .. _prediction-ensemble:
 
@@ -273,10 +255,10 @@ Prediction ensemble of two standard ParT models
 The mean of the class probabilities of the two 8M standard ParT models of one training seed
 (start learning rates 3×10⁻³ and 1×10⁻³) is better on Test (2.8M) than the better single model
 for each of three training seeds: by 5.05%, 4.86% and 5.14%, **5.01% on average (95% interval
-4.17–5.84%)**. Both models are members of the learning-rate scan that standard ParT training
-runs anyway; the cost is two models at inference time.
+4.17–5.84%)**. The first pair came from #22 and #24. Trial 28 trained only these two start rates
+for each new seed. Every ensemble needs two forward passes per jet.
 
-.. list-table:: Test (2.8M) composite mistag (%), 8M training jets
+.. list-table:: Test (2.8M) composite mistag (%), Training (8M)
    :header-rows: 1
    :widths: 16 18 18 18 30
 
@@ -310,12 +292,12 @@ In every seed the 3×10⁻³ model was the better single model on Validation (1M
 reference. Against the last PBT run (0.1655, seed 12345) the ensemble of the same seed is 7.54%
 better.
 
-**How it was found and checked.** On seed 12345, eight ensembles of finished 8M models were
+**How it was found and checked.** On seed 12345, seven candidate ensembles and one single-model control were
 scored on Validation (1M) only; this one was the best there (0.1515 against 0.1584 for the
 single 3×10⁻³ model). Its test comparison was then fixed and committed before the ensemble was
 scored on Test (2.8M) (:repo:`configs/prepared/ensemble_8m_dev_v1/spec.json`). Seeds 22345 and
-32345 were trained afterwards to test it, with their comparisons, the selection rule for their
-checkpoints and the rule for the three-seed claim committed before each run started
+32345 were trained afterwards to test it, under a fixed per-seed comparison and checkpoint selection rule. The pooled three-seed rule was
+added with the seed-32345 specification, after training of seed 22345 had begun
 (:repo:`configs/prepared/ensemble_seed22345_v1/spec.json`,
 :repo:`configs/prepared/ensemble_seed32345_v1/spec.json`; analysis:
 :repo:`scripts/experiments/ensemble_seed_analysis.py`,
@@ -323,12 +305,10 @@ checkpoints and the rule for the three-seed claim committed before each run star
 test. The intervals use the block bootstrap described above; the interval of the mean uses the
 same resampled blocks for all three seeds.
 
-**Why PBT members do not ensemble.** On Validation (1M) the two best members of the last PBT run
-together were 0.1605, against 0.1604 for the best one alone. PBT copies the weights of the best
-member into the others, so its members make the same errors, while separately trained models
-make different errors that partly cancel in the mean. The weights of two separately trained
-standard ParT models also cannot be averaged into one model (0.39 on Validation (1M)): they end
-in different solutions.
+**Shared training history.** The two tested members of the last PBT run scored 0.1605
+together against 0.1604 for the better member alone on Validation (1M). Weight averaging
+two separately trained standard models gave about 0.39. These examples compare specific
+checkpoints and combination rules.
 
 .. _ensemble-diversity:
 
@@ -341,33 +321,32 @@ separately trained standard ParT models disagree on 1.49–2.14% (pairs that inc
 another run: 1.02–2.32%, with ensemble changes from 2.0% worse to 4.7% better). Pairs with the same start learning rate and
 different seeds gain 3.56% on average, and pairs with different start learning rates 4.65%. The
 pre-registered rule counts a difference above 1 percentage point as a contribution of the learning
-rate; at 1.08 points this is just above it, while seed 22345 alone gave 0.41 points. So most of the
-gain comes from training the models separately, and a different learning rate adds about one
-point. Across all 51 scored pairs of 8M models, disagreement alone does not predict the gain:
-every pair that gains more than 1% has two models of similar quality (the weaker at most 6% worse),
-and no pair whose weaker model is more than 9% worse gains more than 1%, with or without a PBT
-model (exploratory, scored after the fact; model-pair figure of the
-`research report <overview.html#fig-4>`_).
+rate. The observed 1.08-point difference just cleared that threshold (0.41 points in
+the two-seed analysis). These pairs share checkpoints and jets. They do not give independent
+replications of an LR effect. Of 51 scored Training (8M) pairs, one appeared in two analyses,
+leaving 50 distinct pairs. Among those gaining over 1%, the largest gap between the
+weaker and better component was 6.13%. Adding the 105 Training (800k) pairs gives 155 distinct pairs. See the exploratory
+`pair comparison <overview.html#fig-4>`_.
 
 .. _distillation:
 
-Distillation of the ensemble into one model: no gain
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Distillation during the final 15 epochs on seed 12345
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Distillation trains one model on the mean class probabilities of the ensemble, so that it could
 keep part of the gain at the cost of one model. The loss was half the usual cross-entropy on the
 true labels and half the cross-entropy on the ensemble probabilities of seed 12345
 (:repo:`networks/distill_particle_transformer.py`, :repo:`networks/distill_ensemble_8m_s12345.py`).
-A test repeated only the final decay of standard ParT at 3×10⁻³ (epochs 53–67) from its saved
-epoch-52 checkpoint with this loss (Validation (1M) only). The distilled model was 2–3% ahead in the
-first epochs of the decay, but the plain run caught up: best 0.1600 against 0.1584, and 0.1604
+A test repeated only the final decay of standard ParT at 3×10⁻³ (training epochs 36–50) from its saved
+training-epoch-35 checkpoint with this loss (Validation (1M) only). The distilled model was 2–3% ahead in the
+first epochs of the decay, but the plain run caught up: best 0.1600 against 0.1584, and 0.1603
 against 0.1597 at the last epoch. The full distillation run
 (:repo:`configs/experiments/sel1m_train8m_distill_s12345.yaml`) was therefore not started.
 
 .. _ensemble-800k:
 
-Ensembles at 800k: no gain
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+Ensembles with Training (800k)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The same check on the 800k runs, with three training seeds (Validation (1M) only; no test
 evaluation). Fifteen finished models were scored: per seed, the standard ParT members with start
@@ -375,7 +354,7 @@ learning rates 1×10⁻⁴, 3×10⁻⁴ and 3×10⁻⁵ at their best epoch, and
 constant-learning-rate checkpoints. Gains are against the better model of each pair (negative is
 better); disagreement is the share of jets on which the two models predict different classes.
 
-.. list-table:: Ensembles of two models, 800k training jets, Validation (1M)
+.. list-table:: Ensembles of two models, Training (800k), Validation (1M)
    :header-rows: 1
    :widths: 52 22 26
 
@@ -398,57 +377,35 @@ better); disagreement is the share of jets on which the two models predict diffe
      - −0.2%
      - 0.7%
 
-At 800k the best learning rates are low, and the models stay close to the common pretrained
-checkpoint: even with different seeds they disagree on only 0.6–0.7% of the jets, and their mean
-is no better than either. On 8M the learning rates are ten times higher, separately trained standard
-ParT models disagree on 1.5–2.1% of the jets, and the ensemble gains about 5% (:ref:`ensemble-diversity`). The
-diversity of the models therefore seems to grow with how far training moves them from the
-pretrained checkpoint. Of all 105 pairs, the best are about 0.9% better than the best single
-model, which is within what the choice among so many pairs can give by chance.
+The three pairs of 10⁻⁴ standard models trained with different seeds had near-zero mean
+gain. Some other pairs improved on their components. The best ensemble among all 105 gained about 0.9% against the best single model on the same Validation sample used to search
+the pairs. There was no Test evaluation of these ensembles.
 
 .. _two-regimes:
 
-Summary: two regimes
-~~~~~~~~~~~~~~~~~~~~
+Summary across training samples
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. list-table::
-   :header-rows: 1
-   :widths: 28 36 36
-
-   * -
-     - 800k training jets
-     - 8M training jets
-   * - The model
-     - overfits
-     - does not overfit
-   * - Best learning rate
-     - low (1×10⁻⁴)
-     - high (3×10⁻³)
-   * - PBT against standard ParT
-     - **better**, 0.81% (3 seeds)
-     - worse, 12.4%; 2.7% after the fixes (1 seed)
-   * - Ensemble of two models
-     - no gain
-     - **better**, 5.01% (3 seeds)
-
-With little data, adapting the learning rate with PBT helps a little and ensembles do not; with
-much data, an ensemble of two separately trained standard ParT models helps and PBT does not. The
-8M PBT results use one training seed.
+See the `conclusions <overview.html#conclusions>`_ for matched comparisons and scope.
+The 8M PBT measurements use one seed. The 8M prediction ensemble and the 800k policy
+comparison each cover three seeds on Test (2.8M).
 
 .. _correction-of-earlier-comparisons:
 
 Correction of the earlier comparisons
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The comparisons in the following sections (1.3–1.7% at 800k, 7.7% on ``train8m``) are kept as
-recorded, but they do not measure the gain over a tuned baseline. Their fixed learning rates
-(3×10⁻⁶–1.4×10⁻⁵) and the PBT bounds were far below the learning rates that work best: a
-constant learning-rate grid at 3×10⁻⁵–8×10⁻⁵ reached 0.3018 on Test (2.8M), against 0.3225
-for the windowed PBT of :ref:`main-comparisons`. A faster PBT with a wider range then gained
-0.5% over the best constant learning rate on one seed, but a second seed reversed the sign
-(+0.5% on Test (2.8M) although 1.4% better on validation). The 150k-jet validation set was too
-small to select checkpoints reliably. The current comparison therefore selects on 1M jets and
-uses standard ParT training as the comparator.
+With Training (800k), windowed PBT lowered the mean of the final ten epoch-wise population minima
+on Validation by 1.26% at 50 epochs and 1.69% at 100 epochs, relative to the original constant-LR comparators. The corresponding
+Test (2.8M) reductions were 1.36% and 1.44%. The 100-epoch comparison had unequal training
+budgets. On Training (8M), #10 measured a 7.67% reduction on the separate Test (9.0M).
+
+The original fixed rates spanned 3×10⁻⁶–1.4×10⁻⁵. Raising the grid to 3×10⁻⁵–8×10⁻⁵
+gave 0.3018 on Test (2.8M), compared with 0.3225 for 50-epoch windowed PBT on the
+same Training (800k) sample. Fast PBT then gained 0.51% against this higher grid on
+seed 12345. With both a new seed and a re-centred grid it was 0.47% worse on Test,
+despite a 1.4% advantage on Validation (150k). This rank reversal at a small gap
+motivated increasing Validation to 1M jets for model selection and PBT decisions.
 
 .. _main-comparisons:
 
@@ -499,8 +456,8 @@ checkpoint per run (:ref:`endpoints`). The two describe different quantities.
      - 0.317738 / 0.322484
      - −0.004746 (−1.47%)
 
-.. [#asym] Asymmetric: one fixed-LR member, continued to 100 epochs after it was the best
-   member at epoch 50, against a five-member population.
+.. [#asym] The fixed endpoint uses the stronger of two continuations. Five fixed members to epoch 50
+   plus two to epoch 100 consumed 350 member-epochs. All five PBT members continued, for 500 member-epochs.
 .. [#policy] The policies differ in several rules, not only cadence.
 
 .. figure:: ../published/results/figures/matched_differences.png
@@ -512,7 +469,7 @@ checkpoint per run (:ref:`endpoints`). The two describe different quantities.
 Windowed PBT versus fixed learning rates
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Both evaluations favour windowed PBT by 1.3–1.7%.
+Both early comparisons favoured windowed PBT against the initial grid. The 100-epoch PBT population trained 500 member-epochs; five fixed-rate models to epoch 50 plus two continuations used 350.
 At 50 epochs the current-best trajectories are identical through epoch 15; afterwards PBT
 is lower in 28 of 35 epochs. Its selected checkpoint mistags fewer test background jets
 at seven of eight working points and the same number at the eighth. Learning rates moved
@@ -547,12 +504,12 @@ split (four worse, three better, one equal).
 The data do not identify a cause. Three properties of the design are compatible with the
 reversal and are not separated by these runs:
 
-* every-epoch PBT has five times as many decision opportunities and applied more copies
+* every-epoch PBT has 48 eligible boundaries per run versus nine at five-epoch cadence, and applied more copies
   (32 and 25 against 9 and 8), each chosen on the same validation set used for the
   endpoint and for checkpoint selection, so its validation values can be more optimistic;
 * the differences are of the size by which checkpoints of similar quality reorder between
   validation and test (below);
-* one seed pair per setting gives no estimate of seed-to-seed variation.
+* two matched seed comparisons provide limited information about seed-to-seed variation.
 
 Adaptation frequency is therefore reported as inconclusive.
 
@@ -561,7 +518,7 @@ Adaptation frequency is therefore reported as inconclusive.
 Test (2.8M) results
 ---------------------------
 
-Selected checkpoints evaluated once on Test (2.8M), 2,825,125 jets (:ref:`holdout-protocol`).
+Checkpoints evaluated in the 12 October JST Test (2.8M) campaign, 2,825,125 jets (:ref:`holdout-protocol`).
 The final-10 column is the population endpoint of the same run, given for context; it is
 not a property of the selected checkpoint.
 
@@ -625,12 +582,14 @@ not a property of the selected checkpoint.
 **Validation versus test.** Every selected checkpoint scores 0.010–0.019 pp lower on
 Test (2.8M), a different sample. Rank correlation across the nine evaluated checkpoints
 is 0.70: the best and the three weakest keep their ranks, the five in between (test
-0.3156–0.3177%) reorder. Differences of about 0.001 pp are below what the validation set
-resolves.
+0.3156–0.3177%) reorder. Validation differences of about 0.001 pp did not consistently predict the Test
+ordering within this panel.
 
 .. figure:: ../published/results/figures/holdout_selected_checkpoints.png
-   :alt: Validation and test value of each selected checkpoint
+   :alt: Validation (150k) and Test (2.8M) of eight selected fine-tuned checkpoints
    :width: 80%
+
+   The figure shows the eight fine-tuned checkpoints. The table also includes their pretrained starting point.
 
 Per-checkpoint values, eight working points and paired counts:
 :repo:`published/results/holdout_checkpoints.csv`,
@@ -644,14 +603,15 @@ Large-dataset comparison
 
 .. note::
 
-   The fixed learning rates of arm A (3×10⁻⁶–1.4×10⁻⁵) were far below the learning rates that
-   work best, so the 7.7% below is a gain over this grid, not over a tuned baseline
-   (:ref:`correction-of-earlier-comparisons`). Against standard ParT training on 8M jets, PBT
-   is 10.8% worse (:ref:`pbt-vs-standard-part-8m`).
+   Arm A selected its highest fixed learning rate (1.4×10⁻⁵). All five PBT members finished
+   above that grid. On Test (9.0M), PBT gained 7.7% over this fixed grid. In the later
+   Training (8M) study with Validation (1M), the fast PBT policy (#23) scored 10.8% worse
+   than standard ParT #22 on Test (2.8M), and 12.4% worse than its extended baseline #24
+   (:ref:`pbt-vs-standard-part-8m`).
 
 Windowed PBT (arm B) against a matched fixed-learning-rate population (arm A), both
 trained on ``train8m``, ten times the training data of the comparisons above, with a
-Test (9.0M) opened once, after both arms had completed and passed the preregistered
+Test (9.0M) evaluation started after both arms had completed and passed the preregistered
 validity checks. Values are exported from the campaign's integrity-checked final report
 by :repo:`scripts/publish/export_large_dataset_results.py`; tables, paired counts and
 trajectories are in :repo:`published/results/large_dataset`.
@@ -750,8 +710,11 @@ at all eight working points:
      - 1,017
 
 .. figure:: ../published/results/large_dataset/figures/sealed_test_differences.png
-   :alt: Windowed PBT minus fixed learning rate on Test (9.0M), per evaluated checkpoint
+   :alt: Windowed PBT minus fixed learning rate on Test (9.0M), paired by checkpoint role
    :width: 80%
+
+   Seven role comparisons use ten distinct final models. In each arm the selected and best-final roles
+   coincide, and each is also one of that arm’s five final members.
 
 **Learning rates.** Arm B applied ten copies. Its final learning rates are 1.86–3.0 ×
 10⁻⁵, all above the fixed grid (3.0–14.0 × 10⁻⁶); one member reached the upper bound
@@ -764,11 +727,12 @@ rates above the grid.
 (5,378,150,375 each) with the same number of batches; the optimizer-step counts differ
 only by steps skipped for loss-scale overflow (2,331 and 2,295). Worker time was 172.6 and
 180.3 GPU-hours (median 2,481 and 2,605 s per member-epoch); the arms ran at different
-times on different GPU sets, and the policy adds no training or validation work.
+times on different GPU sets. Together the two arms accounted for 352.9 completed worker-hours.
+Including both full-epoch gate attempts gives 354.27 recorded worker-hours. Partial interrupted
+work and test scoring are outside these totals.
 
 **Scope.** One training seed; no event-level confidence interval (jets only, no event
-identifier); validation values of arm B are additionally optimistic because the same
-set drives its decisions; Test (2.8M) had been inspected in earlier
+identifier); repeated decisions on Validation can favour arm B on that set; Test (2.8M) had been inspected in earlier
 diagnostics and is reported descriptively only.
 
 .. _large-dataset-design:
@@ -821,8 +785,7 @@ Execution record
 ~~~~~~~~~~~~~~~~
 
 The campaign ran on shared GPUs without a batch scheduler. GPUs are leased
-cooperatively, and the campaign stops its own processes (and only those) when a process
-outside the campaign allocates memory on a leased GPU, so no measured epoch shared a GPU.
+cooperatively, and the campaign stops its own processes when the monitor detects an external allocation on a leased GPU.
 Three interruptions occurred during training:
 
 .. list-table::
@@ -845,17 +808,21 @@ Three interruptions occurred during training:
 
 Each resumption continued from the last committed epoch after the ledger check
 (:ref:`restart-semantics`); an interrupted epoch is recomputed from its starting bundle
-with the same seed and data order, and completed epochs are not retrained. Matched
-compute is unaffected: both arms consist of the same 250 member-epochs, and recomputed
-work is not part of the per-arm figures below.
+with the same seed and data order, and completed epochs are not retrained. Each arm
+completed 250 member-epochs. The GPU-hours reported for each arm exclude time spent on interrupted attempts.
 
 Two further stops occurred after training. The validation analysis first reported the
 campaign invalid because of a verifier defect (:ref:`configuration-verification`); the
 Test (9.0M) stayed closed. After the correction, five of the twelve Test (9.0M)
 evaluations stopped because more evaluations were started in parallel than GPUs were
 free and the bounded wait for a GPU expired. They were rerun; the seven completed
-evaluations were reused after their recorded hashes were verified, and the checkpoint
-selection, frozen before the first evaluation, did not change.
+evaluations were reused after verification of their recorded hashes. Both selected endpoints
+and seven Test (9.0M) roles in total completed on 25 October JST. The remaining five roles
+and the descriptive Test (2.8M) evaluation finished on 3 November JST. The frozen
+checkpoint list was identical on resumption. The freeze records a SHA-256 for the original
+Validation analysis. The surviving copy was regenerated on resumption and has different
+bytes. The audit independently matched the checkpoint inventory, actual selected states
+and Test records. See the :repo:`checkpoint provenance ledger <audit/registry.md>`.
 
 .. _determinism-verification:
 
@@ -899,9 +866,9 @@ Supporting studies
 ------------------
 
 **Validation proxy.** Of nine frozen subsets of Validation (150k), tested on
-38 checkpoints, a 60,000-jet representative subset ranks checkpoints like the full set
-(Spearman 0.961) at 5.3 times lower cost, but detects whether one trajectory improved
-between epochs in only 72% of cases. Summary:
+38 checkpoints, the 60,000-jet representative subset had a rank correlation of 0.961
+with the full set and an evaluation speedup of 5.3× in the qualification measurements.
+Its direction of change agreed with the full set in 18 of 25 within-trajectory comparisons (72%). Summary:
 :download:`qualification_summary.json <_static/proxy_validation/qualification_summary.json>`.
 
 **Adaptive controller, shadow mode: not evaluable.** A rule-based controller read that
@@ -913,52 +880,40 @@ jets per generation, damped optimizer start). Audit:
 
 .. _sub-epoch-restart-test:
 
-**Sub-epoch adaptation: not testable under the current contract.** Restarting five times
-within an epoch changed the result (maximum parameter difference 7.6 × 10⁻⁴ against an
-uninterrupted epoch) because Lookahead state is not checkpointed
-(:ref:`restart-semantics`). A full-state contract that removes this obstacle:
-:ref:`sub-epoch-adaptation`.
+**Sub-epoch restarts.** The original checkpoint lost Lookahead state. Trial 11 verified the
+corrected restart on GPU. No reported PBT population used sub-epoch decisions (:doc:`ongoing`).
 
-**Training from random initialization.** Implemented and smoke-tested only; no
-evaluated run.
+**Training from random initialization.** The later 800k run reached 0.378 on Validation.
+Its optimizer setup, LR grid and BatchNorm policy also changed (`trial 20 <log.html#t20>`_).
 
 .. _cost:
 
 Cost
 ----
 
-A 50-epoch, five-member run takes about 16 GPU-hours (median 225–233 s per member-epoch,
-including about 44 s validation). PBT adds no training or validation work. Two runs had
-slower medians (321 and 351 s); this is not a policy cost, since the matched every-epoch
-run with the other seed took 226 s.
+For the early 800k comparison with Validation (150k):
+
+The 50-epoch fixed grid and windowed PBT used 16.16 and 15.89 recorded worker-hours.
+Median times for most early runs were 225–233 s per member-epoch. The 100-epoch
+windowed run and the seed-12345 every-epoch run had medians of 321 and 351 s. The
+seed-22345 every-epoch run took 226 s. Training rows and scheduled validation passes
+were matched within each cadence pair. The runs did not isolate the cause of timing differences.
 
 .. _limitations:
 
 Limitations
 -----------
 
-* The main result (:ref:`pbt-vs-standard-part`) has three training seeds and one PBT
-  configuration; its intervals cover the Test (2.8M) sample only. It holds at 800k training jets
-  and not at 8M, where PBT is 12.4% worse (one seed).
-* The earlier comparisons have one seed per policy (two for cadence), comparators with too-low
-  learning rates, and no confidence intervals.
-* PBT decisions, checkpoint selection and the primary endpoint share one validation set.
-* Test (2.8M) was inspected in earlier diagnostics.
-* The 100-epoch comparator is one selected member, not a population.
-* In both 50-epoch population comparisons the comparator is a fixed grid; on ``train8m``
-  its best member is the one at the top of the grid, and PBT ended above the grid.
-* All results use the epoch-restarted Ranger contract.
-* The common start, pretrained epoch 17, ranks only 4th of 20 pretrained epochs on the
-  selection metric (:doc:`experiments/pretrained-0-19`).
-* Effects of this size have not been propagated to a physics analysis.
+The reported intervals condition on the trained checkpoints and reused Test sample. The
+`research report <overview.html#conclusions>`_ details the seed counts, baseline-search
+budgets, repeated evaluations and exploratory decisions. Trial 10 used a separate Test
+(9.0M) protocol. Its selected endpoints completed on October 25 JST. The remaining
+final-member jobs and its descriptive Test (2.8M) evaluation finished on November 3.
 
 .. _open-questions:
 
 Open questions
 --------------
 
-Can PBT keep its gain on 8M training jets if its decisions look further ahead than two epochs,
-for example by scoring members after a short learning-rate decay (in progress:
-:ref:`probe-scored-pbt`)? Does the 800k gain hold from other pretrained
-starting points? How large is seed-to-seed variation with more seeds? Does adaptation frequency matter once selection
-optimism is controlled? Does sub-epoch adaptation help with full optimizer state?
+The relative contributions of final decay and a higher LR range in trial 26, and the effect
+of sub-epoch decisions on tagging, remain open. No training is in progress.

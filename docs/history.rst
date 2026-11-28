@@ -4,13 +4,13 @@ Research History
 Timeline
 --------
 
-The complete list of trials to 2026-11-25, with results, is in :doc:`report`.
+Dates are JST. The `experiment log <log.html>`_ covers all 33 numbered trials.
 
 * **Jul–Aug 2026, exploratory phase:** smooth-LR populations, a LinUCB controller,
   exploit-and-mutate and anchor-copy PBT, a learning-rate/mistag correlation study.
   These runs used an earlier contract (samples capped per epoch, damped optimizer
   start, BatchNorm not frozen at first) and are not comparable with :doc:`results`.
-  Their configurations remain in Git history only.
+  The archived showcases and Git history record those earlier policies.
 * **2026-09-16 to 09-19:** deterministic full-epoch contract; fixed-LR and windowed-PBT
   runs to 50 and 100 epochs.
 * **2026-09-20 to 09-21:** validation-proxy qualification; adaptive controller replay and
@@ -29,8 +29,13 @@ The complete list of trials to 2026-11-25, with results, is in :doc:`report`.
 * **2026-10-21:** PBT arm completed; the validation analysis stopped on a
   configuration-check defect, corrected before Test (9.0M) was opened
   (:ref:`configuration-verification`).
-* **2026-11-02:** Test (9.0M) and final report completed (:ref:`large-dataset-results`);
-  the full-state restart work merged (:ref:`sub-epoch-adaptation`).
+* **2026-10-25 and 11-03:** selected Test (9.0M) results completed October 25. The remaining
+  final checkpoints and descriptive Test (2.8M) results completed November 3 (:ref:`large-dataset-results`).
+  The full-state GPU restart check also ran November 3 (:ref:`sub-epoch-adaptation`).
+* **November 3–13:** higher constant-LR grids, the faster PBT policy, then a three-seed
+  comparison with standard ParT using Validation (1M).
+* **November 14–25:** scaling to Training (8M), probe and decay trials, then the prediction
+  ensemble and follow-up checks.
 
 Internal names
 --------------
@@ -57,7 +62,7 @@ records hash them.
    * - "control proxy", "full reference" for ``val50k_tail``
      - Validation (150k)
    * - generation
-     - one training epoch in all current experiments
+     - one full epoch in the main comparisons; a capped generation in #5 and a one-fifth slice in one #11 check
 
 .. list-table::
    :header-rows: 1

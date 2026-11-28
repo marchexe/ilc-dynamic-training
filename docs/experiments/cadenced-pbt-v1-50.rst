@@ -2,10 +2,9 @@ Every-Epoch PBT — 50 epochs
 ===========================
 
 Every-epoch PBT (``cadenced_pbt_v1`` with an adaptation interval of one epoch), seed 12345: copy and
-learning-rate mutation opportunities after every epoch following a two-epoch warm-up; five members;
-50 training epochs. The matched every-five-epochs control and the second seed are reported in
-:doc:`../results`; their validation ranking reverses on the independent holdout. Independent holdout of
-the global best: ``0.317738`` (:doc:`../results`).
+learning-rate mutation opportunities after completed epochs 2–49, five members and 50 training epochs. The matched every-five-epochs control and the second seed are reported in
+:doc:`../results`; their Validation ranking reverses on Test for both seeds. On 12 October JST this run’s selected
+checkpoint reached ``0.317738`` on Test (2.8M).
 
 Primary results
 ---------------
@@ -31,7 +30,7 @@ Method and dynamics
 -------------------
 
 * Generation length: one epoch.
-* Copy and LR mutation opportunity: every epoch after the two-epoch warm-up.
+* Copy and LR mutation opportunity: after each completed training epoch from 2 through 49.
 * Initialization: pretrained epoch 17; training seed ``12345``.
 * Exploit / mutation / copy-only counts: ``32`` / ``28`` / ``4``.
 * Initial-lineage collapse: completed epoch ``5``.
@@ -68,7 +67,9 @@ Physics performance
 .. image:: ../../published/experiments/cadenced-pbt-v1-50/plots/background_efficiency_curves.png
    :alt: Cadenced PBT v1 — 50 epochs — background efficiency curves
 
-The physics figures are the verified recorded outputs. Their best-physics checkpoint is not the primary validation PBT global-best checkpoint; the primary selection is unchanged.
+Both physics figures show the checkpoint selected by the primary Validation (150k) score,
+member ``lr_5_75e-6`` at training epoch 42 (generation 41, Weaver epoch 59).
+The auxiliary physics ranking selected ``lr_14e-6`` at training epoch 43 (generation 42).
 
 Metrics and history
 -------------------
