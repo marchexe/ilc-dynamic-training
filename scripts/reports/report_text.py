@@ -11,7 +11,7 @@ TITLE = 'Adapting the learning rate with PBT when fine-tuning ParT'
 DEK = ('What four months of experiments, July to November 2026, show about Population Based Training for jet-flavour '
        'tagging')
 META = [('Trials', '33, numbered in time order'), ('Research status', '26 November 2026 (no run in progress)'),
-        ('Report revised', '28 November 2026'),
+        ('Report revised', '29 November 2026'),
         ('Records', '<a href="log.html">experiment log</a> · <a href="results.html">detailed results</a> · '
                     '<a href="#setup-definitions">definitions</a>')]
 
@@ -32,11 +32,44 @@ FINDINGS = [  # (claim, sentence, evidence)
      'per jet.', 'three seeds'),
 ]
 
-TIMELINE_CAPTION = (
-    'The results that changed the direction of the study. Colour: which method was ahead at that point (orange PBT, '
-    'blue standard ParT, green the ensemble, grey no consistent difference). Dates are those of the runs; where the '
-    'Test values were measured much later, the date of that measurement is given below (#1–#4: Test (2.8M), 12 '
-    'October; #10: Test (9.0M), 2 November). Equal spacing; dates are labels, not a time scale.')
+# Figure 1, rendered as HTML by build_report.timeline() (layout "B", approved 2026-11-29): one row per chapter, the
+# reason for the next stage between rows. Stage: (chapter, name, what was done, training sample, discovery, results,
+# note, why next, next step). Result: (value, comparator marker, comparator, evidence); 'BARS' = the #23/#25/#26 chart
+# (values from figure_data.json). Every result is on Test (2.8M) unless it says otherwise.
+TIMELINE = dict(
+    title='How the investigation evolved',
+    pre=('Jul – Aug', 'First implementations and debugging: two defects were found and fixed, and these results are not '
+                      'used.'),
+    caption=('Each result is the relative change of the Test (2.8M) mistag against the comparator named beside it, '
+             'unless marked otherwise; comparators, samples and seeds differ between stages, so results of different '
+             'stages are not compared with each other. Each stage number opens its chapter; dates, Test reuse and '
+             'replications are explained under <a href="#setup-definitions">Setup and definitions</a>.'),
+    stages=[
+        (1, 'Initial PBT experiments', 'PBT against five models trained at constant learning rates (LR).',
+         'Training (800k)', 'PBT looked better, but the best constant LR was always the highest one tried.',
+         [('PBT 1.4% better', 'const', 'than the original constant-LR grid', 1)],
+         'With Training (8M): 7.7% better, measured on Test (9.0M) (#10).',
+         'The gain could come from a higher LR alone.', 'Raise the constant LRs.'),
+        (2, 'Baseline retuning', 'Constant-LR grids moved to higher LRs; a faster PBT.', 'Training (800k)',
+         'After retuning, the advantage became inconclusive.',
+         [('PBT 0.5–1.0% better', 'const', 'than the tuned grids (#13, #14)', 1),
+          ('PBT 0.47% worse', 'const', 'than a re-centred grid (#16); seed and grid changed together', 1)],
+         '', 'One seed per comparison could not settle the order.',
+         'Validation (1M), standard ParT as comparator, three seeds.'),
+        (3, 'Controlled comparison', 'PBT against standard ParT, the usual training recipe; comparisons fixed before '
+         'training.', 'Training (800k)', 'A small advantage over standard ParT, seen on every seed.',
+         [('PBT 0.81% better', 'std', 'than standard ParT, on average', 3)],
+         'Against the tuned constant LR: numerically better on every seed, not an established advantage.',
+         'The gain was small, and seen with Training (800k) only.', 'Repeat with about ten times more training data.'),
+        (4, 'Scaling and corrective experiments', 'The same comparison with Training (8M); then two changes to PBT.',
+         'Training (8M)', 'With more data PBT fell behind; two changes narrowed the gap but did not close it.',
+         'BARS', 'The probe runs train 9–12% more; #26 made both of its changes at once.',
+         'No change of the PBT schedule matched standard ParT.', 'Look for a gain outside the LR schedule.'),
+        (5, 'Model ensembling', 'Average the predictions of two independently trained standard ParT models.',
+         'Training (8M)', 'Two models together beat the better of the two on every seed.',
+         [('5.01% better', 'std', 'than the better of the two models, on average', 3)],
+         'Costs a second forward pass per jet.', None, None),
+    ])
 
 _PBT_TABLE = (
     '<table class="par"><thead><tr><th></th><th>windowed PBT (#3, #4, #10)</th><th>fast PBT (#15 onward)</th></tr></thead>'
@@ -50,7 +83,6 @@ _PBT_TABLE = (
     f'<a href="{GH}configs/experiments/windowed_pbt_v2_fast.yaml">fast</a>.</p>')
 
 FIGURES = {  # key: (file, anchor id, title, caption beside the figure)
-    'timeline': ('fig_timeline.svg', 'fig-1', 'Timeline', TIMELINE_CAPTION),
     'pbt': ('fig_pbt.svg', 'fig-pbt', 'How PBT adapts the learning rate',
             'The five models (the population) start from the same pretrained model at different LRs. At each decision '
             'they are ranked by their mean Validation mistag over the last epochs. A model whose value is worse than the '
@@ -265,5 +297,6 @@ SETUP = [  # (label, html): definitions, budget and uncertainty
     ('Reading the report', 'Each chapter lists its primary experiments; diagnostic checks and secondary modifications '
      'are under “Supporting experiments” and open from any link to them. # is the trial number; it links to the '
      'trial\'s runs, configuration files and full description in the <a href="log.html">experiment log</a>. Dates are '
-     'those of the runs, in JST.'),
+     'those of the runs, in JST, except that the Test values of #1–#4 were measured on 12 October (#8) and #10 was '
+     'measured on Test (9.0M) on 2 November.'),
 ]

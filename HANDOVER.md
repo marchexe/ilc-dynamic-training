@@ -1,7 +1,7 @@
 # Handover for new sessions
 
 Read this first. The repository and the original records (`runs/eval/*/report.md`, `analysis.json`,
-`configs/prepared/*`) are the source of truth; this file only points to them. Last updated 2026-11-28 (P4 layout: question-led chapters, one idea per figure; approved by the user).
+`configs/prepared/*`) are the source of truth; this file only points to them. Last updated 2026-11-29 (P4 layout approved 2026-11-28; Figure 1 replaced by the approved vertical progression, "B", 2026-11-29).
 
 ## State
 
@@ -36,7 +36,8 @@ Rules for reader-facing text:
   (32345) and #28 (22345, 32345) are "replications using new training seeds under fixed protocols" on the same Test
   sample; never "clean replications". Keep this limitation in the setup and conclusions.
 - Test dates differ from run dates for #1–#4 (Test measured Oct 12, #8) and #10 (Test (9.0M) opened Nov 2); every
-  other campaign ran within a day of its runs. The timeline and chapter 1 say so.
+  other campaign ran within a day of its runs. Chapter 1 and Setup ("Reading the report") say so; the Figure 1 caption
+  links to Setup, and Figure 1 labels the 7.7% of #10 as Test (9.0M) itself.
 - Ensembles: say "independently trained" models (no weights copied) versus a "shared training history" (checkpoints
   of one model, models of one PBT population). A computational run is not a model: the #28 run trains the two
   ensemble members side by side. Gains are always against the better of the two models.
@@ -70,13 +71,21 @@ prototypes/shoot_prod.sh   # (untracked helper) 1440 px full page + one crop per
   (`phase-1`…`phase-5`), each: date/trials line → question (h2) → answer → figure with caption beside it → prose →
   primary table with note beside it → supporting experiments (collapsed) → "Next decision" → conclusions and limits →
   setup and definitions. Supporting analyses (loss curves, model pairs) are collapsed `<details>` in chapters 4 and 5.
-- Figures, in reading order (numbers computed by `build_report._figure_numbers`): 1 `fig_timeline` (`#fig-1`),
+- Figure 1 (`#fig-1`, inside `#timeline`) is HTML, not an SVG: `build_report.timeline()` renders `report_text.TIMELINE`
+  (approved 2026-11-29, variant "B"): a vertical spine, one row per chapter (dates and trial links | stage, what was
+  done, training sample | discovery in serif, then result + comparator glyph + evidence level), and a "Why next" line
+  between rows. Stage 2 shows its positive (#13/#14) and negative (#16) results with equal weight; stage 4 is the only
+  stage with a chart (CSS bars #23/#25/#26, values from `figure_data.json`). No other mini-charts. Caption: two
+  sentences, methodological detail lives in Setup. CSS: `.tl` rules in `report_template.html` (stacks below 900 px).
+  Prototypes of the rejected variants A/C: `prototypes/timeline/` (untracked).
+- Figures, in reading order (numbers computed by `build_report._figure_numbers`): 1 timeline (`#fig-1`, HTML),
   2 `fig_pbt` (`#fig-pbt`, PBT decision diagram from `reference/windowed_v2.py` and the configs), 3 `fig_baseline`
   (`#fig-baseline`, with the #16 inset), 4 `fig_lr` (`#fig-2`), 5 `fig_changes` (`#fig-changes`), 6 `fig4_regimes`
   (`#fig-3`, supporting), 7 `fig_ensemble_gain` (`#fig-ensemble`), 8 `fig6_ensemble` (`#fig-4`, supporting).
   The old anchors `fig-1`…`fig-4` keep their meaning (research overview → timeline, PBT learning rate, loss curves,
   model pairs) although the displayed numbers changed; `results.rst` links `#fig-4`. Never renumber anchors.
-- `fig1_overview.svg` (five-stage overview) and `fig5_mechanism.svg` were removed on the user's request.
+- `fig1_overview.svg` (five-stage overview), `fig5_mechanism.svg` and `fig_timeline.svg` (old Figure 1) were removed
+  on the user's request.
 - Encoding (`MARK` in `publication_figures.py`): standard ParT blue filled circle, constant LR grey open circle, PBT
   orange square, ensemble green diamond. Never join values of different seeds, samples or comparators by a line.
 - Main-text figures use the `@large` style (13 pt) for the 780 px column; SVGs are deterministic (`svg.hashsalt`).

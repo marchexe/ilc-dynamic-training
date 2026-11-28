@@ -352,48 +352,6 @@ def _rel(a, b):
 
 
 @large
-def fig_timeline():
-    """The results that changed the direction of the study, in time order (equal spacing; dates are labels).
-    Colour: which method was ahead at that point. Second date line: when the Test values were measured, where that
-    was well after the runs."""
-    o = data()['overview']
-    i, b, t, e = o['initial'], o['baseline'], o['train8m'], o['ensemble']
-    lead = sorted(-_rel(r[3], r[2]) for r in b[1:3])
-    pts = [  # (dates, trials, Test date or '', text, colour or None for no result)
-        ('Jul–Aug', 'set-up', '', 'First implementation:\ntwo defects, not used', None),
-        ('Sep 16–19', '#1–#4', 'Test: Oct 12', f'PBT {_word(_rel(i["pbt_800k"], i["const_800k"]))}\nthan constant LR', PBT),
-        ('Oct 14–21', '#10', 'Test: Nov 2', f'Training (8M):\nPBT {_word(_rel(i["pbt_8m"], i["const_8m"]))}', PBT),
-        ('Nov 3–4', '#12–#15', '', f'Constant LR tuned:\nPBT ahead by {lead[0]:.1f}–{lead[1]:.1f}%', CONST),
-        ('Nov 9', '#16', '', f'New seed and grid:\nPBT {_word(_rel(b[3][3], b[3][2]), 2)}', CONST),
-        ('Nov 10–13', '#18', '', f'Three seeds: PBT {abs(o["sel800k"]["mean_change"]):.2f}%\nbetter than standard ParT', PBT),
-        ('Nov 14–20', '#22–#24', '', f'Training (8M):\nPBT {_word(_rel(t["pbt"], t["std_3e3"]))}', STD),
-        ('Nov 19–23', '#25, #26', '', f'Two changes to PBT:\nstill {_word(_rel(t["probe_decay"], t["std_3e3"]))}', STD),
-        ('Nov 23–25', '#27, #28', '', f'Two models averaged:\n{abs(e["mean_change"]):.1f}% better', ENS),
-    ]
-    fig, ax = plt.subplots(figsize=(11.6, 3.55))
-    n = len(pts)
-    ax.plot([-0.35, n - 0.65], [0, 0], color='#c8c8cd', lw=2, zorder=1)
-    for k, (date, tr, test, text, col) in enumerate(pts):
-        ax.plot(k, 0, 'o', ms=11, color=col or '#b4b4ba', mfc=col or 'white', mec=col or '#b4b4ba' if col is None else 'white',
-                mew=2, zorder=3)
-        ax.text(k, -0.22, date, ha='center', va='top', fontsize=12, color=INK, fontweight='bold')
-        ax.text(k, -0.52, tr, ha='center', va='top', fontsize=11, color=MUTED)
-        if test:
-            ax.text(k, -0.80, test, ha='center', va='top', fontsize=10.5, color=MUTED, style='italic')
-        h = 0.45 if k % 2 == 0 else 1.45
-        ax.plot([k, k], [0.12, h - 0.08], color='#c8c8cd', lw=1, zorder=1)
-        ax.text(k, h, text, ha='center', va='bottom', fontsize=11.5, color=INK if col else MUTED, linespacing=1.3)
-    for x0, x1, lab in ((0, 0, 'set-up'), (1, 2, 'PBT against constant LR'), (3, 4, 'tuning the baseline'),
-                        (5, 5, 'Training (800k)'), (6, 7, 'Training (8M)'), (8, 8, 'ensembles')):
-        ax.plot([x0 - 0.38, x1 + 0.38], [-1.22, -1.22], color=MUTED, lw=1)
-        ax.text((x0 + x1) / 2, -1.33, lab, ha='center', va='top', fontsize=11, color=MUTED, style='italic')
-    ax.set_xlim(-0.65, n - 0.35)
-    ax.set_ylim(-1.7, 2.35)
-    ax.axis('off')
-    save(fig, 'fig_timeline.svg')
-
-
-@large
 def fig_pbt():
     """How one PBT decision works (windowed PBT, scripts/training/pbt/reference/windowed_v2.py): five models train
     at their own LR; at a decision the models are ranked on Validation; a model that lost two decisions in a row
@@ -566,7 +524,7 @@ def fig_ensemble_gain():
     save(fig, 'fig_ensemble_gain.svg')
 
 
-FIGURES = (fig_timeline, fig_pbt, fig_baseline, fig_lr, fig_changes, fig_ensemble_gain, fig_regimes, fig_ensemble)
+FIGURES = (fig_pbt, fig_baseline, fig_lr, fig_changes, fig_ensemble_gain, fig_regimes, fig_ensemble)
 
 if __name__ == '__main__':
     import sys

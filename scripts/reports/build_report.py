@@ -320,6 +320,56 @@ def figure(key, cls='fr'):
             f'{text(below[0]) if below else ""}</div><figcaption><b data-anchor="{fid}">Figure {n}. {title}</b>{text(cap)}</figcaption></figure>')
 
 
+_MARK = {  # inline glyphs with the encoding of the figures (MARK in publication_figures.py)
+    'const': '<svg class="mk" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="#fff" '
+             'stroke="#8a8a8f" stroke-width="1.8"/></svg>',
+    'std': '<svg class="mk" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#2b5797"/></svg>'}
+
+
+def _evidence(seeds):
+    return (f'<span class="evd">{"<i></i>" * seeds}{"one seed" if seeds == 1 else "three seeds"}</span>')
+
+
+def _bars(figdata):
+    """Stage 4: how much worse than standard ParT #24 each PBT run with Training (8M) is (seed 12345, Test (2.8M))."""
+    t8 = figdata['overview']['train8m']
+    rows = [('PBT', '#23', t8['pbt']), ('+ cool-down probes', '#25', t8['probe']),
+            ('+ final decay and higher LRs', '#26', t8['probe_decay'])]
+    vals = [(a, b, (v / t8['std_3e3'] - 1) * 100) for a, b, v in rows]
+    top = max(v for *_, v in vals)
+    bars = ''.join(f'<div class="bl">{a} <span>{xref(b)}</span></div><div class="bt"><i style="width:{v / top * 100:.1f}%">'
+                   f'</i></div><div class="bv">{v:.1f}%</div>' for a, b, v in vals)
+    return (f'<div class="res"><span class="val">PBT worse</span> <span class="cmp">than {_MARK["std"]}standard ParT '
+            f'{xref("#24")} (best of six models)</span>{_evidence(1)}</div><div class="bars" role="img" aria-label="'
+            + '; '.join(f'{b}: {v:.1f}% worse' for _, b, v in vals) + f'">{bars}</div>')
+
+
+def timeline(figdata):
+    """Figure 1: the five stages of the study (one per chapter) on a vertical spine; layout approved 2026-11-29."""
+    tl = X.TIMELINE
+    rows = [f'<div class="row pre"><div class="w">{tl["pre"][0]}</div><div class="sp"><span class="o"></span></div>'
+            f'<div class="tx wide">{tl["pre"][1]}</div></div>']
+    for p, name, did, train, found, results, note, why, nxt in tl['stages']:
+        ch = X.CHAPTERS[p - 1]
+        if results == 'BARS':
+            res = _bars(figdata)
+        else:
+            res = ''.join(f'<div class="res"><span class="val">{v}</span> <span class="cmp">{_MARK[m]}{xref(c)}</span>'
+                          f'{_evidence(s)}</div>' for v, m, c, s in results)
+            if len(results) > 1:
+                res = f'<div class="pair">{res}</div>'
+        rows.append(
+            f'<div class="row"><div class="w">{ch["when"]}<br><span class="tri">{xref(ch["trials"])}</span></div>'
+            f'<div class="sp"><a class="no" href="#phase-{p}" title="Chapter {p}: {_html.escape(ch["q"])}">{p}</a></div>'
+            f'<div class="tx"><h3>{name}</h3><p>{xref(did)}</p><p class="cond">{train}</p></div>'
+            f'<div class="rs"><p class="disc">{found}</p>{res}{f"<p class=nt>{xref(note)}</p>" if note else ""}</div></div>')
+        if nxt:
+            rows.append(f'<div class="row tr"><div class="w"></div><div class="sp"><span class="ar"></span></div>'
+                        f'<div class="tx wide"><b>Why next</b><em>{why}</em> <span>→ {nxt}</span></div></div>')
+    return (f'<figure class="tl wide" id="fig-1"><div class="prog">{"".join(rows)}</div><figcaption><b data-anchor="fig-1">'
+            f'Figure {FIGNO["timeline"]}. {tl["title"]}</b>{text(tl["caption"])}</figcaption></figure>')
+
+
 def side(main, note, cls=''):
     return f'<div class="fr tr{cls}"><div class="scroll">{main}</div><div class="cap">{note}</div></div>'
 
@@ -400,7 +450,7 @@ def body():
            'mistag is better. Samples, metric, budget and intervals: <a href="#setup-definitions">setup and definitions</a>.</p></div><nav class="toc" aria-label="Contents"><div class="h">The study in five questions'
            f'</div>{toc}<a href="#conclusions">Conclusions and limits</a><a href="#setup-definitions">Setup and '
            'definitions</a></nav></div>',
-           f'<div class="timeline" id="timeline">{figure("timeline", "wide")}</div>']
+           f'<div class="timeline" id="timeline">{timeline(figdata)}</div>']
     for k, ch in enumerate(X.CHAPTERS, 1):
         out.append(chapter(k, ch, X.CHAPTERS[k] if k < len(X.CHAPTERS) else None, figdata))
     limits = ''.join(f'<li>{text(x)}</li>' for x in X.LIMITS)
