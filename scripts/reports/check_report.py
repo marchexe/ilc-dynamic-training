@@ -83,7 +83,9 @@ def check_pages(site, full_site):
         if name == 'overview':
             order = ['fig-1'] + [report_text.FIGURES[key][1] for key in build_report.FIGNO if key != 'timeline']
             assert order == doc.figure_ids, 'Duplicate, missing or reordered semantic figure IDs'
-            for n, anchor in enumerate(order, 1):
+            assert 'data-anchor="fig-1">Research timeline' in source
+            for key, n in build_report.FIGNO.items():
+                anchor = report_text.FIGURES[key][1]
                 assert f'data-anchor="{anchor}">Figure {n}.' in source, (anchor, n)
         assert '{fig:' not in source
         if name == 'log':

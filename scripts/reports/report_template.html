@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Research progress report</title>
+<title>Adaptive Learning Rates for Particle Transformer Fine-Tuning · Research Progress Report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
@@ -175,6 +175,26 @@ figure:not(.tl) .caption-copy { font: 15.5px/1.5 var(--sans); }
 .ch>.fr {margin-block:26px}
 .ch {padding-top:18px;border-top:1px solid var(--rule)}
 .ch>.conditions {max-width:770px;margin-inline:auto}
+#timeline li.past::after {content:"";position:absolute;left:-14px;top:19px;height:100%;width:2px;background:var(--link);pointer-events:none}
+#timeline li::before {z-index:1}
+.stage-answer {max-width:770px;margin:8px auto 16px;font:500 clamp(18px,1.65vw,22px)/1.42 var(--serif);color:var(--ink)}
+#phase-1 h2,#phase-2 h2 {font-size:clamp(27px,2.7vw,36px)}
+.seed-results thead tr:first-child th[colspan] {text-align:center}
+.seed-results td.reduction,.trials td.delta {font-variant-numeric:tabular-nums;white-space:nowrap}
+.seed-results tr.mean {background:var(--tint)}
+.seed-results tr.mean th {font-weight:600}
+.trials td.delta {color:var(--ink);font-weight:600}
+@media screen and (min-width:951px) and (max-width:1199px) {
+ .report-layout {grid-template-columns:155px minmax(0,1fr);gap:24px}
+ #timeline li a {font-size:14px}
+}
+@media screen and (max-width:650px) {
+ .trials td.delta {grid-area:3/1/4/4}
+ .trials td.delta::before {content:"vs #24: ";font-weight:400}
+ .trials td.delta+td:last-child {grid-row:4}
+ .scroll .seed-results th,.scroll .seed-results td {padding:7px 2px;font-size:13px}
+ .seed-results tr.mean th {text-align:left}
+}
 @media screen and (max-width:950px) {
  .report-layout {display:block}
  #timeline {top:0;z-index:4;background:white;margin:0;max-height:none;overflow:visible;border-bottom:1px solid var(--rule)}
@@ -227,6 +247,15 @@ numbers as in <a href="results.html">results</a> and the run records.</footer>
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
   const select = timeline.querySelector('select');
   select.addEventListener('change', () => { location.href = select.value; });
+  // Short end sections can share one scroll position. Honour a direct destination
+  // there until the reader scrolls away from the bottom.
+  let endTarget = location.hash;
+  function destination(hash) { endTarget = hash; schedule(); }
+  addEventListener('hashchange', () => destination(location.hash));
+  timeline.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link) destination(link.hash);
+  });
   let frame = 0;
   let current = -1;
   function update() {
@@ -237,6 +266,10 @@ numbers as in <a href="results.html">results</a> and the run records.</footer>
     sections.forEach((section, i) => {
       if (atEnd || section.getBoundingClientRect().top <= line) index = i;
     });
+    if (atEnd && endTarget === '#conclusions' && document.getElementById('conclusions').getBoundingClientRect().bottom > 0) {
+      index = sections.findIndex(section => section.id === 'conclusions');
+    }
+    if (!atEnd && current >= 0) endTarget = '';
     if (index === current) return;
     current = index;
     links.forEach((link, i) => {
@@ -247,6 +280,7 @@ numbers as in <a href="results.html">results</a> and the run records.</footer>
     select.value = links[index].hash;
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  addEventListener('load', () => destination(location.hash));
   addEventListener('scroll', schedule, {passive:true});
   addEventListener('resize', schedule);
   new ResizeObserver(schedule).observe(document.querySelector('.article-column'));

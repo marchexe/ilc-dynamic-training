@@ -89,7 +89,7 @@ def check_page(page, base, name, width, shots, web_fonts):
 
 def check_timeline(page, base, width):
     page.goto(f'{base}/overview.html')
-    targets = ['summary', 'phase-0', *PHASES, 'conclusions']
+    targets = ['summary', 'phase-0', *PHASES, 'conclusions', 'setup-definitions']
     rail = page.locator('#timeline')
     select = rail.locator('select')
     active = rail.locator('a[aria-current="location"]')
@@ -101,7 +101,13 @@ def check_timeline(page, base, width):
     expect(page).to_have_url(f'{base}/overview.html#phase-4')
     for target in targets + targets[-2::-1]:
         section = page.locator('#' + target)
-        section.evaluate('el => el.scrollIntoView()')
+        if target in ('conclusions', 'setup-definitions'):
+            if select.is_visible():
+                select.select_option('#' + target)
+            else:
+                rail.locator(f'a[href="#{target}"]').click()
+        else:
+            section.evaluate('el => el.scrollIntoView()')
         expect(active).to_have_attribute('href', '#' + target)
         expect(select).to_have_value('#' + target)
         expect(rail.locator('li.past')).to_have_count(targets.index(target))
@@ -110,6 +116,9 @@ def check_timeline(page, base, width):
             table = section.locator('table:visible')
             expect(table).to_have_count(1)
             assert table.evaluate('el => el.scrollWidth <= el.parentElement.clientWidth + 1'), (width, target)
+    page.locator('#phase-3 > details').evaluate('d => d.open = true')
+    page.locator('#phase-3 > details').evaluate('d => d.scrollIntoView()')
+    expect(active).to_have_attribute('href', '#phase-3')
     page.goto(f'{base}/overview.html#fig-3')
     expect(active).to_have_attribute('href', '#phase-4')
 

@@ -109,8 +109,8 @@ ROWS = {
     '4': ('Sep 19', 'All five PBT members continued to 100 epochs', 'windowed100_s12345', '1.4% better than #2 with more training'),
     '10': ('Oct 14–21', 'Preregistered comparison, Training (8M)', 'test9m_windowed_pbt_v2__selected_best', '7.7% better than the grid (0.2572)'),
     '12': ('Nov 3', 'Constant LRs 1.4×10⁻⁵–3×10⁻⁵', 'fixed_high50_s12345', 'best at the highest rate again'),
-    '13': ('Nov 3–4', 'Constant LRs 3×10⁻⁵–8×10⁻⁵', 'fixed_ceiling50_s12345', 'lower than the earlier 50-epoch PBT runs on Training (800k)'),
-    '14': ('Nov 4', 'Constant LRs 8×10⁻⁵–3.2×10⁻⁴', 'fixed_top50_s12345', 'best rate inside the grid'),
+    '13': ('Nov 3–4', 'Constant LRs 3×10⁻⁵–8×10⁻⁵', 'fixed_ceiling50_s12345', 'lower Test mistag than #14 and the earlier 50-epoch PBT runs'),
+    '14': ('Nov 4', 'Constant LRs 8×10⁻⁵–3.2×10⁻⁴', 'fixed_top50_s12345', 'prespecified reference selected on Validation; best rate inside the grid'),
     '15': ('Nov 4', 'Fast PBT', 'windowed_fast50_s12345', '0.5% better than #13, 1.0% than #14'),
     '16': ('Nov 9', 'Seed 22345 and a re-centred grid', 'windowed_fast50_s22345', '0.47% worse than the grid (0.3027)'),
     '22': ('Nov 14–15', 'Standard ParT, start rates 10⁻⁵–10⁻³', 'standard_sel1m_8m_s12345', 'best at the highest start rate'),
@@ -119,7 +119,7 @@ ROWS = {
     '25': ('Nov 19–21', 'PBT with cool-down probes', 'pbt_probe_sel1m_8m_s12345', '5.4% worse than #24'),
     '26': ('Nov 20–23', 'Probes, final decay and higher rates', 'pbt_probe_decay_sel1m_8m_s12345', '2.7% worse than #24'),
 }
-TABLE_NOTE = 'Test (2.8M) mistag (%) of the model selected on Validation. The trial number opens the run records.'
+TABLE_NOTE = 'Mistag is absolute; comparisons are relative. Models were selected on Validation.'
 
 # Blocks of a chapter body, in reading order: ('fig', key), ('p', html), ('table', note), ('seed18', note),
 # ('seed28', note), ('note', id, html), ('analysis', summary, figure key, html after the figure).
@@ -150,7 +150,7 @@ CHAPTERS = [
                       'were updated although they should be frozen; an LR controller overwrote the LR set by PBT), and '
                       'these runs are excluded from comparisons. The September reference runs used deterministic '
                       'full epochs. The controller diagnostic (#5) retained the short-epoch setup.'),
-             ('table', TABLE_NOTE + ' Dates in the table refer to training. Test for #1–#4 was measured on 12 October. '
+             ('table', TABLE_NOTE + ' Trials #1–#4 use Test (2.8M); the #10 row uses the separate Test (9.0M). Dates refer to training. Test for #1–#4 was measured on 12 October. '
                        'The selected checkpoints of #10 were scored on Test (9.0M) on 25 October and on Test '
                        '(2.8M) on 3 November.'),
          ]),
@@ -295,49 +295,50 @@ SETUP = [  # (label, html): definitions, budget and uncertainty
 
 # Default reading path. The detailed stage records above retain the original evidence.
 STAGES = [
-    dict(title='Initial PBT experiments',
+    dict(title='Initial PBT',
+         answer='PBT initially beat the constant-rate baseline, but the winning constant rate was always the highest tested.',
          setup='Five starting rates, five models, 50 epochs. Every five epochs, eligible PBT members could copy the '
                'best model and mutate its learning rate.',
-         findings=['At both training scales the constant-rate winner was at the upper grid boundary. '
-                   'The selected PBT member had moved above it.',
+         findings=['The selected PBT member moved above the highest rate available to the constant-rate models.',
                    'At 100 epochs all five PBT members continued, versus two constant-rate models. '
                    'The cumulative budgets were 500 and 350 model-epochs, respectively.'],
          interpretation='I could not separate the effect of adaptation from access to higher rates. '
                         'I therefore extended the constant-rate grid before drawing a conclusion about PBT.'),
-    dict(title='Baseline retuning',
+    dict(title='Retuning',
+         answer='Higher constant rates narrowed the PBT advantage. The tested grids and seeds gave no consistent winner.',
          setup='Three progressively higher five-rate grids. Fast PBT widened the starting range and allowed '
                'twofold rate changes every two epochs.',
-         findings=['The middle grid beat the earlier PBT run. The third grid won on Validation, although the '
-                   'middle grid scored better on Test.',
-                   'With the re-centred grid, PBT won on Validation but lost on Test.'],
+         findings=['With the re-centred grid, PBT won on Validation but lost on Test.'],
          interpretation='The apparent PBT advantage depended on the baseline. The reversal in #16 changed '
                         'both grid and seed, so it could not identify the cause. I enlarged Validation and '
                         'compared fixed recipes across three seeds.'),
-    dict(title='Controlled comparison',
+    dict(title='Three-seed comparison',
+         answer='PBT reduced Test mistag by 0.81% on average against standard ParT across three seeds.',
          setup='Five models per method and 50 epochs per seed. Standard ParT held its starting rate for 35 epochs '
                'and decayed it over the last 15. The other arms used constant rates or fast PBT.',
-         findings=['PBT beat standard ParT on each seed. Its comparison with the constant grid was nearly tied '
-                   'on seed 22345, the only seed to select an interior constant rate.'],
-         interpretation='The small advantage was clearest against the standard schedule. Matching model and epoch '
+         findings=['Seed 22345 was the only seed to select an interior constant rate. The other two grids selected their highest rate.'],
+         interpretation='Matching model and epoch '
                         'counts did not give identical measured GPU costs. I took the standard ParT comparison '
                         'to the larger training sample.'),
-    dict(title='Scaling experiments',
+    dict(title='Scaling to 8M',
+         answer='On Training (8M), PBT remained behind standard ParT. The modifications narrowed the Test deficit '
+                'against the expanded reference from 12.4% to 2.7% on one seed.',
          setup='Five standard models versus five PBT members. A sixth standard model expanded the reference. '
                'The two corrective runs changed how PBT ranked members or how they trained.',
          findings=['Original PBT lowered its rates early. Standard ParT kept improving during final decay.',
-                   'Ranking disposable copies after a cool-down kept rates higher. Probes added 12% more training '
-                   'rows in #25 and 8.5% in #26.'],
+                   'Ranking disposable copies after a cool-down kept rates higher. Only the original population members were eligible for checkpoint selection.'],
          interpretation='Short ranking windows may favour immediate gains. The final run changed both the starting '
                         'rates and final decay, so it cannot distinguish their effects. With every tested variant '
                         'behind standard ParT on this seed, I turned to the existing standard models.'),
-    dict(title='Model ensembling',
+    dict(title='Ensembling',
+         answer='Averaging two standard ParT models reduced Test mistag by 5.01% on average against the better component across three seeds.',
          setup='Seven candidate ensembles and one single-model control on Validation. The selected pair averaged '
                'class probabilities from two standard ParT models with starting rates 0.003 and 0.001.',
          findings=['Within each seed the models shared a pretrained start and ordered training jets, but developed '
-                   'separate weights. The stronger component on Validation was also stronger on Test.',
+                   'separate weights.',
                    'The two repeat comparisons were fixed before training each new seed. The three-seed pooling '
                    'rule was added during the second seed, before the third started.'],
-         interpretation='Averaging helped on the development seed and on both repeats. Disagreement alone did not '
+         interpretation='Disagreement alone did not '
                         'identify useful partners in the exploratory pair analysis. All three seeds shared Test '
                         'jets, and deploying the pair requires a second forward pass per jet.'),
 ]
@@ -346,5 +347,5 @@ SHORT_CAPTIONS = {
     'baseline': 'Higher constant rates closed much of the initial gap on Test (2.8M). In the separate #16 comparison both the grid and the seed changed.',
     'seed_effect': 'Each seed compares the selected PBT checkpoint with two baselines on Test (2.8M). Right of zero favours PBT. Whiskers give paired 95% Test-sample intervals.',
     'trajectory': 'Validation (1M) mistag by epoch on seed 12345. Dots mark the checkpoints selected for Test, using the lowest member mistag for each PBT run.',
-    'ensemble': 'Each line joins the better single model to the ensemble on the same Test (2.8M) jets. Averaging reduced mistag on all three seeds.',
+    'ensemble': 'Each line joins the better single model to the ensemble on the same Test (2.8M) jets. The orange square marks the best tested PBT variant on the development seed.',
 }

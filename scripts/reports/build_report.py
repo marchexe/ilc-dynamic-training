@@ -313,8 +313,8 @@ import html as _html  # noqa: E402
 
 
 # Figure numbers follow reading order. Historical fragment identifiers stay attached to the same evidence.
-FIGNO = {key: i for i, key in enumerate((
-    'timeline', 'pbt', 'baseline', 'seed_effect', 'trajectory', 'changes', 'lr', 'regimes', 'ensemble', 'pairs'), 1)}
+FIGNO = {'pbt': 'S1', 'baseline': '1', 'seed_effect': '2', 'trajectory': '3',
+         'changes': 'S2', 'lr': 'S3', 'regimes': 'S4', 'ensemble': '4', 'pairs': 'S5'}
 
 # The principal figure for each chapter's question; other plots provide supporting context.
 CHAPTER_FIGURE = {2: 'baseline', 3: 'seed_effect', 4: 'trajectory', 5: 'ensemble'}
@@ -347,15 +347,15 @@ def figure(key, cls='fr', caption=None):
 
 
 def timeline():
-    entries = [('Overview', '', '#summary'), ('Implementation and debugging', 'July–August', '#phase-0')]
+    entries = [('Overview', '', '#summary'), ('Implementation', 'July–August', '#phase-0')]
     for ch, stage in zip(X.CHAPTERS, X.STAGES):
-        entries.append((f'Stage {ch["phase"]} · {stage["title"]}', ch['when'], f'#phase-{ch["phase"]}'))
-    entries += [('Interpretation and open questions', '', '#conclusions'), ('Experiment Log', '', 'log.html')]
+        entries.append((f'{ch["phase"]} · {stage["title"]}', ch['when'], f'#phase-{ch["phase"]}'))
+    entries += [('Interpretation', '', '#conclusions'), ('Setup and definitions', '', '#setup-definitions'), ('Experiment Log', '', 'log.html')]
     links = ''.join(f'<li><a href="{url}">{label}<small>{date}</small></a></li>' for label, date, url in entries)
     options = ''.join(f'<option value="{url}">{label}</option>'
                       for label, date, url in entries)
     return (f'<aside id="timeline"><figure class="tl" id="fig-1"><figcaption>'
-            f'<b data-anchor="fig-1">Figure 1. {X.TIMELINE["title"]}</b></figcaption>'
+            f'<b data-anchor="fig-1">Research timeline</b></figcaption>'
             f'<nav aria-label="Research chronology"><ol>{links}</ol>'
             f'<label class="stage-select">Section <select>{options}</select></label></nav></figure></aside>')
 
@@ -366,12 +366,26 @@ def table_block(main, note):
 
 def primary_table(ch, note):
     tests = registry()['test']
-    rows = ''.join(
-        f'<tr id="t{n}"><td class="n" data-anchor="t{n}"><a href="log.html#t{n}" title="Runs and configuration files of '
-        f'trial {n} in the experiment log">{n}</a></td><td class="d">{X.ROWS[n][0]}</td><td>{X.ROWS[n][1]}</td>'
-        f'<td class="v">{tests[X.ROWS[n][2]]["value"]:.4f}%<small class="sample">{tests[X.ROWS[n][2]]["sample"]}</small></td><td>{xref(X.ROWS[n][3])}</td></tr>' for n in ch['primary'])
-    table = ('<table class="trials"><caption>Primary experiments</caption><thead><tr><th class="n">#</th><th class="d">Date</th><th>Experiment</th>'
-             f'<th class="v">Mistag</th><th>Result</th></tr></thead><tbody>{rows}</tbody></table>')
+    scaling = ch['phase'] == 4
+    rows = []
+    for n in ch['primary']:
+        date, config, endpoint, comparison = X.ROWS[n]
+        result = tests[endpoint]
+        relative = ''
+        if scaling:
+            reference = tests[X.ROWS['24'][2]]['value']
+            delta = 100 * (result['value'] / reference - 1)
+            relative = f'<td class="delta">{delta:+.1f}%</td>' if n != '24' else '<td class="delta">Reference</td>'
+            comparison = {'22': 'original five-model reference', '23': '10.8% worse than #22 (five models each)',
+                          '24': 'expanded standard ParT reference; best of six on Validation',
+                          '25': 'probes added 12% training rows', '26': 'probes added 8.5% training rows'}[n]
+        rows.append(f'<tr id="t{n}"><td class="n" data-anchor="t{n}"><a href="log.html#t{n}">{n}</a></td>'
+                    f'<td class="d">{date}</td><td>{config}</td><td class="v">{result["value"]:.4f}%'
+                    f'<small class="sample">{result["sample"]}</small></td>{relative}<td>{xref(comparison)}</td></tr>')
+    delta_head = '<th>Change vs #24</th>' if scaling else ''
+    table = (f'<table class="trials"><caption>Primary experiments</caption><thead><tr><th class="n">#</th>'
+             f'<th class="d">Date</th><th>Experiment</th><th class="v">Mistag</th>{delta_head}<th>Result</th>'
+             f'</tr></thead><tbody>{"".join(rows)}</tbody></table>')
     return table_block(table, text(note))
 
 
@@ -401,16 +415,23 @@ def seed_results(phase, data):
     if phase == 3:
         trial = '18'
         seeds = data['overview']['sel800k']['seeds']
-        columns = [('Standard ParT', 'standard'), ('Constant LR', 'constant'), ('PBT', 'pbt')]
+        columns = [('Std. ParT', 'standard'), ('Const. LR', 'constant'), ('PBT', 'pbt')]
         grid = json.loads((ROOT / 'audit/pooled_constant_lr.json').read_text())
-        note = (f'Mean relative PBT change: {_ch(data["overview"]["sel800k"]["mean_change"])} than standard ParT; '
-                f'{_ch(grid["mean_change_percent"])} than the constant grid (retrospective pooled comparison).')
+        means = [-data['overview']['sel800k']['mean_change'], -grid['mean_change_percent']]
+        comparators = ['ParT', 'Grid']
+        note = 'Reductions use the unrounded Test mistags. The pooled constant-grid comparison is retrospective.'
         caption = '<a href="log.html#t18">#18</a> · Nov 10–13'
     else:
         trial = None
         seeds = data['overview']['ensemble']['seeds']
         columns = [('LR 0.003', 'better'), ('LR 0.001', 'other'), ('Ensemble', 'ensemble')]
-        note = 'The LR 0.003 component was better on Validation and Test for every seed.'
+        ensemble = data['overview']['ensemble']
+        means = [-ensemble['mean_change']]
+        comparators = ['Better model']
+        lo, hi = ensemble['mean_interval']
+        note = (f'The LR 0.003 component was better on Validation and Test for every seed. '
+                f'Paired 95% Test-sample interval for the mean reduction: {-hi:.2f}–{-lo:.2f}%.')
+
         caption = '#27–28 · Nov 23–25'
     head = ''.join(f'<th scope="col">{label}</th>' for label, _ in columns)
     rows = []
@@ -423,9 +444,17 @@ def seed_results(phase, data):
                 anchor = f' id="t{n}"'
             label += f' <a href="log.html#t{n}">#{n}</a>'
         values = ''.join(f'<td class="num">{seed[key]:.4f}</td>' for _, key in columns)
+        reductions = ([-seed['pbt_vs_standard']['change'], -seed['pbt_vs_constant']['change']]
+                      if phase == 3 else [-seed['change']])
+        values += ''.join(f'<td class="num reduction">{v:.2f}%</td>' for v in reductions)
         rows.append(f'<tr{anchor}><th scope="row">{label}</th>{values}</tr>')
-    table = (f'<table class="seed-results"><caption>{caption} · Test (2.8M) mistag (%)</caption>'
-             f'<thead><tr><th>Seed</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+    mean_cells = ''.join(f'<td class="num">{v:.2f}%</td>' for v in means)
+    rows.append(f'<tr class="mean"><th scope="row" colspan="4">Mean relative reduction</th>{mean_cells}</tr>')
+    head += ''.join(f'<th scope="col">vs {c}</th>' for c in comparators)
+    table = (f'<table class="seed-results"><caption>{caption} · Test (2.8M)</caption><thead>'
+             f'<tr><th rowspan="2">Seed</th><th colspan="3">Mistag (%)</th>'
+             f'<th colspan="{len(means)}">Relative reduction</th></tr><tr>{head}</tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table>')
     block = table_block(table, note)
     return f'<div id="t{trial}">{block}</div>' if trial else block
 
@@ -435,7 +464,7 @@ def chapter(k, ch, figdata):
     stage = X.STAGES[k-1]
     out = [f'<section class="ch" id="phase-{p}"><p class="kick">Stage {p} · {ch["when"]} · Trials {ch["trials"]}</p>'
            f'<h2 data-anchor="phase-{p}">{ch["q"]}</h2>'
-           f'<dl class="conditions"><dt>Samples and seeds</dt><dd>{ch["meta"]}</dd>'
+           f'<p class="stage-answer">{stage["answer"]}</p><dl class="conditions"><dt>Samples and seeds</dt><dd>{ch["meta"]}</dd>'
            f'<dt>Comparison</dt><dd>{stage["setup"]}</dd></dl>']
     for kind, *fields in ch['body']:
         if kind == 'table':
@@ -446,7 +475,8 @@ def chapter(k, ch, figdata):
     if principal:
         out.append(figure(principal, 'fr focal', X.SHORT_CAPTIONS[principal]))
     findings = ''.join(f'<li>{text(v)}</li>' for v in stage['findings'])
-    out.append(f'<div class="reading"><h3>Findings</h3><ul>{findings}</ul><h3>Interpretation</h3>'
+    observations = f'<ul>{findings}</ul>' if len(stage['findings']) > 1 else f'<p>{stage["findings"][0]}</p>'
+    out.append(f'<div class="reading">{observations}<h3>Interpretation</h3>'
                f'<p>{text(stage["interpretation"])}</p></div>'
                '<details class="analysis"><summary>Supporting experiments and technical detail</summary>')
     first = True
@@ -477,9 +507,9 @@ def body():
     figdata = json.loads(FIGDATA.read_text())
     meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in X.META)
     out = [f'<div class="report-layout">{timeline()}<div class="article-column">', '<header class="masthead"><p class="folio">Research progress report · July–November 2026 · marchexe</p>'
-           '<h1>Fine-tuning ParT for jet-flavour tagging</h1></header>'
+           '<h1>Adaptive Learning Rates for Particle Transformer Fine-Tuning</h1></header>'
            '<main><section id="summary"><p class="lead">I investigated whether adapting the learning rate during '
-           'fine-tuning could improve a pretrained Particle Transformer (ParT). Population Based Training (PBT) '
+           'fine-tuning could improve jet-flavour tagging with a pretrained Particle Transformer (ParT). Population Based Training (PBT) '
            'lets models copy successful members and change their rates as training proceeds.</p>'
            '<p class="measure">Relative changes in <a href="#setup-definitions">mistag</a> on Test (2.8M). Lower is better.</p>'
            '<ul class="findings"><li><b>Training (800k).</b> PBT improved on standard ParT by <b>0.81%</b> on average '
