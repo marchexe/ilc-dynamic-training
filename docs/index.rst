@@ -24,6 +24,7 @@ Current
 -------
 
 .. toctree::
+   :hidden:
    :maxdepth: 1
    :caption: Current
 
@@ -36,6 +37,7 @@ Shared definitions
 ------------------
 
 .. toctree::
+   :hidden:
    :maxdepth: 1
    :caption: Shared definitions
 
@@ -53,6 +55,7 @@ Phase I archive: adaptive learning rates
 ----------------------------------------
 
 .. toctree::
+   :hidden:
    :maxdepth: 1
    :caption: Phase I archive
 
