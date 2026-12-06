@@ -1,7 +1,7 @@
 .. _report:
 
-Research report and trial records
-=================================
+Phase I research report and trial records
+=========================================
 
 The `Research Report <overview.html>`_ follows the five experimental questions. The
 `Experiment Log <log.html>`_ records the configuration, results, interpretation and source

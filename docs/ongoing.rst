@@ -1,5 +1,7 @@
-Ongoing Research
-================
+Phase I Follow-Up Studies
+=========================
+
+These Phase I studies are complete or stopped. The current work is :doc:`tailselect`.
 
 The large-dataset comparison against fixed learning rates is complete. Its design, execution record and results are in
 :ref:`large-dataset-comparison`.

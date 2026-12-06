@@ -1,6 +1,6 @@
 """Minimal documentation build; never import training code or inspect runs."""
 
-project = "Adaptive Learning-Rate Training for ILC Jet-Flavour Tagging"
+project = "Fine-Tuning a Particle Transformer for ILC Jet-Flavour Tagging"
 extensions = [
     "sphinx.ext.extlinks",
     "sphinx.ext.githubpages",

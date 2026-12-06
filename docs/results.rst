@@ -1,5 +1,8 @@
-Results and Limitations
-=======================
+Phase I Results and Limitations
+===============================
+
+This page is part of the Phase I archive (adaptive learning rates). The current work is
+:doc:`tailselect`.
 
 Results give composite mistag in percent (lower is better). Percent changes are relative
 to the specified reference. :doc:`evaluation` defines the endpoints. The
@@ -8,8 +11,8 @@ these values to the original run, member, epoch and Test campaign.
 
 .. _pbt-vs-standard-part:
 
-PBT versus standard ParT training (current main result)
---------------------------------------------------------
+PBT versus standard ParT training (Phase I main result)
+-------------------------------------------------------
 
 **Result.** With three training seeds, the fast windowed PBT is better on Test (2.8M) than
 standard ParT training on every seed: 0.67%, 0.85% and 0.91% lower composite mistag, 0.81% on
