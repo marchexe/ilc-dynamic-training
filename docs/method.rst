@@ -14,7 +14,9 @@ charged and 75 neutral particle-flow candidates. The splits are defined in
 The tagger is a Particle Transformer with pair-interaction features (three attention
 blocks, eight heads, 128-dimensional embeddings), trained with Weaver
 (:repo:`networks/pretrained_sgv_particle_transformer.py`, :repo:`weaver-core`). The primary fine-tuning comparisons start from the same pretrained checkpoint (epoch 17 of an earlier training
-on a 2025-02 sample) and its optimizer state. Training epoch *t* is checkpoint epoch
+on a 2025-02 sample) and its optimizer state. Our supervising group pretrained this checkpoint;
+it was not trained in this project. The architecture is the Particle Transformer of Qu, Li and
+Qian (`arXiv:2202.03772 <https://arxiv.org/abs/2202.03772>`_). Training epoch *t* is checkpoint epoch
 17 + *t*. The random-start control (#20) instead numbered its first trained epoch 0.
 
 .. _training-contract:

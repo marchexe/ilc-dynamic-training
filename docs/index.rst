@@ -30,8 +30,8 @@ Current
 
    tailselect
 
-* :doc:`tailselect`: method, registered result, exploratory findings, limitations and the
-  running follow-up.
+* :doc:`tailselect`: origin of the pretrained model, method, verified result, prior work,
+  limitations and the running follow-up.
 
 Shared definitions
 ------------------

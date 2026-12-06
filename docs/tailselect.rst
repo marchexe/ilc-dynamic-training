@@ -7,13 +7,26 @@ Since December 2026 the study has changed its question. It no longer asks *how* 
 (learning-rate schedules, PBT). It asks *which jets* to train on. The learning-rate work is
 complete and is kept in the :ref:`archive <phase1-archive>`.
 
-Each result on this page has one of three labels:
+This page reports only **verified** results. For these, the test design and decision rule
+were fixed before the runs, and an independent check recomputed the result from the recorded
+predictions. Work that is still running is marked **ongoing** and has no result yet.
 
-* **Verified**: the test design and decision rule were fixed before the runs. An independent
-  check recomputed the result from the recorded predictions.
-* **Exploratory**: an analysis chosen after the result was known. It suggests explanations but
-  does not establish them.
-* **Ongoing**: the runs are not complete. No result is reported.
+Origin of the model and our contribution
+-----------------------------------------
+
+* **Architecture and software (prior work).** The tagger is the Particle Transformer (ParT) of
+  H. Qu, C. Li and S. Qian, *Particle Transformer for Jet Tagging*, ICML 2022
+  (`arXiv:2202.03772 <https://arxiv.org/abs/2202.03772>`_). Training uses the Weaver framework by
+  the same authors (`weaver-core <https://github.com/hqucms/weaver-core>`_), vendored with patches
+  in this repository.
+* **Pretrained model (prior work, not trained in this project).** All fine-tuning starts from a
+  ParT checkpoint that our supervising group pretrained for ILC b/c/light tagging. We used its
+  epoch-17 state, trained on an earlier (2025-02) SGV sample (:ref:`data-and-model`).
+* **Simulation (prior work).** Events are simulated with the SGV fast detector simulation
+  (M. Berggren, `arXiv:1203.0217 <https://arxiv.org/abs/1203.0217>`_).
+* **This project.** We designed and ran the fine-tuning studies on this site: the learning-rate
+  studies (Phase I archive), the TailSelect data-selection method and its compute- and
+  mixture-matched comparison, and the evaluation protocol with its pre-registered decision rule.
 
 Method
 ------
@@ -91,35 +104,33 @@ mistags. The pre-registered decision rule used a practical margin of ±1 log %.
    T − R is negative at all eight working points.
    :download:`PDF <_static/tailselect/fig2_working_points.pdf>`
 
-Exploratory findings
---------------------
-
-* On a separate set of unused development jets, T − R was −3.72 ± 0.41 log %. This repeats
-  the registered value but uses the same production.
-* A large part of the gain (27–77%, depending on the working point) is at jets that the
-  *starting* model classified correctly. Fine-tuning with random jets makes some of them new
-  mistags; fine-tuning with tail jets makes fewer of them. This split was chosen after the
-  result was known.
-* In practice the tail is close to one loose working point per flavour. For b and light jets it
-  is almost the same set as the "hardest examples" by a generic difficulty score (EL2N). For c
-  jets the two sets differ.
-
 Relation to earlier work
 ------------------------
 
-Training on difficult examples and correcting the mixture with weights are established ideas:
-hard-example mining in object detection, importance sampling in survey statistics and Monte
-Carlo, and data pruning by difficulty scores. The contribution here is narrower. It is a
-controlled test, with the same expected mixture and compute, of operating-point-aware data
-selection for jet-flavour tagging, with a pre-registered decision rule.
+Training on difficult examples and correcting the training mixture with weights are
+established ideas. TailSelect builds on them and does not claim to introduce them:
+
+* bootstrapping of hard negatives at a target false-positive rate (Viola and Jones, 2001) and
+  online hard-example mining (Shrivastava, Gupta and Girshick, CVPR 2016,
+  `arXiv:1604.03540 <https://arxiv.org/abs/1604.03540>`_);
+* importance sampling with unbiased weights, in survey statistics (Horvitz and Thompson, 1952)
+  and for neural-network training (Katharopoulos and Fleuret, ICML 2018,
+  `arXiv:1803.00942 <https://arxiv.org/abs/1803.00942>`_);
+* data selection and pruning by example difficulty, for example EL2N (Paul, Ganguli and
+  Dziugaite, NeurIPS 2021, `arXiv:2107.07075 <https://arxiv.org/abs/2107.07075>`_).
+
+Our contribution is narrower. It is a controlled test of selection by working point for
+jet-flavour tagging: the expected mixture and the compute are the same as for random
+addition, the scoring model is the fine-tuning start point, and the decision rule was
+fixed before the runs.
 
 Limitations
 -----------
 
 * One simulation (SGV), one architecture (ParT) and one training size (800k).
 * The evaluation jets are unseen rows of the same production, not independent events.
-* The mechanism is not established: the gain can come from the selection or from more distinct
-  difficult jets.
+* Why it works is not established. The gain can come from the selection itself or from more
+  distinct difficult jets.
 * No model weights are published.
 
 Ongoing: follow-up control
