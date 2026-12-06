@@ -32,6 +32,7 @@ Method
 ------
 
 .. figure:: _static/tailselect/fig6_schematic.png
+   :target: _static/tailselect/fig6_schematic.png
    :alt: Six steps: unused pool, score once, working-point tail, uniform draw, weights, fine-tune
    :width: 100%
 
@@ -90,6 +91,7 @@ mistags. The pre-registered decision rule used a practical margin of ±1 log %.
      - practically better
 
 .. figure:: _static/tailselect/fig1_contrasts.png
+   :target: _static/tailselect/fig1_contrasts.png
    :alt: Estimates and 95% intervals for T−R, R−B and T−B, with the six seed values as dots
    :width: 100%
 
@@ -97,6 +99,7 @@ mistags. The pre-registered decision rule used a practical margin of ±1 log %.
    seeds; grey band: the ±1 log % margin. :download:`PDF <_static/tailselect/fig1_contrasts.pdf>`
 
 .. figure:: _static/tailselect/fig2_working_points.png
+   :target: _static/tailselect/fig2_working_points.png
    :alt: T−R and R−B at each of the eight working points; all values are negative
    :width: 100%
 
