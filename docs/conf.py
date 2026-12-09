@@ -43,7 +43,13 @@ rst_epilog = f".. |build_commit| replace:: ``{_commit()}``\n"
 today_fmt = "%d %B %Y"
 html_last_updated_fmt = "%d %B %Y"
 # The hand-written pages in _extra are invisible to linkcheck; check them separately.
-linkcheck_ignore = [r"^overview\.html", r"^log\.html"]
+linkcheck_ignore = [
+    r"^overview\.html",
+    r"^log\.html",
+    # Links into this repository (about 100) are many requests to one host and are rate-limited; they are
+    # fixed commit links and are checked locally before each release.
+    r"^https://github\.com/marchexe/ilc-dynamic-training/(blob|tree)/",
+]
 linkcheck_timeout = 15
 linkcheck_retries = 1
 linkcheck_workers = 8
