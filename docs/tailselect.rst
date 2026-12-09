@@ -134,7 +134,11 @@ Limitations
 -----------
 
 * One simulation (SGV), one architecture (ParT) and one training size (800k).
-* The evaluation jets are unseen rows of the same production, not independent events.
+* The evaluation jets are unseen rows of the same production, not independent events. They come
+  from the same generated samples as the pool. If jets of one event are split between the pool
+  and the evaluation rows, the selection could gain through correlated partner jets. That
+  would inflate the effect sizes themselves, not only their precision. Only independently
+  generated events can exclude this.
 * All runs fine-tune from one starting checkpoint, and the same checkpoint defines the tail.
   A second starting model has not been tested.
 * Why it works is not established. The follow-up below favours more distinct difficult jets
@@ -188,12 +192,9 @@ M vs T2. These data therefore do not show that 200,000 tail jets are equivalent 
 practically better than, 600,000 random jets. The random comparison is also limited to 600,000
 added jets per flavour by the data loader.
 
-Comparison with established methods: awaiting review
-----------------------------------------------------
+Comparison with established methods: not yet reported
+-----------------------------------------------------
 
 A third registered campaign compares TailSelect with adding the whole tail, with selection by
 a standard difficulty score (EL2N), with oversampling of difficult jets and with a focal loss.
-Its training has ended. One of its 24 runs did not complete, because another job started on
-the same GPU and took more than half of its memory; as registered, the readout excludes that run and
-reports the reduced design. The registered readout has been computed and is awaiting an
-independent review; its result will be added here after that review.
+It is under independent review. No result of this campaign is reported on this site.

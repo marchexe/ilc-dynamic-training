@@ -20,9 +20,11 @@ average (95% interval 0.34–1.34%, test sampling only). It is better at seven o
 working points on average. PBT also has a lower mistag than the tuned constant-LR grid on all
 three seeds (0.65%, 0.03% and 0.94%), but on seed 22345 the difference is negligible (95%
 interval −0.74% to +0.57%). This is a numerical improvement on every seed, not an established,
-practically meaningful advantage over tuned constant-LR training. With Training (8M), on one seed, the result reverses: PBT is 12.4% worse than standard ParT
-(:ref:`pbt-vs-standard-part-8m`). Fixes close most but not all of that gap
-(:ref:`probe-scored-pbt`). The late training–Validation loss gap is larger in the 800k example. Its role in the
+practically meaningful advantage over tuned constant-LR training. With Training (8M), on one
+seed, the result reverses, and the size of the deficit depends on the comparator. The original PBT is 10.8% worse than the five-model standard scan of the same
+seed (#22) and 12.4% worse than a later single standard model with start LR 3×10⁻³ (#24)
+(:ref:`pbt-vs-standard-part-8m`). Fixes close most but not all of that gap: after them PBT is
+1.2% and 2.7% worse against the same two comparators (:ref:`probe-scored-pbt`). The late training–Validation loss gap is larger in the 800k example. Its role in the
 PBT difference is an untested hypothesis (:ref:`no-overfitting-at-8m`).
 
 **Runs.** Each seed has three runs. All start from the same pretrained checkpoint, train on the
@@ -215,7 +217,10 @@ before its run started (:repo:`configs/prepared/holdout_sel1m_probe_v1`,
    as described in :ref:`prediction-ensemble`.
 
 Against #22 the probe run was 3.92% worse. Against #24 it was 5.43% worse. The next run
-changed both the final decay and the LR range, reducing the deficit against #24 to 2.7%.
+changed both the final decay and the LR range, reducing the deficit against #24 to 2.7% and
+against #22 (0.1635) to 1.2%. The scan comparison is the primary one. #24 was added
+afterwards, at a learning rate above the scan's range that was chosen after the scan results
+were seen.
 Their individual contributions are unresolved. Probe work added about 12% and 8.5% respectively
 to the number of training examples processed.
 

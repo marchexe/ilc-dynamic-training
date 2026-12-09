@@ -11,8 +11,8 @@ jets. In a pre-registered comparison over six seeds, TailSelect lowered the comp
 3.68 log % (standard error 0.38) against random addition, at all eight working points. The
 evaluation jets were unseen rows of the same simulated production, not independent events. A
 verified follow-up found that 200,000 tail jets plus 400,000 random jets beat 600,000 random
-jets by 1.85 log % (standard error 0.35). A comparison with established methods has finished
-training; its result will be added after an independent review.
+jets by 1.85 log % (standard error 0.35). A comparison with established methods is under
+independent review and is not reported here.
 See :doc:`tailselect`.
 
 **Phase I (July–November 2026): how to train.** Population Based Training (PBT) of the learning
@@ -35,7 +35,7 @@ Current
    tailselect
 
 * :doc:`tailselect`: origin of the pretrained model, method, verified results, prior work,
-  limitations and the comparison with established methods (awaiting review).
+  limitations and the status of the comparison with established methods.
 
 Shared definitions
 ------------------
