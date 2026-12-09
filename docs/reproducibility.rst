@@ -102,6 +102,50 @@ repository root. The originals check also requires the local experiment archives
 :repo:`AUDIT_STATUS.md` gives the CPU prediction, bootstrap and browser replay commands.
 The :ref:`report-runs` downloads contain the run table and the full registry.
 
+Phase II records (TailSelect)
+-----------------------------
+
+Each verified TailSelect campaign has a path-free summary record:
+:repo:`published/results/tailselect/tailselect_summary.json` and
+:repo:`published/results/tailselect/tailall_summary.json`. A record contains, for every
+registered contrast, the per-seed values, the event-sampling standard error, the training
+standard deviation that was used, the interval and its definition, the registered outcome, and
+the verification verdict with the registration identifiers. Predictions, paths and evaluation
+rows are not published.
+
+Every published number follows from the record with the registered rule:
+
+* estimate: mean of the per-seed values :math:`d_s` (log %, negative = fewer mistags);
+* training spread: :math:`\sigma = \max(\sqrt{2}\times 0.54,\ \mathrm{SD}(d_s))` log %;
+* standard error: :math:`\mathrm{SE} = \sqrt{\mathrm{SE}_\mathrm{event}^2 + \sigma^2/n}` with
+  :math:`n` seeds;
+* interval: estimate :math:`\pm z\,\mathrm{SE}`, with the normal quantile :math:`z` of the level
+  stated in ``interval_definition``;
+* outcome: "practically better" if the whole interval is below −1 log %.
+
+The following script needs only the Python standard library. Run it from the repository root;
+it recomputes the estimates, standard errors and intervals and prints them next to the recorded
+intervals. They agree to within 0.01 log %, because the record stores its inputs rounded to three
+decimals.
+
+.. code-block:: python
+
+   import json, math, statistics as st
+   from pathlib import Path
+
+   for camp in ("tailselect", "tailall"):
+       rec = json.loads(Path(f"published/results/tailselect/{camp}_summary.json").read_text())
+       for group in ("primary", "secondary"):
+           for name, c in rec[group].items():
+               d = list(c["per_seed_log_percent"].values())
+               sigma = max(math.sqrt(2) * 0.54, st.stdev(d))
+               se = math.sqrt(c["event_se"] ** 2 + sigma ** 2 / len(d))
+               level = float(c["interval_definition"].rsplit("level ", 1)[1].rstrip(")"))
+               z = st.NormalDist().inv_cdf(0.5 + level / 2)
+               est = st.mean(d)
+               print(f"{camp:10s} {name:5s} {est:+.2f} SE {se:.2f} "
+                     f"[{est - z * se:+.2f}, {est + z * se:+.2f}]  recorded {c['interval']}")
+
 Completed runs are never modified. A continuation is a new run that pins the source
 manifest hash. Frozen protocols are never edited; changes are recorded as revisions citing
 the original hash (for example :repo:`configs/prepared/stage3_train8m_v1/gate_revision_1.json`,

@@ -1,5 +1,8 @@
 """Minimal documentation build; never import training code or inspect runs."""
 
+import os
+import subprocess
+
 project = "Fine-Tuning a Particle Transformer for ILC Jet-Flavour Tagging"
 extensions = [
     "sphinx.ext.extlinks",
@@ -18,3 +21,20 @@ html_theme_options = {
 html_title = project
 html_static_path = ["_static"]
 html_extra_path = ["_extra"]
+
+
+def _commit():
+    sha = os.environ.get("GITHUB_SHA", "")
+    if not sha:
+        try:
+            sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            sha = "unknown"
+    return sha.strip()[:7] or "unknown"
+
+
+rst_epilog = f".. |build_commit| replace:: ``{_commit()}``\n"
+today_fmt = "%d %B %Y"
+html_last_updated_fmt = "%d %B %Y"
+# The hand-written pages in _extra are invisible to linkcheck; check them separately.
+linkcheck_ignore = [r"^overview\.html", r"^log\.html"]

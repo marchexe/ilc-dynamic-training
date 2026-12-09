@@ -9,7 +9,10 @@ complete and is kept in the :ref:`archive <phase1-archive>`.
 
 This page reports only **verified** results. For these, the test design and decision rule
 were fixed before the runs, and an independent check recomputed the result from the recorded
-predictions. Work that is still running is marked **ongoing** and has no result yet.
+predictions. Work that is still running is marked **ongoing** and has no result yet. The
+numbers on this page, with the per-seed values and the registration identifiers, are in
+:repo:`published/results/tailselect/tailselect_summary.json` and
+:repo:`published/results/tailselect/tailall_summary.json`.
 
 Origin of the model and our contribution
 -----------------------------------------
@@ -132,14 +135,65 @@ Limitations
 
 * One simulation (SGV), one architecture (ParT) and one training size (800k).
 * The evaluation jets are unseen rows of the same production, not independent events.
-* Why it works is not established. The gain can come from the selection itself or from more
-  distinct difficult jets.
-* No model weights are published.
+* All runs fine-tune from one starting checkpoint, and the same checkpoint defines the tail.
+  A second starting model has not been tested.
+* Why it works is not established. The follow-up below favours more distinct difficult jets
+  over general regularisation, but whether *difficulty* matters, rather than diversity of any
+  added subset, has not been tested.
+* Fine-tuned model weights are not published. The repository contains the pretrained starting
+  checkpoint of the supervising group (``checkpoints/pretrained/``).
 
-Ongoing: follow-up control
---------------------------
+Follow-up control: tail jets against more random jets (verified)
+-----------------------------------------------------------------
 
-A second registered campaign, with six seeds, is running. It asks whether the gain needs the
-tail selection or only more added jets. It compares 600,000 random added jets, 200,000 tail
-jets plus 400,000 random jets, and a repeat of TailSelect. The result will be added here after
-its independent check.
+A second registered campaign (six seeds, 18 runs, the same evaluation rows) asked whether the
+gain needs the tail selection or only more added jets. All arms have the same compute and the
+same expected training mixture:
+
+* **D**: Training (800k) plus 600,000 random unused jets per flavour.
+* **M**: Training (800k) plus 200,000 tail jets and 400,000 random jets per flavour.
+* **T2**: a repeat of TailSelect (T). It reproduced T bit for bit on all six seeds.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 15 35
+
+   * - Comparison
+     - Change (log %)
+     - Standard error
+     - Registered outcome
+   * - M vs D (primary)
+     - −1.85
+     - 0.35
+     - practically better
+   * - T2 vs D
+     - −1.06
+     - 0.35
+     - better; size unresolved (not robust, see below)
+   * - M vs T2
+     - −0.79
+     - 0.33
+     - better; size unresolved (not robust, see below)
+
+M − D is negative at all eight working points. With the registered normal-quantile rule its 95%
+interval is −2.54 to −1.17 log %, entirely below the −1 log % margin. With a more conservative
+t-quantile for six seeds the upper end would be −0.96, so the "practically better" outcome
+depends on the registered quantile.
+
+The intervals of the two secondary comparisons are simultaneous over both. Adding the 200,000
+tail jets alone (T2) gave fewer mistags than adding 600,000 random jets (D), by 1.06 log %, but
+the size of this difference is not resolved: its interval (−1.85 to −0.27 log %) extends to both
+sides of the −1 log % margin, and with a t-quantile it includes zero, as does the interval of
+M vs T2. These data therefore do not show that 200,000 tail jets are equivalent to, or
+practically better than, 600,000 random jets. The random comparison is also limited to 600,000
+added jets per flavour by the data loader.
+
+Comparison with established methods: awaiting review
+----------------------------------------------------
+
+A third registered campaign compares TailSelect with adding the whole tail, with selection by
+a standard difficulty score (EL2N), with oversampling of difficult jets and with a focal loss.
+Its training has ended. One of its 24 runs did not complete, because another job started on
+the same GPU and took more than half of its memory; as registered, the readout excludes that run and
+reports the reduced design. The registered readout has been computed and is awaiting an
+independent review; its result will be added here after that review.

@@ -1,0 +1,100 @@
+{
+ "campaign": "tailselect",
+ "unit": "log % = 100 * ln(composite_A / composite_B); negative = A has fewer mistags",
+ "evaluation_rows": 6000000,
+ "evaluation_nature": "unseen rows of the same simulated production; not verified independent events",
+ "seeds": [
+  71345,
+  81345,
+  91345,
+  101345,
+  111345,
+  121345
+ ],
+ "replicates": 1000,
+ "bootstrap_seed": 20261204,
+ "holm_note": "primary: one contrast, level 0.95; secondary family: Holm over the estimable contrasts, intervals at level 1 - 0.05/2",
+ "primary": {
+  "T-R": {
+   "estimate_log_percent": -3.676,
+   "se": 0.378,
+   "event_se": 0.214,
+   "training_sd_used": 0.764,
+   "training_sd_from_floor": true,
+   "interval": [
+    -4.417,
+    -2.935
+   ],
+   "interval_definition": "simultaneous over 1 contrasts (Bonferroni, level 0.9500)",
+   "outcome": "A practically better",
+   "margin_log_percent": 1.0,
+   "per_seed_log_percent": {
+    "71345": -3.814,
+    "81345": -3.348,
+    "91345": -3.466,
+    "101345": -2.931,
+    "111345": -4.239,
+    "121345": -4.258
+   }
+  }
+ },
+ "secondary": {
+  "R-B": {
+   "estimate_log_percent": -2.412,
+   "se": 0.356,
+   "event_se": 0.173,
+   "training_sd_used": 0.764,
+   "training_sd_from_floor": true,
+   "interval": [
+    -3.211,
+    -1.613
+   ],
+   "interval_definition": "simultaneous over 2 contrasts (Bonferroni, level 0.9750)",
+   "outcome": "A practically better",
+   "margin_log_percent": 1.0,
+   "per_seed_log_percent": {
+    "71345": -2.233,
+    "81345": -2.426,
+    "91345": -2.757,
+    "101345": -2.839,
+    "111345": -1.89,
+    "121345": -2.327
+   }
+  },
+  "T-B": {
+   "estimate_log_percent": -6.088,
+   "se": 0.424,
+   "event_se": 0.287,
+   "training_sd_used": 0.764,
+   "training_sd_from_floor": true,
+   "interval": [
+    -7.038,
+    -5.138
+   ],
+   "interval_definition": "simultaneous over 2 contrasts (Bonferroni, level 0.9750)",
+   "outcome": "A practically better",
+   "margin_log_percent": 1.0,
+   "per_seed_log_percent": {
+    "71345": -6.047,
+    "81345": -5.774,
+    "91345": -6.223,
+    "101345": -5.769,
+    "111345": -6.128,
+    "121345": -6.585
+   }
+  }
+ },
+ "independent_verification": {
+  "verdict": "PASS",
+  "result_sha256": "5dae68d64e9c8816"
+ },
+ "registration": {
+  "protocol_sha256": "750727e36da84bf683877c645f1dc4c5088c68c20e330d05c4053bc9f0de614e",
+  "freeze_commit": "c883c1bb782923d92918cd836c7468cfb39d88d4",
+  "freeze_recorded_at": "2026-12-05T20:21:40.084817+00:00",
+  "earlier_freeze_commits": [
+   "938cecae9f8eab63deacb3cf0c6ec399693c907c"
+  ]
+ },
+ "source": "research records of the project (not public); values copied by script, rounded to 3 decimals"
+}
