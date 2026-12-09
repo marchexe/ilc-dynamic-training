@@ -1,0 +1,20 @@
+# Tests that cannot pass in a clean public clone. One test id per line; text after " # " is the reason.
+# scripts/ci/run_tests.py skips exactly these ids and lists them. Run the full suite with
+# `python -m unittest discover -s tests -t .` on the original machine layout to include them.
+#
+# Registered Stage 2A, 2B and 3 protocols embed the absolute checkout path /data/suehara/part/march, so these
+# tests only pass in a checkout at that path (frozen records are never rewritten to relocate them).
+tests.test_stage2a_provenance_revision.Stage2AProvenanceRevisionTest.test_committed_revision_is_pinned_and_recoverable # registered absolute paths
+tests.test_stage2a_provenance_revision.Stage2AProvenanceRevisionTest.test_any_other_difference_fails # registered absolute paths
+tests.test_stage2a_holdout.LaunchSafetyTest.test_busy_cluster_has_clear_exit_and_no_cpu_or_tmux_fallback # registered absolute paths; local datasets
+tests.test_stage2a_holdout.LaunchSafetyTest.test_complete_dry_run_never_starts_tmux_or_subprocess_inference # registered absolute paths; local datasets
+tests.test_stage2a_holdout.LaunchSafetyTest.test_verified_completed_campaign_does_not_require_free_gpus # registered absolute paths; local datasets
+tests.test_stage2b_train8m.ParityAndConfigTest.test_drafts_never_fall_back_to_other_data # needs the local 10M-jet dataset directory
+tests.test_stage3_campaign.AnalysisTest.test_complete_matched_campaign_reports_preregistered_endpoints # registered absolute paths
+tests.test_stage3_campaign.AnalysisTest.test_configuration_check_undoes_only_the_recorded_baseline # registered absolute paths
+tests.test_stage3_campaign.AnalysisTest.test_interim_is_labelled_and_never_compares_the_test # registered absolute paths
+tests.test_stage3_campaign.AnalysisTest.test_unmatched_budget_nondeterminism_incomplete_and_nonfinite_are_invalid # registered absolute paths
+tests.test_stage3_campaign.LauncherTest.test_on_node_phase_order_and_failure_handling # registered absolute paths
+tests.test_stage3_campaign.ProtocolTest.test_frozen_protocol_is_unchanged_and_matches_current_inputs # registered absolute paths
+# Needs a private run record that is not in the repository.
+tests.test_controller_replay.Representative60kShadowConfigTest.test_membership_is_the_qualified_representative_60k_manifest # needs runs/eval/proxy_qualification_v1/proxy_sets.json
