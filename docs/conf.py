@@ -26,6 +26,7 @@ html_theme_options = {
 }
 html_title = project
 html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 html_extra_path = ["_extra"]
 
 

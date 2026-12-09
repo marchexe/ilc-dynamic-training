@@ -1,0 +1,29 @@
+/* Landing page: two research directions side by side; one column on narrow screens. */
+.directions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem;
+}
+.direction {
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1.1rem 1rem;
+  background: var(--color-background-secondary);
+}
+.direction h2 { margin-top: 0; font-size: 1.25rem; }
+.direction .tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+  border: 1px solid var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+.direction .tag.archive { border-color: var(--color-foreground-muted); color: var(--color-foreground-muted); }
+.direction .finding { font-weight: 600; }
+.direction ul { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+.glance { overflow-x: auto; }

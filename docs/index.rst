@@ -2,40 +2,55 @@ Fine-Tuning a Particle Transformer for ILC Jet-Flavour Tagging
 ==============================================================
 
 A pretrained Particle Transformer (ParT) separates b, c and light-quark jets in simulated ILC
-events. The study fine-tunes it to lower the background mistag at fixed signal efficiency.
+events. This study fine-tunes it to lower the background mistag at fixed signal efficiency. It
+has two research directions. They ask different questions and are documented separately.
 
-**Current work: which jets to train on.** TailSelect adds 200,000 unused simulated jets per
-flavour from the *tail*: background jets that the starting model scores close to the working-point
-cuts. Weights keep the expected training mixture and the compute the same as adding 200,000 random
-jets. In a pre-registered comparison over six seeds, TailSelect lowered the composite mistag by
-3.68 log % (standard error 0.38) against random addition, at all eight working points. The
-evaluation jets were unseen rows of the same simulated production, not independent events. A
-verified follow-up found that 200,000 tail jets plus 400,000 random jets beat 600,000 random
-jets by 1.85 log % (standard error 0.35). A comparison with established methods is under
-independent review and is not reported here.
-See :doc:`tailselect`.
+.. raw:: html
 
-**Phase I (July–November 2026): how to train.** Population Based Training (PBT) of the learning
-rate gave no reliable gain (changes in relative %). With Training (800k), PBT reduced Test
-mistag by 0.81% against standard ParT on average over three seeds; the smallest gain against a
-constant-LR grid was 0.03%. With Training (8M), PBT was 10.8% worse than the standard scan of
-the same seed, and 1.2% worse after later changes; against a later single standard model at a
-higher learning rate it was 12.4% and 2.7% worse. Averaging the predictions of two standard
-models gave a 5.01% mean reduction against the better component over three seeds. These results are complete and kept in the
-:ref:`archive <phase1-archive>`.
+   <div class="directions">
+   <section class="direction" aria-labelledby="dir-tailselect">
+   <h2 id="dir-tailselect">TailSelect <span class="tag">current</span></h2>
+   <p><em>Which extra training jets lower the mistag at equal compute?</em></p>
+   <p class="finding">Adding 200,000 tail jets per flavour beat adding 200,000 random jets by
+   3.68 log % (standard error 0.38), at all eight working points.</p>
+   <ul>
+   <li>Pre-registered, six seeds, mixture and compute matched.</li>
+   <li>200,000 tail plus 400,000 random jets beat 600,000 random jets by 1.85 log % (standard error 0.35).</li>
+   <li>Evaluation on unseen rows of the same simulated production, not independent events.</li>
+   </ul>
+   <p><a href="tailselect.html">Read the TailSelect page</a></p>
+   </section>
+   <section class="direction" aria-labelledby="dir-pbt">
+   <h2 id="dir-pbt">Adaptive learning rates (PBT) <span class="tag archive">Phase I, complete</span></h2>
+   <p><em>Does Population Based Training of the learning rate beat standard training?</em></p>
+   <p class="finding">No reliable gain: 0.81% better than standard ParT with Training (800k), 10.8% worse with Training (8M).</p>
+   <ul>
+   <li>Against a tuned constant-LR grid the 800k gain was 0.03% to 0.94%.</li>
+   <li>With Training (8M) the deficit was 1.2% after later changes (scan) and 2.7% (later single model).</li>
+   <li>Averaging two standard models lowered the mistag by 5.01% against the better one.</li>
+   </ul>
+   <p><a href="pbt.html">Read the PBT summary</a></p>
+   </section>
+   </div>
 
-Current
--------
+The TailSelect numbers are in log %, the PBT numbers in relative % (:doc:`evaluation`). The
+TailSelect evaluation jets were unseen rows, not independent events. A comparison of TailSelect
+with established methods is under independent review and is not reported here.
+
+Research directions
+-------------------
 
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Current
+   :caption: Research directions
 
    tailselect
+   pbt
 
 * :doc:`tailselect`: origin of the pretrained model, method, verified results, prior work,
   limitations and the status of the comparison with established methods.
+* :doc:`pbt`: question, main comparisons and what the evidence does not show.
 
 Shared definitions
 ------------------
@@ -55,13 +70,13 @@ Shared definitions
 
 .. _phase1-archive:
 
-Phase I archive: adaptive learning rates
-----------------------------------------
+PBT records (Phase I archive)
+-----------------------------
 
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Phase I archive
+   :caption: PBT records (Phase I)
 
    report
    results
