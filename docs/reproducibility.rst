@@ -106,8 +106,8 @@ Phase II records (TailSelect)
 -----------------------------
 
 Each verified TailSelect campaign has a path-free summary record:
-:repo:`published/results/tailselect/tailselect_summary.json` and
-:repo:`published/results/tailselect/tailall_summary.json`. A record contains, for every
+:head:`published/results/tailselect/tailselect_summary.json` and
+:head:`published/results/tailselect/tailall_summary.json`. A record contains, for every
 registered contrast, the per-seed values, the event-sampling standard error, the training
 standard deviation that was used, the interval and its definition, the registered outcome, and
 the verification verdict with the registration identifiers. Predictions, paths and evaluation

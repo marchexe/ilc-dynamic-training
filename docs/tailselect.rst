@@ -11,8 +11,8 @@ This page reports only **verified** results. For these, the test design and deci
 were fixed before the runs, and an independent check recomputed the result from the recorded
 predictions. Work that is still running is marked **ongoing** and has no result yet. The
 numbers on this page, with the per-seed values and the registration identifiers, are in
-:repo:`published/results/tailselect/tailselect_summary.json` and
-:repo:`published/results/tailselect/tailall_summary.json`.
+:head:`published/results/tailselect/tailselect_summary.json` and
+:head:`published/results/tailselect/tailall_summary.json`.
 
 Origin of the model and our contribution
 -----------------------------------------

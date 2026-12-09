@@ -5,7 +5,7 @@ those of the experiment log. Wording rules: HANDOVER.md. {fig:<key>} is replaced
 Each chapter follows one reading order: question → answer → evidence (figure or table, explanation beside it) →
 interpretation → experiment table → supporting experiments (collapsed) → next decision.
 """
-GH = 'https://github.com/marchexe/ilc-dynamic-training/blob/main/'
+GH = 'https://github.com/marchexe/ilc-dynamic-training/blob/664f7f6a1bef34092214afb6480956b35d9454e2/'
 
 TITLE = 'Adapting the learning rate with PBT when fine-tuning ParT'
 DEK = ('Experiments with a pretrained Particle Transformer for jet-flavour '
