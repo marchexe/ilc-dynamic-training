@@ -44,3 +44,7 @@ today_fmt = "%d %B %Y"
 html_last_updated_fmt = "%d %B %Y"
 # The hand-written pages in _extra are invisible to linkcheck; check them separately.
 linkcheck_ignore = [r"^overview\.html", r"^log\.html"]
+linkcheck_timeout = 15
+linkcheck_retries = 1
+linkcheck_workers = 8
+linkcheck_anchors = False
