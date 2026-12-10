@@ -1,0 +1,757 @@
+{
+ "data": "/data/suehara/part/march-campaigns/tailall/data",
+ "data_T2": "/data/suehara/part/march-campaigns/tailselect/data",
+ "files": {
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2295313153,
+   "sha256": "fefa05e4382958a375edf48e4a4981d483ecb8eec034437d97807bf7b3473c1e"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2091563504,
+   "sha256": "8e10a280573e0619c1296173ceda3d880dda7531dcbddcf4370f987e48a62e3b"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1963412155,
+   "sha256": "2182cca1da108426d4d501703e421a2ab4136d4b854348319e95f21b958905dc"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2295887129,
+   "sha256": "d29141cbfe8ccbb886875414145fed8bce00fb2b259ed7d04583adb03c5fcbde"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2091618954,
+   "sha256": "359d790972e71c30ab15120d9ffc5bb4a579301be68c9869735b95390ee70201"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1963255095,
+   "sha256": "fcf50c891a0a63b9a0eccccd6c46f4a8e691c0e69ecb609da300ba5e6af48f7a"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2294640187,
+   "sha256": "a583c8eada66db22e5d1baf1c0e17467361a14261fe57fef7caa1a13837fb3a6"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2092727196,
+   "sha256": "9aeed66ae34e91cd4b3dcc2b8f6bbb0b9134cfab2998fac347e3691fedccc601"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1960967411,
+   "sha256": "a7952dd2b6b37642242feb92b827288152677d98e47a47c592e41b3ae05b5983"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2295875655,
+   "sha256": "7a8bf02ba697e2d304dcbe00a1414443ea0534cdf3ffa513b7edd2f998cfbd97"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2092611492,
+   "sha256": "84a6b4bf9c4f7780d281537e3f59754bcf5ed372a6500853ca82e74e9588f477"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1961135477,
+   "sha256": "f915030c080049657b2e640f3edb17ee70e38f14c9679fd08d545381cefc02be"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2296351487,
+   "sha256": "f8ce4bbc043780f239ff91b3e0f465833696b76b936bbfbd165d763617b49f6b"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2091103578,
+   "sha256": "600ffe4a282ba3e481a5b0711048ff7f0fa180d3f693d161e8508efbbc9bf758"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1960556749,
+   "sha256": "33b8125f56ff5841f95f2ffbeb5d307a528a31974147f7d6993ebee2a2f9c090"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2293884184,
+   "sha256": "586b6d04d2579897242dc68bce697b8def4d5b85aa5c5bc812c3554c1cf21f8d"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2089312079,
+   "sha256": "bb81cff9b1eda5667fa3ed2ac34875f9b52d4f212a7271ad083ed5d3756f9eff"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_dd_train800k.parquet": {
+   "bytes": 1960963359,
+   "sha256": "1ac49ff06be634152fe58ca0fd2dd9654de87205a540a474a964de906ca625b0"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2277934582,
+   "sha256": "aaf3875d87582d02688b5978e63de86dabe49ed1e0f27cb32726145a1c7c99e8"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2144812827,
+   "sha256": "9105c90585f463069fa0d8dbdf2c5315ffd5ae0752947bca17f354fdd7ea1a19"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2030145436,
+   "sha256": "0b32c65831c8d03742ba93cfe0183e9921670751f33aeb8ab5b36ecdf47d80fa"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2276814252,
+   "sha256": "bf9c541d1ef0060a7fa48c676cca524c37f01d9021fdfcd51c1f50cdb12928fa"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2144241219,
+   "sha256": "ed6cee8055fd490b4dab7acc9967d0161185dd29e7684f8d514324bf5023f2f8"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2029940500,
+   "sha256": "ecdd6ea25b744de99bb5a60c5c9e94a81c902a11c75e7be9ece31683ae27df83"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2275444143,
+   "sha256": "846de5deb4555d6f0886c40f2b961e4cbd86da838827a736d922c91da337be37"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2146262933,
+   "sha256": "31cf0127090dcc814253c4f09cdcea5037578b66cdf088d9111d695b41d7c283"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2030387913,
+   "sha256": "4c76ec1ede316365cc214d36fe930952178cb7ff9573d8820c2160f83abd6a39"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2278808471,
+   "sha256": "e0a01e9a155bf8359c145d6018abe3e5e9a8e43b384bcd08759fb87660507f07"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2144896562,
+   "sha256": "0df663cc74eedc935cd0983a821f26f7a4399181fed8467637f288a91d42d8fa"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2030261874,
+   "sha256": "371609ce319d61337c6b3ef6925e00c81a63d135e86d5174ff6919ab383ada07"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2277350674,
+   "sha256": "839555288236c751ef3fea433a2f17defde3ff15f7fa57f1e533181bd0bc0ee2"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2144165502,
+   "sha256": "5cb6894ed692b9996cd1615b1faa79a88dacd6bed712381bcb34749a1652a334"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2030586540,
+   "sha256": "fbb3a9ed50a750d73fb5a9a3e3e94e65928ac3fc9a357f8ad2aec88e5f775271"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_bb_train800k.parquet": {
+   "bytes": 2277939208,
+   "sha256": "dd59b33b24e98f6d8fade2b71be68e5c0fe32069c0b8c89c9b98e9fcded6743d"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_cc_train800k.parquet": {
+   "bytes": 2144954739,
+   "sha256": "79a51ad31991f07954085c462256f99330c0262b1736dd3a5dc13136db9f1e14"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_dd_train800k.parquet": {
+   "bytes": 2028798906,
+   "sha256": "df20ee96bf848a86444e544f1a3013496cbce8fabf674e08f29d0a0895684272"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059412026,
+   "sha256": "d05377c0b269b6ff166982cb9658333fd53540adbc8bbe42354d7f182e74aadf"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780408906,
+   "sha256": "d90e5b42448a04e76ea13a8766bf612f2c5d6792262ab405008897e803a50025"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601367642,
+   "sha256": "f11d89638544d4d1e8fa7e55972dc4a60ff3c6aed24b4b7c6ce3bafcfd0b0e36"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059536163,
+   "sha256": "a3f32ab727ca4d4c6a3799628a29365bb94067257303c5c8a7dec228863c8755"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780530855,
+   "sha256": "5f9871eb4abcb9438a49ea0c42504bbfe87f0b6c2b3dad6076256d6fcda6ffea"
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601459274,
+   "sha256": "18afe52e5123d5d5c9cdc6eb668be8208720f9f1f0beb89c6a21f17750b77591"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744691809,
+   "sha256": "b111ec67cf0d84080f80ded21409f61a6737b279f08d20aa80b105cf595e7b95"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_cc_train800k.parquet": {
+   "bytes": 757471653,
+   "sha256": "48b5cc5c75933004df5b2e2b56b71b7cff183c6263880ab7b4dbca433a32613c"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731840806,
+   "sha256": "68fce44194a3d613833f1da60e32e099713b959cdc56986d8d16ef7a3020099f"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744797525,
+   "sha256": "27670ffbf4625a0fc1581037e7a21b5616d9cc73fe8805a2b958256607c55dd9"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_cc_train800k.parquet": {
+   "bytes": 758173528,
+   "sha256": "4c2126aa4468de72bbd5c3bce92b1351e744991dccede2c09f83ffbccdd8da49"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731472008,
+   "sha256": "f901b0941a5c2617f62d37926c372625e3e8ff81646595fde32a87642b7e26b2"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_bb_train800k.parquet": {
+   "bytes": 743046333,
+   "sha256": "955bbdd9d0d344cd7d944a950ec5aba72b164ffb498121085cd5c3a8b5ef6be4"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_cc_train800k.parquet": {
+   "bytes": 758764102,
+   "sha256": "6e95d630bd6ca0711ece14e22e6e1ccf393062d0bab65ada64c5e77891010d85"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_dd_train800k.parquet": {
+   "bytes": 732063417,
+   "sha256": "7431c24a81d462b0a28164c868dee4aac64d340b56ce7bd7bd6f9aaa446a2394"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_bb_train800k.parquet": {
+   "bytes": 746248778,
+   "sha256": "7d54c76eff0ff477aee88f18fa5493d94c46216c0f4595b95c36b5dc0df0f804"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_cc_train800k.parquet": {
+   "bytes": 756841346,
+   "sha256": "336dfda67e30bc05db501322d8573e6de7e1a5cb23c9d498cccca0b8fde4c94e"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_dd_train800k.parquet": {
+   "bytes": 732016697,
+   "sha256": "366bbde8d301f283a58a4fa61f7e92de6e89b177d921919aa742cde11cbda1a8"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744692372,
+   "sha256": "7973be46f5746709fc3ecc8c7f8dbc19a267c6c2a47ec1b123fecb1236a02574"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_cc_train800k.parquet": {
+   "bytes": 756980799,
+   "sha256": "b53407b7bae54e6711aab12f148a7a508c79aafddc76c1018b528ff6b668ca9f"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731567510,
+   "sha256": "4a02a41d7aa4572413c71cee0af73febc679fc666226cc2fb112d5cc2168ea82"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744697114,
+   "sha256": "198f4d08bc2fe4ea0db03d2552414866f3701c7638270280f17d25a6c400c9ff"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_cc_train800k.parquet": {
+   "bytes": 757758767,
+   "sha256": "2adfdf1623380422ba6eaf4bd1512f0e5092bd24bc4d46b93e64e926e282968f"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731130756,
+   "sha256": "7344fa7e3d993d77817192b12d7ea6b6a2923bbbabd7c18c4113fd0debab2bec"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059536163,
+   "sha256": "d852ea33c3fdd56e2613fca1c0035133452aca091fa161635a2457aa4d613a25"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780530855,
+   "sha256": "ee1a77d409b12123b8d5bab221b1c27e3237d690fd7d5ad62a4afd13147454d1"
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601459274,
+   "sha256": "c9e71f98c833e5f9a5b2ede2ca3ed0c10130b717f763e7646195f28dfd5d7d75"
+  }
+ },
+ "links": {
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet"
+ },
+ "summary": {
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-101345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-111345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-121345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-71345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-81345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128635168075562,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/D-91345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.51357102394104,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.4719918668270111,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.47749894857406616,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-101345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.4493209421634674,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.47177010774612427,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.47761979699134827,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-111345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.4493943750858307,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.4719889163970947,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.4774687886238098,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-121345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.4494526982307434,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.47207707166671753,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.47761937975883484,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-71345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.44941282272338867,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.47196510434150696,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.477544367313385,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-81345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.44936245679855347,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_bb_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.4720519185066223,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_cc_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.4775465726852417,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/M-91345/zz_extra_dd_train800k.parquet": {
+   "rows": 600000,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.4493875503540039,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.5128636956214905,
+   "w_max": 0.5128636956214905,
+   "w_mean": 0.5128633975982666,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.5130997896194458,
+   "w_max": 0.5130997896194458,
+   "w_mean": 0.513099730014801,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Dw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.5135707855224609,
+   "w_max": 0.5135707855224609,
+   "w_mean": 0.5135714411735535,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.3010067045688629,
+   "w_max": 0.5870145559310913,
+   "w_mean": 0.5435857176780701,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.3283904790878296,
+   "w_max": 0.5873628854751587,
+   "w_mean": 0.5398491621017456,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailall/data/common/Mw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.17976771295070648,
+   "w_max": 0.5879384875297546,
+   "w_mean": 0.5619775056838989,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-101345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-111345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-121345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-71345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-81345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/T-91345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.8982498049736023,
+   "w_mean": 0.8134126663208008,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.8991075754165649,
+   "w_mean": 0.8038594722747803,
+   "w_values": 2
+  },
+  "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.9003134369850159,
+   "w_mean": 0.8546302318572998,
+   "w_values": 2
+  }
+ }
+}

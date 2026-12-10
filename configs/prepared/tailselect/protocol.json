@@ -1,0 +1,236 @@
+{
+ "campaign": "tailselect",
+ "status": "registered before dispatch; pre-dispatch review (review/PREDISPATCH_REVIEW.md) findings addressed in review/RESPONSE.md",
+ "written": "2026-12-06",
+ "authority": "owner mandate of 2026-12-05 (principal researcher: new campaigns within the existing scope and approved data access need no per-experiment approval). Data: train8m_head training-split rows only; Test (2.8M) and Test (9.0M) untouched. This mandate covers this campaign; it supersedes the owner-decision entry for the tail-enrichment design in explore/20261206/REPORT_DRAFT.md \u00a77 (item 3). Pre-dispatch review: review/PREDISPATCH_REVIEW.md (fresh context).",
+ "question": "At fixed training compute in the 800k regime, do 200k extra jets per flavour drawn from the start model's background tail (T, importance-weighted to the natural distribution) lower the tight-working-point mistag on unseen jets more than 200k extra random jets (R)? Secondary in the same family: what are 200k extra random distinct jets per flavour worth (R - B), and does T beat B (T - B)?",
+ "motivation": "tail-800k-stage1 (verified): input perturbations hurt; the seen/unseen gap is a background-tail effect (explore/20261205/hardbg/REPORT.md, development rows only). If the unseen tail error is a finite-sample effect, more distinct tail jets at the same expected training distribution should reduce it. Design changes from the skeptical review (explore/20261206/REPORT_DRAFT.md \u00a76) are adopted: add-only, one mechanism (background tail), importance weights, per-seed draws, concurrent B.",
+ "predictions_before_result": {
+  "T-R": "negative (T better); expected size 0.5 to 2 log %. The registered rule resolves the direction at 80 % only for about 1.6 log % or more; a smaller true effect most likely gives 'inconclusive'.",
+  "R-B": "negative (more distinct jets help); expected 0.5 to 3 log %.",
+  "T-B": "negative."
+ },
+ "interpretations": {
+  "T-R better (direction or practical)": "selection of start-tail jets is worth more than random extra data: evidence that the tail error is partly a finite-sample effect; follow-up: dose (k) and the 8M regime.",
+  "T-R equivalent or inconclusive, R-B better": "extra data helps but where it comes from does not matter detectably: report; selection is not supported.",
+  "T-R worse": "tail selection hurts even with importance weights (for example, the tail contains label noise or irreducible overlap): report as a negative result.",
+  "R-B equivalent or worse": "at this compute and LR, 25 % more distinct jets does not help: the 800k models are not data-limited in this regime; T-R is then interpreted with that context.",
+  "contradictory (T-B better but T-R and R-B not resolved)": "report each contrast with its own class; no post-hoc combination."
+ },
+ "base": {
+  "runs": "configs/prepared/tailselect/runs/{arm}-{seed}.yaml",
+  "preset": "configs/experiments/sel1m_standard_part.yaml, member flat_decay_100e-6 only (start LR 1e-4, flat_decay, 50 epochs from pretrained epoch 17 to epoch 67)",
+  "network": "networks/tailcampaign_part.py, all options off (= the pretrained network; tail-800k-stage1 arm B), for all three arms",
+  "only_difference_between_arms": "the dataset directory (training files) and, for T, the per-row weight values. Data config (configs/prepared/tailselect/data_config.w_is.yaml: the frozen data config with the flat class reweighting replaced by the precomputed column w_is) and samples_per_epoch are the same for all arms.",
+  "compute": "samples_per_epoch 2,152,448 (2,102 batches of 1,024 = the realised tail-800k-stage1 B epoch) for every arm; 50 generations (epochs 18 to 67). Weaver then runs its loader in infinity mode for all arms.",
+  "samples_per_epoch": 2152448,
+  "data_config": "configs/prepared/tailselect/data_config.w_is.yaml"
+ },
+ "arms": {
+  "B": {
+   "data": "train800k (798,977 / 797,569 / 795,686 rows); w_is = the frozen class weights (mc_b 0.89876, mc_c 0.89917, mc_d 0.90000), i.e. exactly the tail-800k-stage1 sampling probabilities"
+  },
+  "R": {
+   "data": "train800k + k = 200,000 jets per flavour drawn uniformly from the verified-unseen pool (seed-specific draw); w_is = class weight x g"
+  },
+  "T": {
+   "data": "train800k + k = 200,000 jets per flavour drawn uniformly from the pool's start-tail ('hard') jets (seed-specific draw); w_is = class weight x g x importance factor",
+   "importance": "hard rows (base hard and all added) x (n_h + k h)/(n_h + k); easy rows x (n_e + k(1 - h))/n_e. Each class keeps total weight n + k and the tail keeps R's expected tail weight n_h + k h, so T and R have the same expected training distribution and differ only in which jets are distinct",
+   "weights": {
+    "bb": {
+     "hard": 0.33942533574508443,
+     "easy": 0.8979370081988995
+    },
+    "cc": {
+     "hard": 0.3798266796288836,
+     "easy": 0.8987945243183421
+    },
+    "dd": {
+     "hard": 0.1819927751044588,
+     "easy": 0.8999999761581421
+    }
+   }
+  },
+  "pass_factor": {
+   "g": "sum_f keep_f n_f / sum_f keep_f (n_f + k), applied to R and T (pre-dispatch review finding 1)",
+   "reason": "Weaver restarts its sequential fetch order at row fraction 0 in each generation (fresh process) and stops after samples_per_epoch accepted rows. Without g, R's expected accepted rows per pass would be 1.25x B's, so R would never reach the last ~20 % of each file. With g, sum of w is equal in all arms (invariant, tested), so every arm makes one full pass per generation.",
+   "check": "scripts/research/tailselect/loader_sim.py simulates the fetch order on the written files: coverage, class shares and tail shares per arm"
+  }
+ },
+ "data": {
+  "builder": "scripts/research/tailselect/build.py (rule, select, write)",
+  "rule": "runs/tailselect/rule/rule.json",
+  "hard_rule": "for each of the 8 registered working points: threshold = (1 - eff) quantile of the start (epoch-17) discriminant over the pool's signal jets; m17 = pool start mistag there; cut = (1 - 5 m17) quantile of the discriminant over the pool's background jets; a jet is hard if it is background at some working point and at or above that cut. Computed on the pool only; the same cuts are applied to train800k rows.",
+  "pool": "train8m_head rows of explore/20261205/hardbg/pool/manifest.json (P2-P4; verify.json verified_unseen true, 0 content matches with train800k), shrunk to row-group boundaries that touch no row of E, M or H0",
+  "pool_stats": {
+   "bb": {
+    "n_pool": 3649061,
+    "h_pool": 0.1526,
+    "n_pool_hard": 556805,
+    "n_base_hard": 121321
+   },
+   "cc": {
+    "n_pool": 3636225,
+    "h_pool": 0.1836,
+    "n_pool_hard": 667650,
+    "n_base_hard": 146330
+   },
+   "dd": {
+    "n_pool": 3616166,
+    "h_pool": 0.064,
+    "n_pool_hard": 231450,
+    "n_base_hard": 50608
+   }
+  },
+  "distinct_tail_jets": {
+   "bb": {
+    "B": 121321,
+    "R_expected": 151839,
+    "T": 321321
+   },
+   "cc": {
+    "B": 146330,
+    "R_expected": 183052,
+    "T": 346330
+   },
+   "dd": {
+    "B": 50608,
+    "R_expected": 63409,
+    "T": 250608
+   }
+  },
+  "start_scores": "runs/tailselect/{pool,base}-scores (epoch-17 model, inference only; no fine-tuned model involved)",
+  "selection_seed": "numpy default_rng([20261206, training seed, flavour index]) per arm (R and T drawn from the same generator in that order)",
+  "manifest": "configs/prepared/tailselect/data-manifest.json (bytes and sha256 of every training file; symlink targets); checked by the supervisor's data gate before training",
+  "root": "/data/suehara/part/march-campaigns/tailselect/data",
+  "hard_rule_in_effect": "the cuts are nested on each discriminant, so the union equals, in effect, the start tail of the loosest working point per pair: b jets = cb@0.8 tail (15.3 %), c jets = bc@0.9 tail (18.4 %), light jets mostly cd@0.8 tail (6.2 % of 6.4 %). The tight-working-point tails are enriched by the same factor. The endpoint is the composite of all 8 working points; the per-working-point mistags (secondary) show where an effect comes from."
+ },
+ "seeds": [
+  71345,
+  81345,
+  91345,
+  101345,
+  111345,
+  121345
+ ],
+ "seed_rule": "shared.seed = slot seed for all three arms of a slot; the runner uses seed + generation per epoch. No augmentation. The selection draw is seed-specific (data-draw variance is part of the seed-to-seed variance).",
+ "hardware": {
+  "blocking": "seed slot: the three arms of one seed run at the same time on three GPUs of ONE node and ONE GPU model; different slots may use different nodes or models (as in tail-800k-stage1)",
+  "selection": "scripts/research/gpu/select.py logic, idle only, leased; nodes whose SSH host key does not verify are not used",
+  "recorded": "runs/tailselect/slot-<seed>/status.json",
+  "inference": "on the slot's own GPUs, campaign environment, deterministic FP16 template"
+ },
+ "environment": {
+  "venv": "/data/suehara/part/march-envs/tail-800k-stage1 (read-only, ENVIRONMENT.json, SHA256SUMS); the same frozen environment as tail-800k-stage1",
+  "code": "/data/suehara/part/march-campaigns/tailselect/code (git clone at the freeze commit, .venv -> campaign venv)",
+  "freeze": "configs/prepared/tailselect/FREEZE.sha256"
+ },
+ "blocks": {
+  "manifest": "explore/20261204/tail-campaign/withheld/manifest.json",
+  "unseen_check": "explore/20261204/tail-campaign/withheld/verify.json (verified_unseen true); re-verified by stage.py at staging",
+  "E": {
+   "rows": [
+    1000000,
+    3000000
+   ],
+   "files": "*_train8m_head.parquet of the sel1m dataset, per flavour",
+   "use": "registered primary endpoint of registered campaigns only. Used before only by the tail-800k-stage1 registered readout; neither the hard rule nor any development analysis read E (the hard-background study used development rows S, H1, H2)",
+   "nature": "unseen ROWS of the same generated samples as the training rows: never in any training, validation or selection input of these models (verified_unseen in withheld/verify.json). They are NOT verified independent physical events: event-level independence (genealogy, disjoint event identities) has not been established and is not claimed; that needs the separate independent-event-confirmation study. Results are reported as 'on unseen rows', never as 'on independent events'."
+  },
+  "M": {
+   "rows": [
+    4200000,
+    4533333
+   ],
+   "files": "same",
+   "use": "checkpoint selection only"
+  },
+  "H0": {
+   "rows": [
+    0,
+    333333
+   ],
+   "files": "same (rows the 800k models SAW in training)",
+   "use": "secondary: seen-unseen gap"
+  },
+  "V": {
+   "files": "Validation (1M), *_sel1m_tail.parquet",
+   "use": "secondary"
+  },
+  "untouched": [
+   "Test (2.8M)",
+   "Test (9.0M)"
+  ]
+ },
+ "checkpoint_selection": {
+  "block": "M",
+  "epochs": [
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   67
+  ],
+  "metric": "composite C (scripts/research/measurement/scorer.py)",
+  "rule": "minimum C on M; a tie goes to the later epoch",
+  "blind": "selection uses M only; E is scored only for the selected epoch and epoch 67"
+ },
+ "primary": {
+  "contrasts": [
+   "T-R"
+  ],
+  "per_slot": "for contrast X - Y: d_s = 100 * ln(C_E(X_s) / C_E(Y_s)) in log %, at each run's selected epoch",
+  "estimate": "mean of d_s over the complete slots",
+  "event_se": "SD over 1000 paired stratified row-block bootstrap replicates (block_rows 1000, seed 20261204) of the mean contrast on E, all 18 models scored on the same replicate weights",
+  "training_sd": "sigma_c = max(sqrt(2) * 0.54, sample SD of the d_s); 0.54 log % per run as in tail-800k-stage1",
+  "se": "sqrt(event_se^2 + sigma_c^2 / n)",
+  "test": "two-sided z = estimate / se against 0 at alpha 0.05 (one contrast; changed from Holm over 3 after the pre-dispatch review, finding 4, before any result)",
+  "decision": "measurement.decision.classify(estimate, se, margin 1.0, level 0.95)",
+  "margin_log_percent": 1.0,
+  "margin_justification": "configs/prepared/tail-800k-stage1/MARGIN.md (same composite, same use; the argument does not depend on the intervention)",
+  "power": "closed form with the tail-800k-stage1 event SE (max 0.38) and the floor, 6 slots: SE 0.49; probability of 'direction resolved' 0.53 at a true 1 log % (the centre of the prediction); 80 % at about 1.4 log %; 'practically better' at 80 % needs about 2.4 log %. Upper bound: the closed form was slightly optimistic in the Stage 1 Monte Carlo, and the 0.54 floor does not include data-draw variance (seed-specific selection draws)."
+ },
+ "secondary": [
+  "8 fixed-efficiency mistags on E at the selected epoch (point, ordinary %)",
+  "NLL and ECE on E",
+  "C on Validation (1M) and on H0; gap 100*ln(C_E/C_H0) per arm",
+  "all primary contrasts at the fixed epoch 67",
+  "selected epoch per run; wall time per epoch; GPU hours",
+  "control: 2-model ensembles of B seeds on E against the mean of their members",
+  "integrity: B of this campaign against tail-800k-stage1 B of the same seed (71345, 81345, 91345) on E, point estimates",
+  "b-tag and c-tag halves of the composite for T-R and R-B, per slot (point; the enrichment is asymmetric: T/B tail jets 2.6x b, 2.4x c, 5.0x light)",
+  "accounting (verify.py): dataset directory, data-config hash, samples_per_epoch and trained rows per generation for every run"
+ ],
+ "exploratory_after_readout": "the fixed / new-error decomposition of explore/20261205/hardbg on development rows only (H1, H2), never on E",
+ "failure_rules": {
+  "integrity": "a FREEZE, environment, data-manifest, unseen-block or foreign-GPU-process failure stops the slot before training and is reported; no result is read",
+  "crash": "a crashed run is resumed with the runner's --resume at most 2 times; every resume is recorded",
+  "incomplete": "if a run cannot complete, its slot is excluded from every contrast that needs it and the readout reports the reduced design; nothing is re-run silently",
+  "no_outcome_dependent_choices": true,
+  "stall": "stalled step: SIGINT, then SIGTERM, then SIGKILL; afterwards any process of ours left on the arm's leased GPU is killed before a retry",
+  "crash_before_manifest": "the run directory is renamed (kept as evidence) and the run restarts; counted as a retry"
+ },
+ "cost": "18 runs x about 6.5 GPU-h (tail-800k-stage1: 0.13 GPU-h per generation) = about 120 GPU-h, plus about 12 inference jobs per run",
+ "untouched": [
+  "Test (2.8M)",
+  "Test (9.0M)"
+ ],
+ "secondary_contrasts": {
+  "contrasts": [
+   "R-B",
+   "T-B"
+  ],
+  "rule": "same statistics as the primary; Holm over the 2 at alpha 0.05; decision.classify at level 1 - 0.05/2. T-B = T-R + R-B per slot: descriptive context.",
+  "purpose": "R-B: value of 200k extra random distinct jets per flavour at fixed compute (context for T-R)."
+ },
+ "scope_note": "Results are conditional on this pool and rule. For light jets k = 200k of 231k hard pool jets, so T's light-jet draws overlap about 86 % across seeds (b 36 %, c 30 %).",
+ "secondary_tolerances": {
+  "B_vs_stage1_B": "registered tolerance: |mean over seeds 71345, 81345, 91345 of 100 ln(C_E(B)/C_E(Stage 1 B))| <= 2 sqrt(2) 0.54 = 1.53 log %. If exceeded: reported with the result and the primary interpreted with that caveat (the primary contrasts are within this campaign and are not changed)."
+ }
+}

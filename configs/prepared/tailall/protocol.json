@@ -1,0 +1,322 @@
+{
+ "campaign": "tailall",
+ "status": "registered before dispatch (revision 2): pre-dispatch review (review/PREDISPATCH_REVIEW.md, 'do not dispatch': arm A withdrawn) and re-review of revision 2 (review/PREDISPATCH_REVIEW_REV2.md, 'dispatch after fixes'); all findings addressed in review/RESPONSE.md before the freeze",
+ "written": "2026-12-06, after the tailselect readout (verify PASS) and its independent review (explore/20261206/tailselect/review/READOUT_REVIEW.md); before any tailall training",
+ "authority": "owner mandate of 2026-12-05 (principal researcher: new campaigns within the existing scope and approved data access need no per-experiment approval). Data: train8m_head training-split rows (the tailselect verified-unseen pool) and Validation (1M) only; Test (2.8M) and Test (9.0M) untouched.",
+ "question": "Does start-tail selection still help at the largest random-data volume the frozen training contract can use? At fixed compute in the 800k regime: train800k + 600k added jets per flavour, where 200k of them are the start-tail draw of tailselect T and 400k are random (M), against 600k random (D).",
+ "motivation": "tailselect: T-R = -3.68 log % (T better than 200k random jets), R-B = -2.41 (more random data helps). The independent readout review (finding 2) asked whether selection beats using all available data. A whole-pool arm (A, 3.6M jets per flavour at w = 0.163) was drafted and withdrawn after the pre-dispatch review (review/PREDISPATCH_REVIEW.md, High 1): with a per-fetch mean weight below 0.5 Weaver up-samples (copies rows) and reads only the first ~17 % of every file in every generation (confirmed by a timing smoke: 700,771 repeated rows of 2,152,448). The frozen runner exposes no data_fraction and scripts/training is frozen, so at equal compute the added volume is capped at about 600k jets per flavour (w >= 0.5). This campaign asks the closest feasible question: does selection add value at that maximal usable volume?",
+ "predictions_before_result": {
+  "M-D": "negative (M better), -0.5 to -2.5 log %: M has about 150k more distinct start-tail jets per flavour (b) than D at the same volume; tailselect showed that distinct start-tail jets matter at 200k. The effect may be smaller than T-R because D already has 2.5x R's start-tail jets (diminishing returns).",
+  "T2-D": "near zero (within +-1.5 log %): D has 400k more distinct jets in total, T2 about 110k more distinct start-tail jets per flavour (b).",
+  "M-T2": "negative (M better), -1 to -2.5 log %: the value of 400k random jets on top of the selection (compare R-B = -2.41 for 200k).",
+  "T2-ts:T": "within +-0.5 log % (same data, seed, code, environment and GPU model)."
+ },
+ "interpretations": {
+  "M-D 'A practically better' (interval below -1 log %)": "selection adds a practically relevant gain beyond the maximal usable random volume: recommend start-tail selection in data preparation in this regime; follow-up: the 8M regime.",
+  "M-D 'A better, practical size unresolved' (interval below 0, reaching above -1)": "selection still helps at 600k added jets; the size may be below the 1 log % margin. Report as a resolved direction, not as a practical recommendation.",
+  "M-D 'equivalent within margin' (interval inside +-1)": "at 600k added jets per flavour, which jets are added does not matter by more than 1 log %: selection is a data-efficiency gain for small additions (tailselect), not a relevant gain on top of large ones.",
+  "M-D 'inconclusive'": "the data cannot separate a gain of up to about 1-1.5 log % from zero (see power): no conclusion about selection at this volume; in particular NOT read as 'selection no longer matters'.",
+  "M-D 'A worse, practical size unresolved'": "selection at this volume tends to hurt (e.g. down-weighting of start-tail rows, label noise in the tail); report as a direction only.",
+  "M-D 'A practically worse'": "selection hurts at larger volume by more than the margin: report as a negative result.",
+  "secondaries": "T2-D: 200k selected against 600k random jets (exchange rate); M-T2: value of 400k random jets on top of the selection. Each with its own class and the same six-way reading; no post-hoc combination."
+ },
+ "base": {
+  "runs": "configs/prepared/tailall/runs/{arm}-{seed}.yaml",
+  "preset": "configs/experiments/sel1m_standard_part.yaml, member flat_decay_100e-6 only (start LR 1e-4, flat_decay, 50 epochs from pretrained epoch 17 to epoch 67)",
+  "network": "networks/tailcampaign_part.py, all options off (= the pretrained network; tail-800k-stage1 arm B), for all three arms",
+  "only_difference_between_arms": "the dataset directory (training files) and the per-row weight values. Data config (configs/prepared/tailall/data_config.w_is.yaml, byte-identical to the tailselect one) and samples_per_epoch are the same for all arms and identical to tailselect.",
+  "compute": "samples_per_epoch 2,152,448 (2,102 batches of 1,024 = the realised tail-800k-stage1 B epoch) for every arm; 50 generations (epochs 18 to 67). Weaver then runs its loader in infinity mode for all arms.",
+  "samples_per_epoch": 2152448,
+  "data_config": "configs/prepared/tailall/data_config.w_is.yaml"
+ },
+ "arms": {
+  "T2": {
+   "data": "the tailselect T-<seed> directory, unchanged (train800k + 200k start-tail pool jets per flavour, importance-weighted)",
+   "purpose": "T2-D and M-T2; T2 vs tailselect T is a reproducibility check"
+  },
+  "D": {
+   "data": "train800k + 600,000 pool jets per flavour: the seed's tailselect R draw (200k) plus 400k further uniform draws from the rest of the pool (nested, R subset of D); w_is = keep_f * g_600k",
+   "weights": {
+    "bb": 0.512863693908491,
+    "cc": 0.513099808333643,
+    "dd": 0.5135707787233118
+   },
+   "pass_factor": 0.5706342136981019
+  },
+  "M": {
+   "data": "train800k + the seed's tailselect T draw (200k start-tail jets per flavour) + 400k uniform draws from the rest of the pool; importance-weighted so that M's expected training distribution equals D's (class mass n + 600k, start-tail mass n_h + 600k h): hard rows x (n_h + 600k h)/(n_h + 200k + 400k h_r), easy rows x (n_e + 600k (1-h))/(n_e + 400k (1-h_r)), times keep_f * g_600k; h_r = hard fraction of the pool without the T draw (M's uniform rows come from there). Trade against D: about 150k more distinct start-tail jets per flavour (b; D's uniform 600k already hold about 92k) for about 150k fewer distinct easy jets.",
+   "weights": {
+    "bb": {
+     "hard": 0.30100670083818404,
+     "easy": 0.587014529484823
+    },
+    "cc": {
+     "hard": 0.32839047939150784,
+     "easy": 0.5873628725317448
+    },
+    "dd": {
+     "hard": 0.17976770562210748,
+     "easy": 0.5879384686443329
+    }
+   },
+   "added_start_tail_jets_seed_71345": {
+    "bb": 241121,
+    "cc": 254259,
+    "dd": 203629
+   },
+   "D_added_start_tail_jets_seed_71345": {
+    "bb": 91771,
+    "cc": 110312,
+    "dd": 38525
+   },
+   "h_rest": {
+    "bb": 0.10344989549329513,
+    "cc": 0.136094114908075,
+    "dd": 0.009206227097863512
+   },
+   "weights_correction": "the first M weights (2026-12-06, before any training) used h instead of h_r and under-represented the start tail (bb -5.3 % tail mass); corrected and the files rewritten in place (review/RESPONSE.md)"
+  },
+  "withdrawn": {
+   "A": "train800k + 3.6M random pool jets per flavour (w = 0.163): withdrawn before dispatch (up-sampling; see motivation). Data moved to /data/suehara/part/march-campaigns/tailall/withdrawn-A-20261206; timing smoke runs/tailall-smoke/A-71345-timing."
+  }
+ },
+ "data": {
+  "builder": "scripts/research/tailall/build.py (select, write); imports scripts/research/tailselect/build.py unchanged",
+  "pool_and_rule": "runs/tailselect/rule (the tailselect pool, hard flags and draws, unchanged)",
+  "root": "/data/suehara/part/march-campaigns/tailall/data",
+  "arm_dirs": {
+   "T2": "/data/suehara/part/march-campaigns/tailselect/data/T-{seed}",
+   "D": "/data/suehara/part/march-campaigns/tailall/data/D-{seed}",
+   "M": "/data/suehara/part/march-campaigns/tailall/data/M-{seed}"
+  },
+  "draws": "DATA/draws/select.json (sha256 of every draw)",
+  "manifest": "configs/prepared/tailall/data-manifest.json (bytes and sha256 of every file, link targets; checked by the supervisor before training)",
+  "pass_invariant": "sum of w_is over each arm's files equals B's (expected accepted rows per pass); checked in build.py and by the loader simulation",
+  "loader_simulation": "explore/20261206/tailall/loader_sim.json",
+  "duplicate_check": "explore/20261206/tailall/dupcheck/verify_fullpath.json (every added file of D and M against E, M-block, H0 and V, keyed by full path)",
+  "build_inputs_sha256": {
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/bb_base_hard.npy": "5bf2518ec481f427e67c5d6e392f9b3a12c512a8b2014f80a153f5f46143453f",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/bb_pool_hard.npy": "449081f729705ba7df4f643e2d670a2a3d6e5b4c789f1ab8c03631b08525e002",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/bb_pool_rows.npy": "2f8f8da26b4c12ee0caf2d434699a91d279484bec231d2fa2f27746845b0b7bb",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/cc_base_hard.npy": "fc9632b2aa252a4f0f2b2e904e25afa1f7ceb24de716706436350045423ca474",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/cc_pool_hard.npy": "2ec63f822170a888c2da021d448db98a82ab8b9b3dd217815996004af481b602",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/cc_pool_rows.npy": "cbcd17cbbd77c579997d370cb6ddc0c1492e75b254770ffc669137174e163520",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/dd_base_hard.npy": "dbaba7a6b13b1a87284ea222c0f6242756d70f681dfe1140f07b0b38000299be",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/dd_pool_hard.npy": "bed67fb7be74f9c64e5c24b8e461359aa22f1fd4ddec78e185a036f966a312a0",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/dd_pool_rows.npy": "29ff3f66efdc39b5f1b5addbbd8066ace9d382868f055195b6a4ea66054eda69",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/rule.json": "65c2b4e3eb433a5d7d564d2dbf2afc748cb12729e57cebcf0d2f1fcef49b1aac",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/bb_R.npy": "c184c47f679401605592b3d3845e828f56f25723bec2eeee0ce57ee202aa4a1a",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/bb_T.npy": "7e123aa6f69f7ced9f0f5ffbfe8f5342c48bd5611b1155486046d3bd33a7889f",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/cc_R.npy": "373f0832f5febcafd5f46d08d317763d66a95d80238986b9cb799c260cc04dda",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/cc_T.npy": "18f3816cb24d1c635ed28f597ee49da30f7e23b2c5e1e4d30dd5d48680e89e03",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/dd_R.npy": "23f18e71bb61cd0ef8e0947a8c09e723e31ec0c30e06b759e06328c3d6ed6c30",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-101345/dd_T.npy": "a4bae4ea4ed3044ca29e4aa9c2441d30badb2ab9b2642dde9a3efdf9076ca0ef",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/bb_R.npy": "8f88b64c19457ec06782837f99044532c81eae78df0cb562ba37cf151048370c",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/bb_T.npy": "5d68c50b0275602d2034e0f2d049ea86a8b3d3afc71c9d21505ab646f2a54a38",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/cc_R.npy": "53da28b53b9c8fdaca51bdc4ae567219d96e83c2907def3565fb7983e6b8aa1d",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/cc_T.npy": "b6be13db3ca1b91d209661a267068979eb97260f1d7ec2b6a5178b3171512c3c",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/dd_R.npy": "b09bb847aeafed957d35d000aef9f76f83359a8208e633edecaaabf9d913634b",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-111345/dd_T.npy": "f8776c71661e5494aadf132ebe1ca536d65bb4a1edfa3cc2d9adc82dc974b7a7",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/bb_R.npy": "77d478cbb2f4f7d4fdaaf086255674f5a8c2c1e368f72037b3635a5b90e865b6",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/bb_T.npy": "d36fe5c4cde8080d220d0f64b4b58b4ec49cbe45c56442e3eba2e53709e6f352",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/cc_R.npy": "7c8b9c67b23e7e9606a1cb5fa9e7812bb42b45c0b411b7721eea2bb2d66a0b05",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/cc_T.npy": "0e74e38fd6b0495eadc3591f80733ad59c2987f0eff5db7872c7618a10e43357",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/dd_R.npy": "3631d901e3fd89d946d1b66573306e1170e0ef95f5ea1a39e6e585e8481b02bb",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-121345/dd_T.npy": "40985bae3c3f2c4082bec71eb906b0ba5350c2448e723e158535bb3cf65f8dc7",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/bb_R.npy": "51a517a458c66067f9eb3a14ae5fc0dadb71e50e67f4f37c0816587f1df807b4",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/bb_T.npy": "bc06d776fc01c9ced969389145de0c63e40c935adc22125a2970bc149b0a30d6",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/cc_R.npy": "4f5f76b4c006cf3a8c6553b3f4c3811c83f6278357e58d495b82307999eeb566",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/cc_T.npy": "023f83280c72378510f9475cf6d04efd828274eaccde674f5807a6c49c2eb3d5",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/dd_R.npy": "9ded492c25991f1b89eccd7e3ceae5d0679c022e013442f4ff1366666831fca2",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-71345/dd_T.npy": "ab49ce285e0073fd7535a67813c10f4d848e3c66c48ae01c03b504cda0c836e2",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/bb_R.npy": "3d0dfcedec1aa344d1b2cdd41e7aa6017ddc1cc2855a9d7a22b5072d7238afff",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/bb_T.npy": "ab66cdb630617f62cfbe4251c62151c0cb895872b22c742a0dc3d02e022b961a",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/cc_R.npy": "f2b9d147eb68874d56c0d247a6d6441a1513e8a47fbb73f9241b9a53336687b1",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/cc_T.npy": "5c9cad8b2210af7aaeb4d7c5c0c3d6c64f6304c88a1c2f70f32d37193b152582",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/dd_R.npy": "c894dac4027306ab01455ce84e661efa9770bf1bc8628685d892952eb9ea07f4",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-81345/dd_T.npy": "b615b92acb9d1a3e369aa905b41ec2145b126ac3086d3a6f24b1294c82d1bb17",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/bb_R.npy": "595ec5aea15fed6279236d730c9c0a274b9f4129b3ea02cecb0bfc8c6084c90d",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/bb_T.npy": "315a2a651765376fd1228e59e9dbf65cb25435d1fb4c94d70f1cb344b8d9abb2",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/cc_R.npy": "db2ec546bb3f37a83e68b339564ed8f5b31b7fa0b569b1dd9a01c12e2294467f",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/cc_T.npy": "394ae4116b57f40e2b56af979e4691cc5777e34f58e58d67dce66aab7656fc16",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/dd_R.npy": "a70b4b5f6165be515a0974936d5a37790aa7c6918a4b4256e348d46e4dd8ddcf",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/rule/seed-91345/dd_T.npy": "ec9e4028a2c0be4ffe6a09c24a155b3bf81152133142f898a605b7f6add0e589",
+   "/data/suehara/part/march-campaigns/tailall/data/draws/select.json": "37e3ee9155bb7dddb227b5df97698bc2c59ab5ed618c09f2b72b63f39196a5ea"
+  },
+  "no_upsampling": "every arm's per-fetch mean weight is 0.513-0.72 > 0.5: Weaver's _get_reweight_indices keeps n_repeats = 1 (checked by loader_sim.py with Weaver's own function, positive control: the withdrawn arm A reproduces the smoke's 700,771 repeated rows within 0.03 %); verify.py fails a run with more than 0.3 % repeated rows in any generation (Weaver's training audit; one up-sampled fetch gives about 0.5 %); the supervisor checks every pinned input before launch",
+  "descriptive_inputs_sha256": {
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-71345/selection.json": "35aed6f1fd3a5c25119b99ce44a7c1f2660263452237403da84c0668f94edc16",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-71345/E_e60/predictions.parquet": "5d021218bda92285b47b384e93f2cbd30798d42f3a72747579b782724fe4ac7b",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-81345/selection.json": "2136096c946dcf15f04866af920bf21e42d9aaf2971cd9224561d73d0c7e976a",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-81345/E_e67/predictions.parquet": "ca16c50ba1a4cc97ea0b1229ab1d65a10c153da514c090ea8194076b35e96d07",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-91345/selection.json": "4e837d4af76b91cc541bf8838a53e7f1d87689e803fa4d3ebd430639807e641e",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-91345/E_e67/predictions.parquet": "877535aa322888045e60bacc6b8496ab30f9270abb3d769f4cfb4b14ac73a9a3",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-101345/selection.json": "1e48c77a54f5f57d924e921683af6ba6c7e3669a40fba160d924958da030a751",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-101345/E_e60/predictions.parquet": "d27cf2387b066854480143bca83fe810048df7c4dde94308a7ab10cf09e70114",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-111345/selection.json": "babd347f50a444d5b2b2ec1eb385656e7a31511e5403c03e20bcce135940f4e5",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-111345/E_e67/predictions.parquet": "3e8798f119c34bbd0d7cc37796a0140be847b793bf5d29298e38955f1a5544c1",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-121345/selection.json": "20186e4faeee3c19b9726cb3ed3afbb6561b6f216ab8562d141a5d11a39462c4",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/B-121345/E_e65/predictions.parquet": "0edd3dd875c7996150f6d25e864ee0dae50f8f904e0a695e44af8bdfdfaab734",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-71345/selection.json": "f361e7c08d7676b4b6a0d52d58d93e51b22a601b9bee5cee6c2644926d77acf3",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-71345/E_e60/predictions.parquet": "919757f360aefe70860d267195ccfaf0c28b976a4faede8fc88d2a6a502d8d3e",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-81345/selection.json": "b5093721a59711e0a0c8a968238d538af0ba02a8c277b92b75c3fb65763f6830",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-81345/E_e67/predictions.parquet": "f23024aaf090ca5f43287767f5964d53ad8e04f63d4a5a1e7045e02556704348",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-91345/selection.json": "93a75b3bbc9871dbdfbcb97388222b15c1001f146cb9e34d9e28b9a19db1faee",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-91345/E_e65/predictions.parquet": "0b6106be112d7d78b0d7574dfd4852fea318b91b71b19923f19293847d5697fa",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-101345/selection.json": "be01da71fa69b77e05827d60ef33cbe78f2f24c5073139a76715225c2c1657b0",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-101345/E_e65/predictions.parquet": "e11e3ffc05caf0a59f6e00fa318a8f42fe48ac21de4af404feed41f291be87ce",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-111345/selection.json": "9a4e529e79be3e01a69eced1915709cd797833f85a93a84b74fe5f6ed60d364c",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-111345/E_e60/predictions.parquet": "165a8cb10f7b7d4021cd755a2250b5dc4b3e6cf17a3eb7d1c6513280d5ecf384",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-121345/selection.json": "72ed0bbf620820b89bc9ec21c4622e8c6907eb53cbebd2884127586955857e59",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/R-121345/E_e67/predictions.parquet": "67b98795a56eb87fb14392244982c9e4b7bd22d6f57fef92e782b1ad59213be3",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-71345/selection.json": "a22e660a8c26b81ab0bb7343655a9591c1de7cda6f98d6162665d2221630c362",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-71345/E_e67/predictions.parquet": "4cde34edac29b87c45c8a18bd9da396712707d19c72c29c01cf26dbe67defd54",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-81345/selection.json": "5e663da961c0c06b52799d120f5ef854917958d6b08a942efb0d10d8608f82d4",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-81345/E_e60/predictions.parquet": "55e4cf8a6dad18e170ea1bfd828a1ee4403c1b2305561828a59e21a13b242026",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-91345/selection.json": "0f7189170298985f910bced490f8478eded4fef3dd23197e27ee35e512d81310",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-91345/E_e65/predictions.parquet": "89f7667aec9d955a6b2c2b6cb83861ddfb3f734f3f97d249040be22e66f676f8",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-101345/selection.json": "03bed7602a0b342bf9061a44961c2e9f16ce713df5c738c28e73a9c442c8f803",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-101345/E_e67/predictions.parquet": "cca229ae4fbe4ec482a32be5d84f97403815d0ee0d111b5d71606dfb3ccc2175",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-111345/selection.json": "2a43b51ea5724c05c6f7804daea5baad4233d6a7f637762e56e46053a5811415",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-111345/E_e67/predictions.parquet": "718356d58931371767fbdfb1b20930bff53cae74a328ee40c425ac82878e90dd",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-121345/selection.json": "4f0da0607990ca0501aa60f2a16afe2291add84cd068196893938cbc306d4caa",
+   "/data/suehara/part/march/research-worktrees/phase2/runs/tailselect/inference/T-121345/E_e65/predictions.parquet": "4f44f9421e8615bc163e1f837fa2f6871b8a863628b8eea29948942723fe164c"
+  }
+ },
+ "seeds": [
+  71345,
+  81345,
+  91345,
+  101345,
+  111345,
+  121345
+ ],
+ "seed_rule": "shared.seed = slot seed for all three arms (T2, D, M) of a slot; the runner uses seed + generation per epoch. No augmentation. The selection draw is seed-specific (data-draw variance is part of the seed-to-seed variance).",
+ "hardware": {
+  "blocking": "seed slot: the three arms of one seed run at the same time on three GPUs of ONE node and of the GPU model of that seed's tailselect slot",
+  "gpu_model_per_seed": {
+   "71345": "NVIDIA A100 80GB PCIe",
+   "81345": "NVIDIA A100-PCIE-40GB",
+   "91345": "NVIDIA A100 80GB PCIe",
+   "101345": "NVIDIA RTX A6000",
+   "111345": "NVIDIA A100 80GB PCIe",
+   "121345": "NVIDIA RTX A6000"
+  },
+  "selection": "scripts/research/gpu/select.py logic, idle only, leased by GPU UUID; nodes whose SSH host key does not verify are not used",
+  "recorded": "runs/tailall/slot-<seed>/status.json",
+  "inference": "on the slot's own GPUs, campaign environment, deterministic FP16 template"
+ },
+ "environment": {
+  "venv": "/data/suehara/part/march-envs/tail-800k-stage1 (read-only, ENVIRONMENT.json, SHA256SUMS); the same frozen environment as tail-800k-stage1",
+  "code": "/data/suehara/part/march-campaigns/tailall/code (git clone at the freeze commit, .venv -> campaign venv)",
+  "freeze": "configs/prepared/tailall/FREEZE.sha256"
+ },
+ "blocks": {
+  "manifest": "explore/20261204/tail-campaign/withheld/manifest.json",
+  "unseen_check": "explore/20261204/tail-campaign/withheld/verify.json (verified_unseen true); re-verified by stage.py at staging",
+  "E": {
+   "rows": [
+    1000000,
+    3000000
+   ],
+   "files": "*_train8m_head.parquet of the sel1m dataset, per flavour",
+   "use": "registered primary endpoint of registered campaigns only. Used before only by the tail-800k-stage1 registered readout; neither the hard rule nor any development analysis read E (the hard-background study used development rows S, H1, H2)",
+   "nature": "unseen ROWS of the same generated samples as the training rows: never in any training, validation or selection input of these models (verified_unseen in withheld/verify.json). They are NOT verified independent physical events: event-level independence (genealogy, disjoint event identities) has not been established and is not claimed; that needs the separate independent-event-confirmation study. Results are reported as 'on unseen rows', never as 'on independent events'."
+  },
+  "M": {
+   "rows": [
+    4200000,
+    4533333
+   ],
+   "files": "same",
+   "use": "checkpoint selection only"
+  },
+  "H0": {
+   "rows": [
+    0,
+    333333
+   ],
+   "files": "same (rows the 800k models SAW in training)",
+   "use": "secondary: seen-unseen gap"
+  },
+  "V": {
+   "files": "Validation (1M), *_sel1m_tail.parquet",
+   "use": "secondary"
+  },
+  "untouched": [
+   "Test (2.8M)",
+   "Test (9.0M)"
+  ]
+ },
+ "checkpoint_selection": {
+  "block": "M",
+  "epochs": [
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   67
+  ],
+  "metric": "composite C (scripts/research/measurement/scorer.py)",
+  "rule": "minimum C on M; a tie goes to the later epoch",
+  "blind": "selection uses M only; E is scored only for the selected epoch and epoch 67"
+ },
+ "primary": {
+  "contrasts": [
+   "M-D"
+  ],
+  "per_slot": "for contrast X - Y: d_s = 100 * ln(C_E(X_s) / C_E(Y_s)) in log %, at each run's selected epoch",
+  "estimate": "mean of d_s over the complete slots",
+  "event_se": "SD over 1000 paired stratified row-block bootstrap replicates (block_rows 1000, seed 20261204) of the mean contrast on E, all 18 tailall models and the 18 tailselect models scored on the same replicate weights",
+  "training_sd": "sigma_c = max(sqrt(2) * 0.54, sample SD of the d_s); 0.54 log % per run as in tail-800k-stage1",
+  "se": "sqrt(event_se^2 + sigma_c^2 / n)",
+  "test": "two-sided z = estimate / se against 0 at alpha 0.05 (one contrast)",
+  "decision": "measurement.decision.classify(estimate, se, margin 1.0, level 0.95)",
+  "margin_log_percent": 1.0,
+  "margin_justification": "configs/prepared/tail-800k-stage1/MARGIN.md (same composite, same use; the argument does not depend on the intervention)",
+  "power": "closed form, 6 slots, event SE 0.21-0.29 as in tailselect plus the training-SD floor (sqrt(2) 0.54): SE about 0.38 (0.49 with the conservative event SE 0.38). 'Direction resolved' at 80 % needs a true effect of about 1.1 log % (1.4 with SE 0.49); 'practically better' at 80 % about 2.1 (2.4). 'Equivalent' (interval within +-1) is unlikely even at a true zero: probability about 0.50 at SE 0.38 and 0.06 at SE 0.49, so an inconclusive result near zero is the expected form of a null."
+ },
+ "secondary_contrasts": {
+  "contrasts": [
+   "T2-D",
+   "M-T2"
+  ],
+  "rule": "same statistics as the primary; Holm over the 2 at alpha 0.05; decision.classify at level 1 - 0.05/2",
+  "purpose": "T2-D: 200k selected against 600k random jets (exchange rate); M-T2: value of 400k random jets on top of the selection."
+ },
+ "secondary": [
+  "8 fixed-efficiency mistags on E at the selected epoch (point, ordinary %)",
+  "NLL and ECE on E",
+  "C on Validation (1M) and on H0; gap 100*ln(C_E/C_H0) per arm",
+  "all primary and secondary contrasts at the fixed epoch 67",
+  "selected epoch per run; wall time per generation; GPU hours",
+  "b-tag and c-tag halves of the composite for M-D and T2-D, per slot",
+  "descriptive, same bootstrap replicates, no decision: X - tailselect B for X in tailselect R, tailselect T, T2, D, M (random-data dose curve 0 / 200k / 600k, and selection); T2 - tailselect T (reproducibility); D - tailselect R",
+  "accounting (verify.py): dataset directory, data-config hash, samples_per_epoch and trained rows per generation for every run",
+  "integrity: maximum repeated rows per generation per run (Weaver training audit), gate 0.3 %"
+ ],
+ "secondary_tolerances": {
+  "T2_vs_tailselect_T": "registered tolerance: |mean over the 6 seeds of 100 ln(C_E(T2)/C_E(tailselect T))| <= 2 sqrt(2) 0.54 = 1.53 log %. If exceeded: reported with the result, and the primary is interpreted with that caveat (the primary is within this campaign and is not changed)."
+ },
+ "exploratory_after_readout": "the fixed / new-error decomposition of explore/20261205/hardbg on development rows only (H1, H2), never on E",
+ "failure_rules": {
+  "integrity": "a FREEZE, environment, data-manifest, unseen-block or foreign-GPU-process failure stops the slot before training and is reported; no result is read",
+  "crash": "a crashed run is resumed with the runner's --resume at most 2 times; every resume is recorded",
+  "incomplete": "if a run cannot complete, its slot is excluded from every contrast that needs it and the readout reports the reduced design; nothing is re-run silently",
+  "no_outcome_dependent_choices": true,
+  "stall": "stalled step: SIGINT, then SIGTERM, then SIGKILL; afterwards any process of ours left on the arm's leased GPU is killed before a retry",
+  "crash_before_manifest": "the run directory is renamed (kept as evidence) and the run restarts; counted as a retry"
+ },
+ "cost": "18 runs of about 6.5-7.5 GPU-h each (all arms read 1.0-1.4M rows per flavour per generation, as tailselect R/T); about 130 GPU-h, plus inference",
+ "untouched": [
+  "Test (2.8M)",
+  "Test (9.0M)"
+ ],
+ "scope_note": "Results are conditional on this pool, the hard rule and the frozen training contract (which caps the added volume at about 600k per flavour at equal compute). M and T2 share the seed's tailselect T draw. Reusing tailselect (T, R, B) for the descriptive contrasts is post hoc in the sense that their E results are known; the primary and secondary contrasts use only the new runs."
+}

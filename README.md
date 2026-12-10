@@ -46,12 +46,15 @@ same Test jets.
 
 ## Where to start
 
-- [TailSelect](https://marchexe.github.io/ilc-dynamic-training/tailselect.html): origin of the
-  model, method, verified results, prior work and limitations.
-- [Methodology](https://marchexe.github.io/ilc-dynamic-training/method.html) and
-  [evaluation](https://marchexe.github.io/ilc-dynamic-training/evaluation.html): data, model,
-  splits, metrics and statistical rules.
-- [Repository map and commands](https://marchexe.github.io/ilc-dynamic-training/reproducibility.html).
+| Need | Link |
+|---|---|
+| Current report (TailSelect, verified results only) | [TailSelect page](https://marchexe.github.io/ilc-dynamic-training/tailselect.html) |
+| Phase I report (adaptive learning rates) | [Report](https://marchexe.github.io/ilc-dynamic-training/overview.html) · [Results](https://marchexe.github.io/ilc-dynamic-training/results.html) · [All trials](https://marchexe.github.io/ilc-dynamic-training/report.html) |
+| Method and statistics | [Methodology](https://marchexe.github.io/ilc-dynamic-training/method.html) · [Evaluation](https://marchexe.github.io/ilc-dynamic-training/evaluation.html) |
+| Registered protocols | TailSelect: [`configs/prepared/tailselect`](configs/prepared/tailselect) · [`configs/prepared/tailall`](configs/prepared/tailall); Phase I: [`configs/prepared`](configs/prepared) |
+| Code | Fine-tuning: [`scripts/training`](scripts/training) · TailSelect: [`scripts/research/tailselect`](scripts/research/tailselect), [`scripts/research/tailall`](scripts/research/tailall) · statistics: [`scripts/research/measurement`](scripts/research/measurement) · model: [`networks`](networks) |
+| Evidence tables | TailSelect: [`contrasts.csv`](published/results/tailselect/contrasts.csv), [`per_seed.csv`](published/results/tailselect/per_seed.csv), [summaries](published/results/tailselect) · Phase I: [`published/results`](published/results) |
+| Repository map and commands | [Reproducibility](https://marchexe.github.io/ilc-dynamic-training/reproducibility.html) |
 
 ## Repository layout
 

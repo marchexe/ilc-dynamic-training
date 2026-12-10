@@ -1,0 +1,543 @@
+{
+ "data": "/data/suehara/part/march-campaigns/tailselect/data",
+ "files": {
+  "R-101345/zz_extra_bb_train800k.parquet": {
+   "bytes": 765130041,
+   "sha256": "c1308321656178306cb63811fa9bc85b13db1d1a646ba2b3920cb218c6ba22ea"
+  },
+  "R-101345/zz_extra_cc_train800k.parquet": {
+   "bytes": 697953108,
+   "sha256": "1c53a5ab29688639d83085d83eb9ac6e005d5654e4909f611cfec2923725066d"
+  },
+  "R-101345/zz_extra_dd_train800k.parquet": {
+   "bytes": 655109782,
+   "sha256": "aa0e0771956f0bc7e4b07d358a6aee9f01ccdd686f5761286f30d7c8f758a86e"
+  },
+  "R-111345/zz_extra_bb_train800k.parquet": {
+   "bytes": 765329764,
+   "sha256": "e9834dd11c16f2a3f90d94012194cf810d357acbdf876bb1568809e71ec188e7"
+  },
+  "R-111345/zz_extra_cc_train800k.parquet": {
+   "bytes": 697858295,
+   "sha256": "4c0bac1f5801241509954bc4929dc20b1bb0bd493ddd1e195ac399e691955b0a"
+  },
+  "R-111345/zz_extra_dd_train800k.parquet": {
+   "bytes": 654139232,
+   "sha256": "ad5a03339dc848a0c0f720e590f6af0b46e99b46be16518a9cd4b63ee961c0b0"
+  },
+  "R-121345/zz_extra_bb_train800k.parquet": {
+   "bytes": 765577330,
+   "sha256": "bd1cd599b1e6d554ea7096edf4ecac0730d390afb09ccdd67ca67f1928fbdb99"
+  },
+  "R-121345/zz_extra_cc_train800k.parquet": {
+   "bytes": 697060426,
+   "sha256": "b2e2412493590b6e148dc10b1c5ebdc9efc9c3ef4e5741ccfba9a472e4abe1da"
+  },
+  "R-121345/zz_extra_dd_train800k.parquet": {
+   "bytes": 653205109,
+   "sha256": "5efd5c3a45a46f83535fe2f8359f4e9894fed210d398809368aea649b9ca24e2"
+  },
+  "R-71345/zz_extra_bb_train800k.parquet": {
+   "bytes": 765835502,
+   "sha256": "e214c3cc0f721acbbd83716821d53b6a284e3aaef3f0095ed0add19125269865"
+  },
+  "R-71345/zz_extra_cc_train800k.parquet": {
+   "bytes": 697356653,
+   "sha256": "01a21d6a91dd414c6861236d7902e8719e257afdefe5afe598bc10cb5f7d514b"
+  },
+  "R-71345/zz_extra_dd_train800k.parquet": {
+   "bytes": 653834500,
+   "sha256": "f7e0c34811082329070c0d05132750022f3d647e27b8d9d078761042ad5f2f7b"
+  },
+  "R-81345/zz_extra_bb_train800k.parquet": {
+   "bytes": 766310813,
+   "sha256": "5d9e03e29b0cc4518f8f2b45dce66f10b27d1a5010fefcec60dff1dadda003b7"
+  },
+  "R-81345/zz_extra_cc_train800k.parquet": {
+   "bytes": 697630304,
+   "sha256": "26e0e3f83b1b4799d10d2b7f6991a62ebf782cd0a2dbdedfb6c7a356d71943b3"
+  },
+  "R-81345/zz_extra_dd_train800k.parquet": {
+   "bytes": 654168495,
+   "sha256": "ac8bc4cf8d46ceeb529565ba14778da592728731591ee2545e58618bbe97f92f"
+  },
+  "R-91345/zz_extra_bb_train800k.parquet": {
+   "bytes": 764847842,
+   "sha256": "ceef4e13df143d85aeb3e024a7c8b8650f34fddd311243d23335212d371968a1"
+  },
+  "R-91345/zz_extra_cc_train800k.parquet": {
+   "bytes": 696916067,
+   "sha256": "975e47984aab980a1a60084f1cdecebaedebf34461ade9f8ffe9b6aac41043b2"
+  },
+  "R-91345/zz_extra_dd_train800k.parquet": {
+   "bytes": 654182002,
+   "sha256": "43c77f635378cd5037917034b262e4e9839bc0f269a7a774f7a9e02908d3fbaf"
+  },
+  "T-101345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744691809,
+   "sha256": "b111ec67cf0d84080f80ded21409f61a6737b279f08d20aa80b105cf595e7b95"
+  },
+  "T-101345/zz_extra_cc_train800k.parquet": {
+   "bytes": 757471653,
+   "sha256": "48b5cc5c75933004df5b2e2b56b71b7cff183c6263880ab7b4dbca433a32613c"
+  },
+  "T-101345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731840806,
+   "sha256": "68fce44194a3d613833f1da60e32e099713b959cdc56986d8d16ef7a3020099f"
+  },
+  "T-111345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744797525,
+   "sha256": "27670ffbf4625a0fc1581037e7a21b5616d9cc73fe8805a2b958256607c55dd9"
+  },
+  "T-111345/zz_extra_cc_train800k.parquet": {
+   "bytes": 758173528,
+   "sha256": "4c2126aa4468de72bbd5c3bce92b1351e744991dccede2c09f83ffbccdd8da49"
+  },
+  "T-111345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731472008,
+   "sha256": "f901b0941a5c2617f62d37926c372625e3e8ff81646595fde32a87642b7e26b2"
+  },
+  "T-121345/zz_extra_bb_train800k.parquet": {
+   "bytes": 743046333,
+   "sha256": "955bbdd9d0d344cd7d944a950ec5aba72b164ffb498121085cd5c3a8b5ef6be4"
+  },
+  "T-121345/zz_extra_cc_train800k.parquet": {
+   "bytes": 758764102,
+   "sha256": "6e95d630bd6ca0711ece14e22e6e1ccf393062d0bab65ada64c5e77891010d85"
+  },
+  "T-121345/zz_extra_dd_train800k.parquet": {
+   "bytes": 732063417,
+   "sha256": "7431c24a81d462b0a28164c868dee4aac64d340b56ce7bd7bd6f9aaa446a2394"
+  },
+  "T-71345/zz_extra_bb_train800k.parquet": {
+   "bytes": 746248778,
+   "sha256": "7d54c76eff0ff477aee88f18fa5493d94c46216c0f4595b95c36b5dc0df0f804"
+  },
+  "T-71345/zz_extra_cc_train800k.parquet": {
+   "bytes": 756841346,
+   "sha256": "336dfda67e30bc05db501322d8573e6de7e1a5cb23c9d498cccca0b8fde4c94e"
+  },
+  "T-71345/zz_extra_dd_train800k.parquet": {
+   "bytes": 732016697,
+   "sha256": "366bbde8d301f283a58a4fa61f7e92de6e89b177d921919aa742cde11cbda1a8"
+  },
+  "T-81345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744692372,
+   "sha256": "7973be46f5746709fc3ecc8c7f8dbc19a267c6c2a47ec1b123fecb1236a02574"
+  },
+  "T-81345/zz_extra_cc_train800k.parquet": {
+   "bytes": 756980799,
+   "sha256": "b53407b7bae54e6711aab12f148a7a508c79aafddc76c1018b528ff6b668ca9f"
+  },
+  "T-81345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731567510,
+   "sha256": "4a02a41d7aa4572413c71cee0af73febc679fc666226cc2fb112d5cc2168ea82"
+  },
+  "T-91345/zz_extra_bb_train800k.parquet": {
+   "bytes": 744697114,
+   "sha256": "198f4d08bc2fe4ea0db03d2552414866f3701c7638270280f17d25a6c400c9ff"
+  },
+  "T-91345/zz_extra_cc_train800k.parquet": {
+   "bytes": 757758767,
+   "sha256": "2adfdf1623380422ba6eaf4bd1512f0e5092bd24bc4d46b93e64e926e282968f"
+  },
+  "T-91345/zz_extra_dd_train800k.parquet": {
+   "bytes": 731130756,
+   "sha256": "7344fa7e3d993d77817192b12d7ea6b6a2923bbbabd7c18c4113fd0debab2bec"
+  },
+  "common/Bw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059412026,
+   "sha256": "9904ad68786ae291d48034f3f6a7fe467d2ca6e64d89b5612e3120476a8266f6"
+  },
+  "common/Bw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780408906,
+   "sha256": "f59d278bdd45a40b178875bf6c0664e881e73c311ab0ecfa8a4d6943ecdca1a8"
+  },
+  "common/Bw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601367642,
+   "sha256": "05524d17edafee7eb001b41e6d3b0f5334bf84b044b0e929db06ae87688fed9b"
+  },
+  "common/Rw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059412026,
+   "sha256": "655a0404d1e2514effa20c9e47b09735df15216be0b57358472d1c281152e72e"
+  },
+  "common/Rw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780408906,
+   "sha256": "902a08469dc6a1039bd1792c865eadedf4f9812b23055be93be8504fe9050701"
+  },
+  "common/Rw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601367642,
+   "sha256": "35c4755d4d9df141e0fda24fd1926b122d8db91c3eb7a02235ea648328ec561a"
+  },
+  "common/Tw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "bytes": 3059536163,
+   "sha256": "d852ea33c3fdd56e2613fca1c0035133452aca091fa161635a2457aa4d613a25"
+  },
+  "common/Tw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "bytes": 2780530855,
+   "sha256": "ee1a77d409b12123b8d5bab221b1c27e3237d690fd7d5ad62a4afd13147454d1"
+  },
+  "common/Tw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "bytes": 2601459274,
+   "sha256": "c9e71f98c833e5f9a5b2ede2ca3ed0c10130b717f763e7646195f28dfd5d7d75"
+  }
+ },
+ "links": {
+  "B/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Bw/ml_flavtag_6cat_bb_train800k.parquet",
+  "B/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Bw/ml_flavtag_6cat_cc_train800k.parquet",
+  "B/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Bw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-101345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-101345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-101345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-111345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-111345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-111345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-121345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-121345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-121345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-71345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-71345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-71345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-81345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-81345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-81345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "R-91345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_bb_train800k.parquet",
+  "R-91345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_cc_train800k.parquet",
+  "R-91345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Rw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-101345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-101345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-101345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-111345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-111345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-111345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-121345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-121345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-121345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-71345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-71345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-71345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-81345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-81345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-81345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet",
+  "T-91345/ml_flavtag_6cat_bb_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_bb_train800k.parquet",
+  "T-91345/ml_flavtag_6cat_cc_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_cc_train800k.parquet",
+  "T-91345/ml_flavtag_6cat_dd_train800k.parquet": "/data/suehara/part/march-campaigns/tailselect/data/common/Tw/ml_flavtag_6cat_dd_train800k.parquet"
+ },
+ "summary": {
+  "R-101345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-101345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-101345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "R-111345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-111345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-111345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "R-121345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-121345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-121345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "R-71345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-71345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-71345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "R-81345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-81345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-81345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "R-91345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185420393943787,
+   "w_values": 1
+  },
+  "R-91345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188727855682373,
+   "w_values": 1
+  },
+  "R-91345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195327281951904,
+   "w_values": 1
+  },
+  "T-101345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-101345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-101345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "T-111345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-111345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-111345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "T-121345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-121345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-121345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "T-71345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-71345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-71345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "T-81345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-81345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-81345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "T-91345/zz_extra_bb_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.33954355120658875,
+   "w_mean": 0.3395434617996216,
+   "w_values": 1
+  },
+  "T-91345/zz_extra_cc_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.37995898723602295,
+   "w_mean": 0.3799590766429901,
+   "w_values": 1
+  },
+  "T-91345/zz_extra_dd_train800k.parquet": {
+   "rows": 200000,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.18205617368221283,
+   "w_mean": 0.18205615878105164,
+   "w_values": 1
+  },
+  "common/Bw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.8987608551979065,
+   "w_max": 0.8987608551979065,
+   "w_mean": 0.8987606167793274,
+   "w_values": 1
+  },
+  "common/Bw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.8991746306419373,
+   "w_max": 0.8991746306419373,
+   "w_mean": 0.8991748690605164,
+   "w_values": 1
+  },
+  "common/Bw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.8999999761581421,
+   "w_max": 0.8999999761581421,
+   "w_mean": 0.900000810623169,
+   "w_values": 1
+  },
+  "common/Rw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.7185419201850891,
+   "w_max": 0.7185419201850891,
+   "w_mean": 0.7185413241386414,
+   "w_values": 1
+  },
+  "common/Rw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.7188727259635925,
+   "w_max": 0.7188727259635925,
+   "w_mean": 0.7188723087310791,
+   "w_values": 1
+  },
+  "common/Rw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.7195325493812561,
+   "w_max": 0.7195325493812561,
+   "w_mean": 0.7195324897766113,
+   "w_values": 1
+  },
+  "common/Tw/ml_flavtag_6cat_bb_train800k.parquet": {
+   "rows": 798977,
+   "w_min": 0.33954355120658875,
+   "w_max": 0.8982498049736023,
+   "w_mean": 0.8134126663208008,
+   "w_values": 2
+  },
+  "common/Tw/ml_flavtag_6cat_cc_train800k.parquet": {
+   "rows": 797569,
+   "w_min": 0.37995898723602295,
+   "w_max": 0.8991075754165649,
+   "w_mean": 0.8038594722747803,
+   "w_values": 2
+  },
+  "common/Tw/ml_flavtag_6cat_dd_train800k.parquet": {
+   "rows": 795686,
+   "w_min": 0.18205617368221283,
+   "w_max": 0.9003134369850159,
+   "w_mean": 0.8546302318572998,
+   "w_values": 2
+  }
+ }
+}

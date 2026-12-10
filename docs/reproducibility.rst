@@ -33,6 +33,13 @@ Repository map
      - exporters for ``published/``; plotting library
    * - :repo:`scripts/research`, :repo:`scripts/data`, :repo:`scripts/cluster`
      - audit tools; dataset conversion; GPU status
+   * - :head:`scripts/research/tailselect`, :head:`scripts/research/tailall`,
+       :head:`scripts/research/measurement`
+     - TailSelect selection, inference, readout and verification; shared statistics library
+       (cluster launchers not included)
+   * - :head:`configs/prepared/tailselect`, :head:`configs/prepared/tailall`
+     - registered TailSelect protocols; evidence tables in
+       :head:`published/results/tailselect` (:doc:`tailselect`)
    * - :repo:`configs/experiments`
      - configurations of the reported experiments and smoke tests
    * - :repo:`configs/prepared`

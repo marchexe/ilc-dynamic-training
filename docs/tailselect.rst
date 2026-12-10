@@ -192,6 +192,36 @@ M vs T2. These data therefore do not show that 200,000 tail jets are equivalent 
 practically better than, 600,000 random jets. The random comparison is also limited to 600,000
 added jets per flavour by the data loader.
 
+Protocols, code and evidence tables
+-----------------------------------
+
+Each verified number on this page can be traced to a registered protocol and a table.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - What
+     - Where
+   * - Registered protocols (frozen before the runs)
+     - :head:`configs/prepared/tailselect/protocol.json` and
+       :head:`configs/prepared/tailall/protocol.json`. Their SHA-256 values are the
+       ``protocol_sha256`` fields of the summaries below. Each folder also has the per-run
+       configurations (``runs/``), the data manifest and the frozen file hashes (``FREEZE.sha256``).
+   * - Selection, inference, readout and verification code
+     - :head:`scripts/research/tailselect`, :head:`scripts/research/tailall` and the shared
+       statistics library :head:`scripts/research/measurement`. The cluster launchers are not
+       included. They depend on the local GPU set-up, and ``FREEZE.sha256`` still lists them.
+   * - Evidence tables
+     - :head:`published/results/tailselect/contrasts.csv` (one row per registered contrast:
+       estimate, standard errors, interval, outcome, protocol hash) and
+       :head:`published/results/tailselect/per_seed.csv` (one row per contrast and seed), written
+       by :head:`scripts/publish/export_tailselect_tables.py` from the summaries
+       :head:`published/results/tailselect/tailselect_summary.json` and
+       :head:`published/results/tailselect/tailall_summary.json`.
+
+The per-jet predictions, the model weights and the simulated samples are not published.
+
 Comparison with established methods: not yet reported
 -----------------------------------------------------
 
