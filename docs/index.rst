@@ -82,7 +82,8 @@ PBT records (Phase I archive)
    results
    ongoing
 
-* The `research report <overview.html>`_ follows the Phase I questions, decisions and results.
+* The `research progress report <overview.html>`_ (web page, July–November 2026) follows the Phase I
+  questions, decisions and results.
 * The `experiment log <log.html>`_ lists the 33 Phase I trials with dates, configurations,
   measurements and checkpoint provenance.
 * :doc:`report`: every Phase I trial in time order.

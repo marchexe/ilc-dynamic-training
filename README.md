@@ -15,7 +15,7 @@ efficiency. Full documentation: <https://marchexe.github.io/ilc-dynamic-training
 | Question | Which extra training jets lower the mistag at equal compute? | Does Population Based Training (PBT) of the learning rate beat standard training? |
 | Period | December 2026 | July–November 2026 |
 | Status | Registered comparisons verified; further comparisons under review | Complete, kept as an archive |
-| Pages | [TailSelect](https://marchexe.github.io/ilc-dynamic-training/tailselect.html) | [Report](https://marchexe.github.io/ilc-dynamic-training/overview.html) · [Results](https://marchexe.github.io/ilc-dynamic-training/results.html) · [Experiment log](https://marchexe.github.io/ilc-dynamic-training/log.html) |
+| Pages | [TailSelect page](https://marchexe.github.io/ilc-dynamic-training/tailselect.html) | [PBT summary](https://marchexe.github.io/ilc-dynamic-training/pbt.html) · [Progress report, July–November 2026](https://marchexe.github.io/ilc-dynamic-training/overview.html) · [Results](https://marchexe.github.io/ilc-dynamic-training/results.html) · [Experiment log](https://marchexe.github.io/ilc-dynamic-training/log.html) |
 
 ### TailSelect
 
@@ -46,10 +46,13 @@ same Test jets.
 
 ## Where to start
 
+All reports in this repository are web pages of the documentation site; no PDF report or proceedings
+version is published here.
+
 | Need | Link |
 |---|---|
-| Current report (TailSelect, verified results only) | [TailSelect page](https://marchexe.github.io/ilc-dynamic-training/tailselect.html) |
-| Phase I report (adaptive learning rates) | [Report](https://marchexe.github.io/ilc-dynamic-training/overview.html) · [Results](https://marchexe.github.io/ilc-dynamic-training/results.html) · [All trials](https://marchexe.github.io/ilc-dynamic-training/report.html) |
+| TailSelect (current): registered and verified comparisons only | [TailSelect page](https://marchexe.github.io/ilc-dynamic-training/tailselect.html) |
+| Phase I (adaptive learning rates, complete) | [PBT summary](https://marchexe.github.io/ilc-dynamic-training/pbt.html) · [Progress report, July–November 2026](https://marchexe.github.io/ilc-dynamic-training/overview.html) · [Results](https://marchexe.github.io/ilc-dynamic-training/results.html) · [All trials](https://marchexe.github.io/ilc-dynamic-training/report.html) · [Experiment log](https://marchexe.github.io/ilc-dynamic-training/log.html) |
 | Method and statistics | [Methodology](https://marchexe.github.io/ilc-dynamic-training/method.html) · [Evaluation](https://marchexe.github.io/ilc-dynamic-training/evaluation.html) |
 | Registered protocols | TailSelect: [`configs/prepared/tailselect`](configs/prepared/tailselect) · [`configs/prepared/tailall`](configs/prepared/tailall); Phase I: [`configs/prepared`](configs/prepared) |
 | Code | Fine-tuning: [`scripts/training`](scripts/training) · TailSelect: [`scripts/research/tailselect`](scripts/research/tailselect), [`scripts/research/tailall`](scripts/research/tailall) · statistics: [`scripts/research/measurement`](scripts/research/measurement) · model: [`networks`](networks) |
